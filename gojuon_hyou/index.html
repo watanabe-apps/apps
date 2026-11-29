@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4T10JYJ9XC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-4T10JYJ9XC');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>五十音タッチ表</title>
+  <link rel="apple-touch-icon" href="img.png">
+  <link rel="icon" href="img.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'KleeOneLocal';
+      src: url('../hiragana_nazori_utsushi/KleeOne-Regular.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --vh: 1vh;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --sub-text: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
+      --flip-bg: #fef3c7;
+      --flip-border: #f59e0b;
+      --flip-text: #b45309;
+      --font-main: 'Klee One', 'KleeOneLocal', 'UD Digi Kyokasho N-R', 'UD デジタル 教科書体 N-R', 'Hiragino Maru Gothic ProN', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      font-family: var(--font-main);
+      font-synthesis: none;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: calc(var(--vh, 1vh) * 100);
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior: none;
+    }
+
+    /* =========================================
+       スクリーン管理
+       ========================================= */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* =========================================
+       1. スタート画面
+       ========================================= */
+    #start-screen {
+      justify-content: center;
+      align-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      background: #ffffff;
+      gap: 28px;
+    }
+
+    .start-card {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .app-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .start-title {
+      font-size: clamp(2.4rem, 7vw, 3.4rem);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+    }
+
+    .start-desc {
+      font-size: 1rem;
+      color: var(--sub-text);
+      line-height: 1.6;
+    }
+
+    .start-actions {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 18px 24px;
+      border: none;
+      border-radius: 22px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-start:active {
+      transform: scale(0.96);
+      background: #1d4ed8;
+    }
+
+    .btn-settings-entry {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-settings-entry:active {
+      transform: scale(0.97);
+      background: #f1f5f9;
+    }
+
+    .triple-hint {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: -6px;
+    }
+
+    /* =========================================
+       2. メイン画面（五十音表）
+       ========================================= */
+    #main-screen {
+      background: var(--bg);
+      padding-top: calc(max(10px, env(safe-area-inset-top)) + 6px);
+      padding-bottom: calc(max(10px, env(safe-area-inset-bottom)) + 8px);
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+
+    .top-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 4px 10px;
+      min-height: 54px;
+    }
+
+    .btn-back {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: #475569;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-back:active {
+      transform: scale(0.95);
+      background: #f1f5f9;
+    }
+
+    .category-tabs {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tab-btn {
+      flex: 0 1 auto;
+      padding: 7px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.2;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-title {
+      font-size: clamp(0.9rem, 1.8vw, 1.08rem);
+      font-weight: 600;
+    }
+
+    .tab-sub {
+      font-size: clamp(0.7rem, 1.3vw, 0.84rem);
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-btn.active .tab-sub {
+      opacity: 0.95;
+    }
+
+    .header-right {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--sub-text);
+      pointer-events: none;
+    }
+
+    .mode-pill.is-on {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+
+    .btn-gear-subtle {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.85);
+      color: #64748b;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-gear-subtle:active {
+      transform: scale(0.94);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 720px) {
+      .top-header {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-bottom: 8px;
+      }
+      .btn-back { order: 1; padding: 6px 11px; font-size: 0.88rem; }
+      .header-right { order: 2; }
+      .category-tabs {
+        order: 3;
+        width: 100%;
+        gap: 5px;
+      }
+      .tab-btn {
+        flex: 1 1 0;
+        padding: 6px 4px;
+      }
+      .tab-title { font-size: 0.84rem; }
+      .tab-sub { font-size: 0.68rem; }
+      .mode-pill { font-size: 0.74rem; padding: 5px 8px; }
+    }
+
+    /* =========================================
+       五・十・音・表 ステージ
+       ========================================= */
+    .board-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .kana-grid {
+      display: flex;
+      flex-direction: row-reverse; /* 右から左（あ行→わ行・ん / きゃ行→ぴゃ行） */
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kana-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kana-cell {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1, 0 4px 10px rgba(15, 23, 42, 0.05);
+      transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.06s ease;
+      overflow: hidden;
+    }
+
+    .kana-cell.empty {
+      visibility: hidden;
+      pointer-events: none;
+      border-color: transparent;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .kana-cell.is-pressed,
+    .kana-cell:active:not(.empty) {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 1px 0 #cbd5e1;
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .kana-cell.is-playing:not(.is-flipped) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #1d4ed8;
+    }
+
+    .kana-cell.is-flipped {
+      background: var(--flip-bg);
+      border-color: var(--flip-border);
+      color: var(--flip-text);
+      box-shadow: 0 3px 0 #d97706, 0 4px 12px rgba(245, 158, 11, 0.18);
+    }
+
+    .kana-cell.is-flipped.is-playing {
+      background: #fde68a;
+    }
+
+    .cell-char {
+      display: inline-block;
+      pointer-events: none;
+    }
+
+    .kana-grid.is-vertical-yoon .cell-char {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+
+    /* 反転タイマーの視覚インジケータ */
+    .flip-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: 100%;
+      background: #f59e0b;
+      transform-origin: left center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .kana-cell.is-flipped .flip-bar {
+      opacity: 1;
+    }
+
+    /* =========================================
+       3. 設定モーダル
+       ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90%;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      touch-action: pan-y;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .setting-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-label {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-sub {
+      font-size: 0.85rem;
+      color: var(--sub-text);
+      line-height: 1.4;
+    }
+
+    /* トグルスイッチ */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background-color: #cbd5e1;
+      border-radius: 34px;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      left: 4px;
+      bottom: 4px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: #22c55e;
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(26px);
+    }
+
+    /* ステッパー */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper-btn:active {
+      background: #e2e8f0;
+    }
+
+    .stepper-input {
+      width: 62px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* セグメントボタン */
+    .seg-group {
+      display: flex;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 8px 14px;
+      border: none;
+      background: #ffffff;
+      color: var(--sub-text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .sound-status-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .modal-footer {
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .btn-modal-close {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-close:active {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       1. スタート画面
+       ========================================= -->
+  <section id="start-screen" class="screen active">
+    <div class="start-card">
+      <span class="app-badge">清音・濁音・半濁音・拗音（104音）</span>
+      <h1 class="start-title">五十音タッチ表</h1>
+      <p class="start-desc">
+        文字をタッチするとすぐに音が鳴ります。<br>
+        教科書体（Klee One）で見やすく練習できます。
+      </p>
+      <div class="start-actions">
+        <button id="btn-start" class="btn-start" type="button">はじめる</button>
+        <button id="btn-open-settings-start" class="btn-settings-entry" type="button">
+          <span>⚙️</span>
+          <span>せってい</span>
+        </button>
+        <p class="triple-hint">※ 設定ボタンは3回連続タップで開きます</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       2. メイン画面
+       ========================================= -->
+  <section id="main-screen" class="screen">
+    <header class="top-header">
+      <button id="btn-back" class="btn-back" type="button">← もどる</button>
+
+      <nav class="category-tabs" aria-label="音の種類">
+        <button class="tab-btn active" data-tab="seion" type="button">
+          <span class="tab-title">清音</span>
+          <span class="tab-sub">あいうえお</span>
+        </button>
+        <button class="tab-btn" data-tab="dakuon" type="button">
+          <span class="tab-title">濁音・半濁音</span>
+          <span class="tab-sub">がぎぐげご</span>
+        </button>
+        <button class="tab-btn" data-tab="yoon" type="button">
+          <span class="tab-title">拗音</span>
+          <span class="tab-sub">きゃきゅきょ</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div id="mode-pill" class="mode-pill">確認モード OFF</div>
+        <button id="btn-open-settings-main" class="btn-gear-subtle" type="button" title="3回連続タップで設定">⚙️</button>
+      </div>
+    </header>
+
+    <main id="board-stage" class="board-stage">
+      <div id="kana-grid" class="kana-grid"></div>
+    </main>
+  </section>
+
+  <!-- =========================================
+       3. 設定モーダル
+       ========================================= -->
+  <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">⚙️ 設定</h2>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-item">
+          <div class="setting-label-group">
+            <span class="setting-label">ひらがな⇔カタカナ確認モード</span>
+            <span class="setting-sub">ONの時、マスに触れるとそのマスだけがカタカナ（またはひらがな）に変わります。</span>
+          </div>
+          <label class="switch">
+            <input id="opt-check-mode" type="checkbox">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-group">
+            <span class="setting-label">元の文字に戻るまでの秒数</span>
+            <span class="setting-sub">確認モードがONの時、自動で元に戻る秒数（初期値：10秒）</span>
+          </div>
+          <div class="stepper">
+            <button id="btn-sec-minus" class="stepper-btn" type="button">−</button>
+            <input id="opt-revert-sec" class="stepper-input" type="number" min="1" max="60" value="10">
+            <button id="btn-sec-plus" class="stepper-btn" type="button">＋</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-group">
+            <span class="setting-label">基本の表示文字</span>
+            <span class="setting-sub">一覧に表示する文字の種類を選びます。</span>
+          </div>
+          <div class="seg-group" id="opt-base-script">
+            <button class="seg-btn active" data-script="hira" type="button">ひらがな</button>
+            <button class="seg-btn" data-script="kata" type="button">カタカナ</button>
+          </div>
+        </div>
+
+        <div class="sound-status-box">
+          <div><strong>音声ファイル（sounds/*.mp3）状況：</strong><span id="sound-load-status">未読み込み</span></div>
+          <div style="margin-top:4px;">※ <code>sounds/あ.mp3</code>・<code>sounds/きゃ.mp3</code> 等を配置すると低遅延のWeb Audio APIで再生されます。未配置の音は端末の音声合成で自動補完します。</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-close-settings" class="btn-modal-close" type="button">完了して閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================
+      // 1. iOS / iPadOS ビューポート & 誤操作防止
+      // =====================================================
+      const setFillHeight = () => {
+        const vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty('--vh', `${vh}px`);
+      };
+      window.addEventListener('resize', setFillHeight);
+      window.addEventListener('orientationchange', () => setTimeout(setFillHeight, 120));
+      setFillHeight();
+
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) e.preventDefault();
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!e.target.closest('.modal-body')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // =====================================================
+      // 2. 104音データ定義（清音46 / 濁音20 / 半濁音5 / 拗音33）
+      // =====================================================
+      const TABLES = {
+        seion: {
+          rows: 5,
+          cols: [
+            ['あ', 'い', 'う', 'え', 'お'],
+            ['か', 'き', 'く', 'け', 'こ'],
+            ['さ', 'し', 'す', 'せ', 'そ'],
+            ['た', 'ち', 'つ', 'て', 'と'],
+            ['な', 'に', 'ぬ', 'ね', 'の'],
+            ['は', 'ひ', 'ふ', 'へ', 'ほ'],
+            ['ま', 'み', 'む', 'め', 'も'],
+            ['や', null, 'ゆ', null, 'よ'],
+            ['ら', 'り', 'る', 'れ', 'ろ'],
+            ['わ', null, null, null, 'を'],
+            ['ん', null, null, null, null]
+          ]
+        },
+        dakuon: {
+          rows: 5,
+          cols: [
+            ['が', 'ぎ', 'ぐ', 'げ', 'ご'],
+            ['ざ', 'じ', 'ず', 'ぜ', 'ぞ'],
+            ['だ', 'ぢ', 'づ', 'で', 'ど'],
+            ['ば', 'び', 'ぶ', 'べ', 'ぼ'],
+            ['ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ']
+          ]
+        },
+        yoon: {
+          rows: 3,
+          cols: [
+            ['きゃ', 'きゅ', 'きょ'],
+            ['しゃ', 'しゅ', 'しょ'],
+            ['ちゃ', 'ちゅ', 'ちょ'],
+            ['にゃ', 'にゅ', 'にょ'],
+            ['ひゃ', 'ひゅ', 'ひょ'],
+            ['みゃ', 'みゅ', 'みょ'],
+            ['りゃ', 'りゅ', 'りょ'],
+            ['ぎゃ', 'ぎゅ', 'ぎょ'],
+            ['じゃ', 'じゅ', 'じょ'],
+            ['びゃ', 'びゅ', 'びょ'],
+            ['ぴゃ', 'ぴゅ', 'ぴょ']
+          ]
+        }
+      };
+
+      const toKatakana = (str) =>
+        str.replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+
+      const ALL_SOUNDS = Object.values(TABLES).flatMap((t) =>
+        t.cols.flatMap((col) => col.filter((ch) => ch !== null))
+      );
+
+      // =====================================================
+      // 3. 設定管理（localStorage）
+      // =====================================================
+      const STORAGE_KEY = 'gojuon_hyou_settings_v1';
+      const DEFAULT_SETTINGS = {
+        checkMode: false,
+        revertSeconds: 10,
+        baseScript: 'hira'
+      };
+
+      const loadSettings = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          const parsed = JSON.parse(raw);
+          return {
+            checkMode: typeof parsed.checkMode === 'boolean' ? parsed.checkMode : DEFAULT_SETTINGS.checkMode,
+            revertSeconds:
+              typeof parsed.revertSeconds === 'number' && parsed.revertSeconds >= 1 && parsed.revertSeconds <= 60
+                ? Math.round(parsed.revertSeconds)
+                : DEFAULT_SETTINGS.revertSeconds,
+            baseScript: parsed.baseScript === 'kata' ? 'kata' : 'hira'
+          };
+        } catch (e) {
+          return { ...DEFAULT_SETTINGS };
+        }
+      };
+
+      let settings = loadSettings();
+      const saveSettings = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch (e) {}
+      };
+
+      // =====================================================
+      // 4. 低遅延 音声エンジン（Web Audio API + HTMLAudio + TTS）
+      // =====================================================
+      let audioCtx = null;
+      const audioBuffers = new Map();
+      const missingAudioFiles = new Set();
+      let preloadStarted = false;
+      let loadedFileCount = 0;
+      let activeSource = null;
+      let activeHtmlAudio = null;
+      let activeVisualTimer = null;
+
+      const getAudioContext = () => {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      };
+
+      const unlockAudio = () => {
+        const ctx = getAudioContext();
+        if (ctx) {
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+          } catch (e) {}
+        }
+        if ('speechSynthesis' in window) {
+          try {
+            const u = new SpeechSynthesisUtterance('');
+            u.volume = 0;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      };
+
+      const updateSoundStatusUI = () => {
+        const el = document.getElementById('sound-load-status');
+        if (!el) return;
+        if (!preloadStarted) {
+          el.textContent = '未読み込み（スタート時に読み込みます）';
+          return;
+        }
+        el.textContent = `${loadedFileCount} / ${ALL_SOUNDS.length} 音（Web Audio キャッシュ済み）`;
+      };
+
+      const computeStartOffset = (audioBuffer) => {
+        try {
+          const data = audioBuffer.getChannelData(0);
+          const threshold = 0.012;
+          const sampleRate = audioBuffer.sampleRate || 24000;
+          for (let i = 0; i < data.length; i++) {
+            if (Math.abs(data[i]) >= threshold) {
+              const offset = Math.max(0, i / sampleRate - 0.005);
+              return offset < audioBuffer.duration - 0.05 ? offset : 0;
+            }
+          }
+        } catch (e) {}
+        return 0;
+      };
+
+      const fetchAndDecodeSound = async (kana) => {
+        if (audioBuffers.has(kana) || missingAudioFiles.has(kana)) return audioBuffers.get(kana) || null;
+        const ctx = getAudioContext();
+        if (!ctx) return null;
+        const url = `sounds/${encodeURIComponent(kana)}.mp3?v=3`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            missingAudioFiles.add(kana);
+            return null;
+          }
+          const arr = await res.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arr);
+          const entry = { buffer: decoded, offset: computeStartOffset(decoded) };
+          audioBuffers.set(kana, entry);
+          loadedFileCount = audioBuffers.size;
+          updateSoundStatusUI();
+          return entry;
+        } catch (e) {
+          return null;
+        }
+      };
+
+      const preloadAllSounds = async () => {
+        if (preloadStarted) return;
+        preloadStarted = true;
+        updateSoundStatusUI();
+
+        // 最初に清音など順次並列プリロード（ブラウザ同時接続数を抑えつつ高速ロード）
+        const queue = [...ALL_SOUNDS];
+        const concurrency = 8;
+        const worker = async () => {
+          while (queue.length > 0) {
+            const kana = queue.shift();
+            if (kana) await fetchAndDecodeSound(kana);
+          }
+        };
+        await Promise.all(Array.from({ length: concurrency }, worker));
+        updateSoundStatusUI();
+      };
+
+      const stopCurrentSound = () => {
+        if (activeSource) {
+          try { activeSource.onended = null; activeSource.stop(0); } catch (e) {}
+          activeSource = null;
+        }
+        if (activeHtmlAudio) {
+          try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (e) {}
+          activeHtmlAudio = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      };
+
+      const speakFallbackTTS = (kana) => {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          const u = new SpeechSynthesisUtterance(kana);
+          u.lang = 'ja-JP';
+          u.rate = 1.0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      };
+
+      const playKanaSound = (kana) => {
+        const ctx = getAudioContext();
+        stopCurrentSound();
+
+        // 1. メモリ上の AudioBuffer から即時再生（先頭無音トリム済み・遅延なし）
+        const cachedEntry = audioBuffers.get(kana);
+        if (ctx && cachedEntry && cachedEntry.buffer) {
+          try {
+            const src = ctx.createBufferSource();
+            src.buffer = cachedEntry.buffer;
+            src.connect(ctx.destination);
+            src.onended = () => {
+              if (activeSource === src) activeSource = null;
+            };
+            activeSource = src;
+            src.start(0, cachedEntry.offset || 0);
+            return;
+          } catch (e) {}
+        }
+
+        // 2. 未デコード / file:// 環境向け HTML5 Audio 再生（外部 sounds/*.mp3）
+        if (!missingAudioFiles.has(kana)) {
+          try {
+            const audio = new Audio(`sounds/${encodeURIComponent(kana)}.mp3?v=3`);
+            activeHtmlAudio = audio;
+            let fellBack = false;
+            const fallbackOnce = () => {
+              if (fellBack) return;
+              fellBack = true;
+              missingAudioFiles.add(kana);
+              if (activeHtmlAudio === audio) {
+                activeHtmlAudio = null;
+                speakFallbackTTS(kana);
+              }
+            };
+            audio.onerror = fallbackOnce;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => fallbackOnce());
+            }
+            // バックグラウンドで次回以降のゼロ遅延再生向けにデコードも試みる
+            fetchAndDecodeSound(kana);
+            return;
+          } catch (e) {}
+        }
+
+        // 3. 音声ファイル未配置時のフォールバック
+        speakFallbackTTS(kana);
+      };
+
+      // =====================================================
+      // 5. 画面描画・レイアウト計算・反転タイマー管理
+      // =====================================================
+      let currentTab = 'seion';
+      const cellTimers = new Map(); // cellEl -> timeoutId
+
+      const startScreen = document.getElementById('start-screen');
+      const mainScreen = document.getElementById('main-screen');
+      const boardStage = document.getElementById('board-stage');
+      const kanaGrid = document.getElementById('kana-grid');
+      const modePill = document.getElementById('mode-pill');
+      const settingsModal = document.getElementById('settings-modal');
+
+      const clearAllFlipTimers = () => {
+        cellTimers.forEach((timerId) => clearTimeout(timerId));
+        cellTimers.clear();
+      };
+
+      const revertCell = (cellEl) => {
+        if (!cellEl) return;
+        const timerId = cellTimers.get(cellEl);
+        if (timerId) {
+          clearTimeout(timerId);
+          cellTimers.delete(cellEl);
+        }
+        cellEl.classList.remove('is-flipped');
+        const bar = cellEl.querySelector('.flip-bar');
+        if (bar) {
+          bar.style.transition = 'none';
+          bar.style.transform = 'scaleX(1)';
+        }
+        const span = cellEl.querySelector('.cell-char');
+        if (span) {
+          span.textContent = settings.baseScript === 'kata' ? cellEl.dataset.kata : cellEl.dataset.hira;
+        }
+      };
+
+      const flipCellTemporarily = (cellEl) => {
+        const prevTimer = cellTimers.get(cellEl);
+        if (prevTimer) clearTimeout(prevTimer);
+
+        const targetChar = settings.baseScript === 'kata' ? cellEl.dataset.hira : cellEl.dataset.kata;
+        const span = cellEl.querySelector('.cell-char');
+        if (span) span.textContent = targetChar;
+
+        cellEl.classList.add('is-flipped');
+
+        const bar = cellEl.querySelector('.flip-bar');
+        if (bar) {
+          bar.style.transition = 'none';
+          bar.style.transform = 'scaleX(1)';
+          // 強制リフロー後にアニメーション開始
+          void bar.offsetWidth;
+          bar.style.transition = `transform ${settings.revertSeconds}s linear`;
+          bar.style.transform = 'scaleX(0)';
+        }
+
+        const timerId = setTimeout(() => {
+          revertCell(cellEl);
+        }, settings.revertSeconds * 1000);
+        cellTimers.set(cellEl, timerId);
+      };
+
+      const updateModePill = () => {
+        if (settings.checkMode) {
+          const flipTo = settings.baseScript === 'kata' ? 'ひらがな' : 'カタカナ';
+          modePill.textContent = `${flipTo}確認 ON (${settings.revertSeconds}秒)`;
+          modePill.classList.add('is-on');
+        } else {
+          modePill.textContent = '確認モード OFF';
+          modePill.classList.remove('is-on');
+        }
+      };
+
+      const layoutGridSizes = () => {
+        const table = TABLES[currentTab];
+        const colCount = table.cols.length;
+        const rowCount = table.rows;
+        const availW = Math.max(200, boardStage.clientWidth - 16);
+        const availH = Math.max(160, boardStage.clientHeight - 16);
+
+        const gap = Math.max(5, Math.min(12, Math.floor(Math.min(availW, availH) * 0.014)));
+        const maxCellW = (availW - gap * (colCount - 1)) / colCount;
+        const maxCellH = (availH - gap * (rowCount - 1)) / rowCount;
+
+        const isYoon = currentTab === 'yoon';
+        let cellW;
+        let cellH;
+        let fontSize;
+
+        if (isYoon) {
+          // 拗音は縦書き（2文字縦並び）のため、縦長のマスにして1文字幅を広く確保
+          cellW = Math.floor(Math.min(maxCellW, maxCellH * 0.9, 128));
+          cellH = Math.floor(Math.min(maxCellH, cellW * 1.9, 184));
+          fontSize = Math.max(15, Math.floor(Math.min(cellW * 0.66, cellH * 0.39)));
+        } else {
+          // 清音・濁音・半濁音は正方形ベース
+          const maxCap = 132;
+          cellW = Math.floor(Math.min(maxCellW, maxCellH * 1.18, maxCap));
+          cellH = Math.floor(Math.min(maxCellH, cellW * 1.08, maxCap));
+          fontSize = Math.max(18, Math.floor(Math.min(cellW * 0.62, cellH * 0.66)));
+        }
+
+        kanaGrid.style.gap = `${gap}px`;
+        kanaGrid.querySelectorAll('.kana-col').forEach((colEl) => {
+          colEl.style.gap = `${gap}px`;
+        });
+
+        const radius = Math.max(8, Math.min(18, Math.floor(Math.min(cellW, cellH) * 0.18)));
+
+        kanaGrid.querySelectorAll('.kana-cell').forEach((cellEl) => {
+          cellEl.style.width = `${cellW}px`;
+          cellEl.style.height = `${cellH}px`;
+          cellEl.style.fontSize = `${fontSize}px`;
+          cellEl.style.borderRadius = `${radius}px`;
+        });
+      };
+
+      const renderBoard = () => {
+        clearAllFlipTimers();
+        kanaGrid.innerHTML = '';
+        kanaGrid.classList.toggle('is-vertical-yoon', currentTab === 'yoon');
+
+        const table = TABLES[currentTab];
+        const frag = document.createDocumentFragment();
+
+        table.cols.forEach((colChars) => {
+          const colEl = document.createElement('div');
+          colEl.className = 'kana-col';
+
+          colChars.forEach((hira) => {
+            const cellEl = document.createElement('div');
+            if (!hira) {
+              cellEl.className = 'kana-cell empty';
+              colEl.appendChild(cellEl);
+              return;
+            }
+
+            const kata = toKatakana(hira);
+            cellEl.className = 'kana-cell';
+            cellEl.dataset.hira = hira;
+            cellEl.dataset.kata = kata;
+
+            const span = document.createElement('span');
+            span.className = 'cell-char';
+            span.textContent = settings.baseScript === 'kata' ? kata : hira;
+            cellEl.appendChild(span);
+
+            const bar = document.createElement('div');
+            bar.className = 'flip-bar';
+            cellEl.appendChild(bar);
+
+            cellEl.addEventListener('pointerdown', (e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              e.preventDefault();
+
+              playKanaSound(hira);
+
+              kanaGrid.querySelectorAll('.kana-cell.is-playing').forEach((el) => el.classList.remove('is-playing'));
+              cellEl.classList.add('is-playing', 'is-pressed');
+              setTimeout(() => cellEl.classList.remove('is-pressed'), 110);
+
+              clearTimeout(activeVisualTimer);
+              activeVisualTimer = setTimeout(() => {
+                cellEl.classList.remove('is-playing');
+              }, 380);
+
+              if (settings.checkMode) {
+                flipCellTemporarily(cellEl);
+              }
+            });
+
+            colEl.appendChild(cellEl);
+          });
+
+          frag.appendChild(colEl);
+        });
+
+        kanaGrid.appendChild(frag);
+        layoutGridSizes();
+      };
+
+      // ステージのリサイズ監視で常にスクロールなし・最適サイズ維持
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          if (mainScreen.classList.contains('active')) {
+            layoutGridSizes();
+          }
+        });
+        ro.observe(boardStage);
+      } else {
+        window.addEventListener('resize', () => {
+          if (mainScreen.classList.contains('active')) layoutGridSizes();
+        });
+      }
+
+      // =====================================================
+      // 6. 画面遷移・タブ・設定モーダル（トリプルタップ保護）
+      // =====================================================
+      document.getElementById('btn-start').addEventListener('click', () => {
+        unlockAudio();
+        preloadAllSounds();
+        startScreen.classList.remove('active');
+        mainScreen.classList.add('active');
+        updateModePill();
+        renderBoard();
+      });
+
+      document.getElementById('btn-back').addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        stopCurrentSound();
+        clearAllFlipTimers();
+        mainScreen.classList.remove('active');
+        startScreen.classList.add('active');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          const nextTab = btn.dataset.tab;
+          if (!nextTab || nextTab === currentTab) return;
+          currentTab = nextTab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderBoard();
+        });
+      });
+
+      const syncSettingsUI = () => {
+        document.getElementById('opt-check-mode').checked = settings.checkMode;
+        document.getElementById('opt-revert-sec').value = settings.revertSeconds;
+        document.querySelectorAll('#opt-base-script .seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.script === settings.baseScript);
+        });
+        updateSoundStatusUI();
+      };
+
+      const openSettingsModal = () => {
+        syncSettingsUI();
+        settingsModal.classList.add('active');
+      };
+
+      const closeSettingsModal = () => {
+        const secInput = document.getElementById('opt-revert-sec');
+        let sec = parseInt(secInput.value, 10);
+        if (Number.isNaN(sec)) sec = 10;
+        sec = Math.min(60, Math.max(1, sec));
+        settings.revertSeconds = sec;
+        secInput.value = sec;
+        saveSettings();
+        settingsModal.classList.remove('active');
+        updateModePill();
+        if (mainScreen.classList.contains('active')) {
+          renderBoard();
+        }
+      };
+
+      // トリプルタップ判定（pointerdown・500ms以内）
+      const attachTripleTap = (el, onTrigger) => {
+        let count = 0;
+        let timer = null;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          count++;
+          clearTimeout(timer);
+          if (count >= 3) {
+            count = 0;
+            onTrigger();
+          } else {
+            timer = setTimeout(() => { count = 0; }, 500);
+          }
+        });
+      };
+
+      attachTripleTap(document.getElementById('btn-open-settings-start'), openSettingsModal);
+      attachTripleTap(document.getElementById('btn-open-settings-main'), openSettingsModal);
+
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      document.getElementById('opt-check-mode').addEventListener('change', (e) => {
+        settings.checkMode = e.target.checked;
+        saveSettings();
+        updateModePill();
+        if (!settings.checkMode && mainScreen.classList.contains('active')) {
+          kanaGrid.querySelectorAll('.kana-cell.is-flipped').forEach((el) => revertCell(el));
+        }
+      });
+
+      const adjustSeconds = (delta) => {
+        const input = document.getElementById('opt-revert-sec');
+        let val = parseInt(input.value, 10);
+        if (Number.isNaN(val)) val = 10;
+        val = Math.min(60, Math.max(1, val + delta));
+        input.value = val;
+        settings.revertSeconds = val;
+        saveSettings();
+        updateModePill();
+      };
+
+      document.getElementById('btn-sec-minus').addEventListener('click', () => adjustSeconds(-1));
+      document.getElementById('btn-sec-plus').addEventListener('click', () => adjustSeconds(1));
+      document.getElementById('opt-revert-sec').addEventListener('change', () => adjustSeconds(0));
+
+      document.querySelectorAll('#opt-base-script .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          settings.baseScript = btn.dataset.script === 'kata' ? 'kata' : 'hira';
+          saveSettings();
+          syncSettingsUI();
+          updateModePill();
+          if (mainScreen.classList.contains('active')) {
+            renderBoard();
+          }
+        });
+      });
+
+      updateModePill();
+    })();
+  </script>
+</body>
+</html>

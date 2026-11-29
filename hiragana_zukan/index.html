@@ -2117,6 +2117,17 @@
     /* ========================================================
        プリセット単語マスタ（キーボードクイズと完全一致・全243語）
        ======================================================== */
+    function applyThumbImg(imgEl, fullSrc) {
+      imgEl.loading = 'lazy';
+      imgEl.decoding = 'async';
+      if (typeof fullSrc === 'string' && fullSrc.startsWith('../common/images/') && fullSrc.endsWith('.png')) {
+        imgEl.src = fullSrc.replace('../common/images/', '../common/thumbs/').replace(/\.png$/, '.jpg');
+        imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fullSrc; };
+      } else {
+        imgEl.src = fullSrc;
+      }
+    }
+
     const PRESET_WORDS = [
       // くだもの (14)
       { id: "w_strawberry", category: "くだもの", name: "いちご", emoji: "🍓", image: "../common/images/t_ichigo.png", tts: "イチゴ", audio: null },
@@ -2187,7 +2198,7 @@
       { id: "w_d_shirokuma", category: "どうぶつ", name: "しろくま", emoji: "", image: "../common/images/d_shirokuma.png", tts: "白くま", audio: null },
       { id: "w_d_suzume", category: "どうぶつ", name: "すずめ", emoji: "", image: "../common/images/d_suzume.png", tts: "スズメ", audio: null },
       { id: "w_d_semi", category: "どうぶつ", name: "せみ", emoji: "", image: "../common/images/d_semi.png", tts: "セミ", audio: null },
-      { id: "w_elephant", category: "どうぶつ", name: "ぞう", emoji: "🐘", image: "../common/images/d_zou.png", tts: "象", audio: null },
+      { id: "w_elephant", category: "どうぶつ", name: "ぞう", emoji: "🐘", image: "../common/images/d_zou.png", tts: "ゾウ", audio: null },
       { id: "w_d_tako", category: "どうぶつ", name: "たこ", emoji: "🐙", image: null, audio: null },
       { id: "w_kq_129", category: "どうぶつ", name: "ちょうちょ", emoji: "🦋", image: null, audio: null },
       { id: "w_d_tentoumushi", category: "どうぶつ", name: "てんとうむし", emoji: "", image: "../common/images/d_tentoumushi.png", tts: "テントウムシ", audio: null },
@@ -3364,7 +3375,7 @@
         thumb.className = 'word-illust-thumb';
         if (word.image) {
           const img = document.createElement('img');
-          img.src = word.image;
+          applyThumbImg(img, word.image);
           thumb.appendChild(img);
         } else {
           thumb.textContent = word.emoji || '🖼️';
@@ -4389,7 +4400,7 @@
         art.className = 'zukan-specimen-art';
         if (item.word.image) {
           const img = document.createElement('img');
-          img.src = item.word.image;
+          applyThumbImg(img, item.word.image);
           art.appendChild(img);
         } else {
           art.textContent = item.word.emoji || '🖼️';

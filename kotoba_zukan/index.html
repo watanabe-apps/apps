@@ -2467,13 +2467,19 @@
        生成済みイラストPNGが存在する場合は自動で画像を表示し、
        未生成の場合はベクターイラストを表示するハイブリッド描画
        ========================================================= */
-    function getWordVisualHtml(wordId, wordName = '') {
+    function getWordVisualHtml(wordId, wordName = '', useThumb = true) {
       const svg = SVG_DICT[wordId] || '';
+      const fullSrc = `../common/images/${wordId}.png`;
+      const primarySrc = useThumb ? `../common/thumbs/${wordId}.jpg` : fullSrc;
+      const lazyAttr = useThumb ? 'loading="lazy" decoding="async"' : 'decoding="async"';
+      const onErrorScript = useThumb
+        ? `if(!this.dataset.fb){this.dataset.fb='1';this.src='${fullSrc}';}else{this.style.display='none';const fb=this.parentElement.querySelector('.k-fallback-svg');if(fb)fb.style.display='flex';}`
+        : `this.style.display='none'; const fb=this.parentElement.querySelector('.k-fallback-svg'); if(fb) fb.style.display='flex';`;
       return `
         <div class="k-visual-wrap">
-          <img src="../common/images/${wordId}.png" alt="${wordName}" class="k-visual-img" draggable="false"
+          <img src="${primarySrc}" alt="${wordName}" class="k-visual-img" draggable="false" ${lazyAttr}
             onload="const fb=this.parentElement.querySelector('.k-fallback-svg'); if(fb) fb.style.display='none';"
-            onerror="this.style.display='none'; const fb=this.parentElement.querySelector('.k-fallback-svg'); if(fb) fb.style.display='flex';"
+            onerror="${onErrorScript}"
             style="-webkit-user-drag:none; user-drag:none; pointer-events:none;">
           <div class="k-fallback-svg">
             ${svg}
@@ -2782,7 +2788,7 @@
       tag.style.backgroundColor = catDef ? catDef.color : 'var(--primary)';
 
       const svgBox = document.getElementById('modal-svg-box');
-      svgBox.innerHTML = getWordVisualHtml(word.id, word.name);
+      svgBox.innerHTML = getWordVisualHtml(word.id, word.name, false);
       svgBox.style.cursor = 'pointer';
       svgBox.onclick = () => playWordAudio(word.id, null, true);
 

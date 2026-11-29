@@ -922,7 +922,6 @@
             { word: "おに", emoji: "👹", types: ["清音のみ"] },
             { word: "おにぎり", emoji: "🍙", types: ["濁音"] },
             { word: "おばあさん", image: "../common/images/h_obaasan.png", tts: "お婆さん", types: ["濁音"] },
-            { word: "おはし", image: "../common/images/m_ohashi.png", tts: "お箸", types: ["清音のみ"] },
             { word: "おひめさま", image: "../common/images/h_ohimesama.png", tts: "お姫様", types: ["清音のみ"] },
             { word: "おむらいす", image: "../common/images/t_omuraisu.png", tts: "オムライス", types: ["清音のみ"] },
             { word: "おりがみ", image: "../common/images/m_origami.png", tts: "折り紙", types: ["濁音"] },
@@ -1007,7 +1006,7 @@
             { word: "せんたくき", image: "../common/images/m_sentakuki.png", tts: "洗濯機", types: ["清音のみ"] },
             { word: "せんぷうき", image: "../common/images/m_senpuuki.png", tts: "扇風機", types: ["半濁音"] },
             { word: "せんべい", image: "../common/images/t_senbei.png", types: ["濁音"] },
-            { word: "ぞう", image: "../common/images/d_zou.png", tts: "象", types: ["濁音"] },
+            { word: "ぞう", image: "../common/images/d_zou.png", tts: "ゾウ", types: ["濁音"] },
             { word: "そうじき", image: "../common/images/m_soujiki.png", tts: "掃除機", types: ["濁音"] },
             { word: "だいこん", image: "../common/images/t_daikon.png", tts: "大根", types: ["濁音"] },
             { word: "たいやき", image: "../common/images/t_taiyaki.png", tts: "たい焼き", types: ["清音のみ"] },
@@ -1060,6 +1059,7 @@
             { word: "のり", image: "../common/images/m_nori.png", types: ["清音のみ"] },
             { word: "ばいく", image: "../common/images/n_baiku.png", tts: "バイク", types: ["濁音"] },
             { word: "ぱいなっぷる", image: "../common/images/t_painappuru.png", tts: "パイナップル", types: ["半濁音", "促音"] },
+            { word: "はし", image: "../common/images/m_ohashi.png", tts: "箸", types: ["清音のみ"] },
             { word: "はさみ", image: "../common/images/m_hasami.png", tts: "ハサミ", types: ["清音のみ"] },
             { word: "ばす", image: "../common/images/n_basu.png", tts: "バス", types: ["濁音"] },
             { word: "ぱずる", image: "../common/images/m_pazuru.png", tts: "パズル", types: ["濁音", "半濁音"] },
@@ -1173,6 +1173,11 @@
                 savedFilterVersion = parsed.vocabFilterVersion || 0;
             }
             let needsSave = false;
+            if (wordSettings['おはし']) {
+                if (!wordSettings['はし']) wordSettings['はし'] = wordSettings['おはし'];
+                delete wordSettings['おはし'];
+                needsSave = true;
+            }
             defaultWords.forEach(w => {
                 const allowed = isWordAllowedByTypes(w);
                 if (!wordSettings[w.word]) {
@@ -1282,7 +1287,12 @@
             const emojiEl = document.getElementById('emoji-display');
             if (currentWordObj.image) {
                 emojiEl.classList.add('has-illust');
-                emojiEl.innerHTML = `<img src="${currentWordObj.image}" alt="${currentWordObj.word}" class="word-illust" draggable="false">`;
+                const fullSrc = currentWordObj.image;
+                const thumbSrc = (typeof fullSrc === 'string' && fullSrc.startsWith('../common/images/') && fullSrc.endsWith('.png'))
+                    ? fullSrc.replace('../common/images/', '../common/thumbs/').replace(/\.png$/, '.jpg')
+                    : fullSrc;
+                const onErr = thumbSrc !== fullSrc ? `onerror="this.onerror=null;this.src='${fullSrc}'"` : '';
+                emojiEl.innerHTML = `<img src="${thumbSrc}" decoding="async" ${onErr} alt="${currentWordObj.word}" class="word-illust" draggable="false">`;
             } else {
                 emojiEl.classList.remove('has-illust');
                 emojiEl.textContent = currentWordObj.emoji || '';

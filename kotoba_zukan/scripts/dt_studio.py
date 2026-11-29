@@ -20,6 +20,7 @@ PORT = 8085
 DRAW_THINGS_API = "http://127.0.0.1:7860/sdapi/v1/txt2img"
 BASE_DIR = "/Users/watanabetatsuki/Documents/GitHub/apps"
 COMMON_IMAGES_DIR = os.path.join(BASE_DIR, "common", "images")
+COMMON_THUMBS_DIR = os.path.join(BASE_DIR, "common", "thumbs")
 VOCAB_JS_PATH = os.path.join(BASE_DIR, "common", "vocab.js")
 TEMP_CACHE_DIR = os.path.join(BASE_DIR, "kotoba_zukan", "scripts", "candidates")
 os.makedirs(TEMP_CACHE_DIR, exist_ok=True)
@@ -1123,6 +1124,19 @@ class StudioHandler(BaseHTTPRequestHandler):
                         f_dst.write(f_src.read())
                         f_dst.flush()
                         os.fsync(f_dst.fileno())
+
+                try:
+                    import subprocess
+                    os.makedirs(COMMON_THUMBS_DIR, exist_ok=True)
+                    thumb_dest = os.path.join(COMMON_THUMBS_DIR, f"{word_id}.jpg")
+                    subprocess.run(
+                        ['sips', '-Z', '300', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', dest_path, '--out', thumb_dest],
+                        check=True,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL
+                    )
+                except Exception as te:
+                    print("Thumbnail generation warning:", te)
 
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')

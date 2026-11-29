@@ -2179,7 +2179,9 @@
         const types = (flagInfo && Array.isArray(flagInfo.types)) ? flagInfo.types : [];
         const isFlagged = !!flagInfo && (types.length > 0 || !!flagInfo.reason);
         const reason = flagInfo ? (flagInfo.reason || '') : '';
-        const imgPath = '../common/images/' + (item.file || (item.id + '.png'));
+        const fullPath = '../common/images/' + (item.file || (item.id + '.png'));
+        const thumbStem = (item.file || item.id).replace(/\.png$/i, '');
+        const thumbPath = `../common/thumbs/${thumbStem}.jpg`;
 
         const badgesHtml = types.map(t => {
           const conf = ISSUE_TYPE_MAP.get(t);
@@ -2208,7 +2210,7 @@
             </div>
 
             <div class="image-container" onclick="openDetailModal(event, '${item.id}')">
-              <img src="${imgPath}" loading="lazy" alt="${escapeHtml(item.name)}">
+              <img src="${thumbPath}" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fullPath}';}" alt="${escapeHtml(item.name)}">
             </div>
 
             <div class="card-info" onclick="openDetailModal(event, '${item.id}')">
