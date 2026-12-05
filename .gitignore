@@ -1,0 +1,19 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Environment variables / Secrets
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Local SQLite databases & generated data
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+studio_platform/data/

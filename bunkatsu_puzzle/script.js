@@ -1111,6 +1111,37 @@ class PhotoPuzzleApp {
         }
     }
 
+    // くっついたまとまりを最背面へ送り、未結合ピースが下に隠れないようにする
+    sendPieceToBack(pieceIndex) {
+        const targetPiece = this.pieces[pieceIndex];
+        if (!targetPiece) return;
+
+        const targetSet = new Set(
+            targetPiece.groupID
+                ? this.pieces.filter(p => p.groupID === targetPiece.groupID)
+                : [targetPiece]
+        );
+
+        const others = this.pieces.filter(p => !targetSet.has(p));
+        const uniqueOtherZ = [...new Set(others.map(p => p.zIndex))].sort((a, b) => a - b);
+        const zMap = new Map();
+        uniqueOtherZ.forEach((z, i) => {
+            zMap.set(z, i + 2);
+        });
+
+        others.forEach(p => {
+            p.zIndex = zMap.get(p.zIndex) || 2;
+            if (p.element) p.element.style.zIndex = p.zIndex;
+        });
+
+        targetSet.forEach(p => {
+            p.zIndex = 1;
+            if (p.element) p.element.style.zIndex = 1;
+        });
+
+        this.maxZIndex = Math.max(1, uniqueOtherZ.length + 1);
+    }
+
     endPointerSession(pointerId) {
         const session = this.activePointers.get(pointerId);
         if (!session) return;
@@ -1143,7 +1174,10 @@ class PhotoPuzzleApp {
         } else {
             // ドラッグ終了：吸着判定
             if (targetPiece) {
-                this.checkSnap(session.pieceIndex, false);
+                const snappedOnDrop = this.checkSnap(session.pieceIndex, false);
+                if (!snappedOnDrop && session.snappedDuringDrag && targetPiece.groupID) {
+                    this.sendPieceToBack(session.pieceIndex);
+                }
                 targetPiece.startPosition = { ...targetPiece.position };
                 if (targetPiece.groupID) {
                     this.pieces.forEach(p => {
@@ -1194,7 +1228,8 @@ class PhotoPuzzleApp {
                 startX: e.clientX,
                 startY: e.clientY,
                 pieceStartPos: { ...targetPiece.position },
-                isDragging: false
+                isDragging: false,
+                snappedDuringDrag: false
             });
         });
 
@@ -1260,6 +1295,7 @@ class PhotoPuzzleApp {
                 if (this.liveSnap && !this.clear) {
                     const snapped = this.checkSnap(session.pieceIndex, true);
                     if (snapped) {
+                        session.snappedDuringDrag = true;
                         session.startX = e.clientX;
                         session.startY = e.clientY;
                         session.pieceStartPos = { ...targetPiece.position };
@@ -1519,7 +1555,13 @@ class PhotoPuzzleApp {
 
         if (anyConnected) {
             this.soundPlayer.playTik();
-            this.bringPieceToFront(offset);
+            if (isLive) {
+                // ドラッグ吸着中は指を離すまで手前に維持
+                this.bringPieceToFront(offset);
+            } else {
+                // くっついたまとまりは最背面へ送る
+                this.sendPieceToBack(offset);
+            }
             this.renderAllPieces();
         }
 
