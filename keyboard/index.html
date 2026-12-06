@@ -321,10 +321,442 @@
 
         .settings-content {
             background: #fff;
-            padding: 3vh 5vw;
+            padding: 2.5vh 4vw;
             border-radius: 15px;
-            font-size: 3vh;
+            font-size: 2.8vh;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            max-width: 90vw;
+            max-height: 90dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            box-sizing: border-box;
+        }
+
+        .settings-divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 2vh 0;
+        }
+
+        .btn-settings-sub {
+            width: 100%;
+            background: #f0f9ff;
+            border: 1.5px solid #0284c7;
+            color: #0369a1;
+            padding: 1.2vh 2.5vw;
+            border-radius: 10px;
+            font-size: min(2.6vh, 3.8vw);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 1.8vh;
+            box-sizing: border-box;
+            transition: transform 0.1s, background 0.15s;
+        }
+
+        .btn-settings-sub:active {
+            transform: scale(0.97);
+            background: #e0f2fe;
+        }
+
+        .saved-count-pill {
+            background: #0284c7;
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.78em;
+            font-weight: bold;
+        }
+
+        /* === 保存した文章モーダル === */
+        #saved-texts-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2100;
+            padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            box-sizing: border-box;
+        }
+
+        .saved-modal-dialog {
+            background: #f8fafc;
+            width: min(94vw, 720px);
+            height: min(90dvh, 680px);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .saved-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .saved-modal-title {
+            font-size: clamp(16px, 2.8vh, 22px);
+            font-weight: bold;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .saved-close-btn {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: clamp(13px, 2.2vh, 17px);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .saved-close-btn:active {
+            background: #cbd5e1;
+            transform: scale(0.96);
+        }
+
+        .current-draft-box {
+            background: #ffffff;
+            padding: 12px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .current-draft-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: clamp(12px, 1.9vh, 15px);
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .save-feedback-badge {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.9em;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .save-feedback-badge.visible {
+            opacity: 1;
+        }
+
+        .current-draft-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .current-draft-preview {
+            flex: 1;
+            min-width: 0;
+            max-height: 84px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: clamp(15px, 2.6vh, 22px);
+            font-weight: bold;
+            color: #0f172a;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .current-draft-preview.empty-draft {
+            color: #94a3b8;
+            font-weight: normal;
+            font-size: clamp(13px, 2vh, 16px);
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-save-current {
+            flex-shrink: 0;
+            background: #007AFF;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 18px;
+            min-height: 44px;
+            font-size: clamp(14px, 2.3vh, 18px);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0, 122, 255, 0.25);
+            transition: transform 0.1s, background 0.15s, opacity 0.15s;
+        }
+
+        .btn-save-current:active:not(:disabled) {
+            transform: scale(0.96);
+            background: #0062cc;
+        }
+
+        .btn-save-current:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .saved-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px 6px;
+            font-size: clamp(12px, 1.9vh, 15px);
+            font-weight: bold;
+            color: #475569;
+            flex-shrink: 0;
+        }
+
+        #saved-texts-list {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            padding: 4px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .saved-empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #94a3b8;
+            font-size: clamp(14px, 2.2vh, 18px);
+            padding: 24px 12px;
+            line-height: 1.6;
+        }
+
+        .saved-text-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+        }
+
+        .saved-text-card:active {
+            transform: scale(0.99);
+            border-color: #007AFF;
+            background: #eff6ff;
+        }
+
+        .saved-card-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .saved-card-text {
+            font-size: clamp(17px, 2.9vh, 24px);
+            font-weight: bold;
+            color: #0f172a;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+
+        .saved-card-meta {
+            font-size: clamp(11px, 1.6vh, 13px);
+            color: #64748b;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .saved-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-card-load {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: clamp(12px, 1.9vh, 15px);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            white-space: nowrap;
+        }
+
+        .btn-card-load:active {
+            background: #dbeafe;
+        }
+
+        .btn-card-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: clamp(13px, 2vh, 16px);
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            line-height: 1;
+        }
+
+        .btn-card-delete:active {
+            background: #fee2e2;
+        }
+
+        /* === 確認ダイアログ === */
+        #confirm-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2200;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .confirm-dialog {
+            background: #ffffff;
+            width: min(90vw, 440px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+
+        .confirm-title {
+            font-size: clamp(17px, 2.7vh, 21px);
+            font-weight: bold;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .confirm-message {
+            font-size: clamp(13px, 2vh, 16px);
+            color: #475569;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .confirm-preview {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: clamp(15px, 2.4vh, 20px);
+            font-weight: bold;
+            color: #1e293b;
+            max-height: 120px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .confirm-buttons button {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 10px;
+            font-size: clamp(14px, 2.2vh, 18px);
+            font-weight: bold;
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .confirm-btn-cancel {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .confirm-btn-cancel:active {
+            background: #cbd5e1;
+        }
+
+        .confirm-btn-ok {
+            background: #007AFF;
+            color: #ffffff;
+        }
+
+        .confirm-btn-ok:active {
+            background: #0062cc;
+        }
+
+        .confirm-btn-ok.danger {
+            background: #ef4444;
+        }
+
+        .confirm-btn-ok.danger:active {
+            background: #dc2626;
         }
     </style>
 </head>
@@ -357,7 +789,7 @@
     </div>
 
     <div id="settings-modal" class="hidden">
-        <div class="settings-content">
+        <div class="settings-content scrollable-area">
             <h2 style="margin-top:0; text-align:center;">表示設定</h2>
             <label style="display:flex; align-items:center; margin-bottom:2vh;"><input type="checkbox" id="chk-dakuon"
                     style="transform:scale(1.5); margin-right:1.5vw;"> 濁音・半濁音（が〜ぽ）</label>
@@ -367,17 +799,71 @@
                     style="transform:scale(1.5); margin-right:1.5vw;"> 数字（1〜0）</label>
             <label style="display:flex; align-items:center; margin-bottom:2vh;"><input type="checkbox" id="chk-symbol"
                     style="transform:scale(1.5); margin-right:1.5vw;"> 句読点・記号（ー、。␣）</label>
-            <div style="text-align:center; margin-top:3vh;">
+            <hr class="settings-divider">
+            <button type="button" class="btn-settings-sub" id="btn-open-saved-texts">
+                <span>📝 書いた文章の保存・読み込み</span>
+                <span class="saved-count-pill" id="settings-saved-count">0件</span>
+            </button>
+            <div style="text-align:center;">
                 <button class="btn" id="btn-save"
                     style="background:#007AFF; color:white; padding: 1vh 3vw; width: 100%;">保存して閉じる</button>
             </div>
         </div>
     </div>
 
+    <!-- 保存した文章モーダル -->
+    <div id="saved-texts-modal" class="hidden">
+        <div class="saved-modal-dialog">
+            <div class="saved-modal-header">
+                <div class="saved-modal-title">
+                    <span>📝</span>
+                    <span>書いた文章の保存・読み込み</span>
+                </div>
+                <button type="button" class="saved-close-btn" id="btn-close-saved-texts">✖ とじる</button>
+            </div>
+
+            <div class="current-draft-box">
+                <div class="current-draft-label-row">
+                    <span>いま書いている文章</span>
+                    <span class="save-feedback-badge" id="save-feedback-badge">ほぞんしました！</span>
+                </div>
+                <div class="current-draft-row">
+                    <div class="current-draft-preview scrollable-area" id="current-draft-preview"></div>
+                    <button type="button" class="btn-save-current" id="btn-save-current">
+                        <span>💾</span>
+                        <span>保存する</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="saved-list-header">
+                <span>保存した文章（タップで読み込み）</span>
+                <span id="saved-list-count">0件</span>
+            </div>
+
+            <div id="saved-texts-list" class="scrollable-area"></div>
+        </div>
+    </div>
+
+    <!-- 確認ダイアログ -->
+    <div id="confirm-modal" class="hidden">
+        <div class="confirm-dialog">
+            <div class="confirm-title" id="confirm-title"></div>
+            <div class="confirm-preview scrollable-area hidden" id="confirm-preview"></div>
+            <div class="confirm-message" id="confirm-message"></div>
+            <div class="confirm-buttons">
+                <button type="button" class="confirm-btn-cancel" id="btn-confirm-cancel">キャンセル</button>
+                <button type="button" class="confirm-btn-ok" id="btn-confirm-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // バウンス防止
+        // バウンス防止（表示エリア・モーダル内スクロール領域は許可）
         document.addEventListener('touchmove', function (e) {
-            if (!e.target.closest('#text')) e.preventDefault();
+            if (!e.target.closest('#text') && !e.target.closest('.scrollable-area')) {
+                e.preventDefault();
+            }
         }, { passive: false });
 
         let kbSettings = { showDakuon: true, showYoon: true, showNumber: true, showSymbol: true };
@@ -701,6 +1187,7 @@
             document.getElementById('chk-yoon').checked = kbSettings.showYoon;
             document.getElementById('chk-number').checked = kbSettings.showNumber;
             document.getElementById('chk-symbol').checked = kbSettings.showSymbol;
+            updateSavedCountBadges();
             document.getElementById('settings-modal').classList.remove('hidden');
         }
 
@@ -794,7 +1281,306 @@
             });
         }
 
+        // ==========================================
+        // 書いた文章の複数保存・読み込み管理
+        // ==========================================
+        const SAVED_TEXTS_KEY = 'vocaKbSavedTexts';
+        let savedTexts = [];
+        let saveFeedbackTimer = null;
+        let pendingConfirmAction = null;
+
+        function normalizeSavedItem(item) {
+            if (!item || typeof item !== 'object') return null;
+            let itemChars = Array.isArray(item.chars)
+                ? item.chars.filter(c => typeof c === 'string' && c.length > 0)
+                : (typeof item.text === 'string' ? Array.from(item.text) : []);
+            if (itemChars.length === 0) return null;
+
+            return {
+                id: typeof item.id === 'string' && item.id ? item.id : (Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                chars: itemChars,
+                text: itemChars.join(''),
+                savedAt: Number.isFinite(Number(item.savedAt)) ? Number(item.savedAt) : Date.now()
+            };
+        }
+
+        function loadSavedTexts() {
+            try {
+                const raw = localStorage.getItem(SAVED_TEXTS_KEY);
+                if (!raw) {
+                    savedTexts = [];
+                } else {
+                    const parsed = JSON.parse(raw);
+                    savedTexts = Array.isArray(parsed)
+                        ? parsed.map(normalizeSavedItem).filter(Boolean)
+                        : [];
+                }
+            } catch (e) {
+                console.warn('保存した文章の読み込みに失敗しました:', e);
+                savedTexts = [];
+            }
+            updateSavedCountBadges();
+        }
+
+        function persistSavedTexts() {
+            try {
+                localStorage.setItem(SAVED_TEXTS_KEY, JSON.stringify(savedTexts));
+                updateSavedCountBadges();
+                return true;
+            } catch (e) {
+                console.warn('文章の保存に失敗しました:', e);
+                alert('保存容量がいっぱいで保存できませんでした。不要な文章を削除してください。');
+                return false;
+            }
+        }
+
+        function updateSavedCountBadges() {
+            const countText = `${savedTexts.length}件`;
+            const settingsCountEl = document.getElementById('settings-saved-count');
+            const listCountEl = document.getElementById('saved-list-count');
+            if (settingsCountEl) settingsCountEl.innerText = countText;
+            if (listCountEl) listCountEl.innerText = countText;
+        }
+
+        function hasSavableDraft() {
+            return chars.some(c => c !== '　' && c.trim() !== '');
+        }
+
+        function formatSavedDate(ts) {
+            const d = new Date(ts);
+            if (Number.isNaN(d.getTime())) return '';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${y}/${m}/${day} ${hh}:${mm}`;
+        }
+
+        function renderCurrentDraftPreview() {
+            const previewEl = document.getElementById('current-draft-preview');
+            const saveBtn = document.getElementById('btn-save-current');
+            const textStr = chars.join('');
+            const savable = hasSavableDraft();
+
+            if (savable) {
+                previewEl.classList.remove('empty-draft');
+                previewEl.textContent = textStr;
+            } else {
+                previewEl.classList.add('empty-draft');
+                previewEl.textContent = '（まだ文章が書かれていません）';
+            }
+            saveBtn.disabled = !savable;
+        }
+
+        function renderSavedTextsList() {
+            const listEl = document.getElementById('saved-texts-list');
+            listEl.innerHTML = '';
+            updateSavedCountBadges();
+
+            if (savedTexts.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'saved-empty-state';
+                empty.textContent = '保存された文章はまだありません。\n上の「保存する」ボタンから何件でも保存できます。';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            savedTexts.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'saved-text-card';
+
+                const body = document.createElement('div');
+                body.className = 'saved-card-body';
+
+                const textDiv = document.createElement('div');
+                textDiv.className = 'saved-card-text';
+                textDiv.textContent = item.text;
+
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'saved-card-meta';
+
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = formatSavedDate(item.savedAt);
+                const lenSpan = document.createElement('span');
+                lenSpan.textContent = `${item.chars.length}文字`;
+                metaDiv.appendChild(dateSpan);
+                metaDiv.appendChild(lenSpan);
+
+                body.appendChild(textDiv);
+                body.appendChild(metaDiv);
+
+                const actions = document.createElement('div');
+                actions.className = 'saved-card-actions';
+
+                const loadBtn = document.createElement('button');
+                loadBtn.type = 'button';
+                loadBtn.className = 'btn-card-load';
+                loadBtn.textContent = '読み込む';
+                loadBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    requestLoadSavedText(item);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn-card-delete';
+                delBtn.textContent = '🗑';
+                delBtn.setAttribute('aria-label', '削除');
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    requestDeleteSavedText(item);
+                });
+
+                actions.appendChild(loadBtn);
+                actions.appendChild(delBtn);
+
+                card.appendChild(body);
+                card.appendChild(actions);
+
+                card.addEventListener('click', () => {
+                    requestLoadSavedText(item);
+                });
+
+                listEl.appendChild(card);
+            });
+        }
+
+        function openSavedTextsModal() {
+            const feedback = document.getElementById('save-feedback-badge');
+            if (feedback) feedback.classList.remove('visible');
+            renderCurrentDraftPreview();
+            renderSavedTextsList();
+            document.getElementById('saved-texts-modal').classList.remove('hidden');
+        }
+
+        function closeSavedTextsModal() {
+            document.getElementById('saved-texts-modal').classList.add('hidden');
+        }
+
+        function showSaveFeedback() {
+            const feedback = document.getElementById('save-feedback-badge');
+            if (!feedback) return;
+            feedback.classList.add('visible');
+            if (saveFeedbackTimer) clearTimeout(saveFeedbackTimer);
+            saveFeedbackTimer = setTimeout(() => {
+                feedback.classList.remove('visible');
+            }, 2200);
+        }
+
+        function saveCurrentDraft() {
+            if (!hasSavableDraft()) return;
+            const snapshot = [...chars];
+            const textStr = snapshot.join('');
+
+            // 連続誤タップ等で直近1件とまったく同じ文章の場合は重複追加せず日時のみ更新
+            if (savedTexts.length > 0 && savedTexts[0].text === textStr) {
+                const prevSavedAt = savedTexts[0].savedAt;
+                savedTexts[0].savedAt = Date.now();
+                if (persistSavedTexts()) {
+                    renderSavedTextsList();
+                    showSaveFeedback();
+                } else {
+                    savedTexts[0].savedAt = prevSavedAt;
+                }
+                return;
+            }
+
+            const newItem = {
+                id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                chars: snapshot,
+                text: textStr,
+                savedAt: Date.now()
+            };
+            savedTexts.unshift(newItem);
+            if (persistSavedTexts()) {
+                renderSavedTextsList();
+                showSaveFeedback();
+            } else {
+                savedTexts.shift();
+            }
+        }
+
+        function openConfirmModal({ title, previewText, message, okLabel, danger, onConfirm }) {
+            document.getElementById('confirm-title').textContent = title || '';
+            const previewEl = document.getElementById('confirm-preview');
+            if (previewText) {
+                previewEl.textContent = previewText;
+                previewEl.classList.remove('hidden');
+            } else {
+                previewEl.textContent = '';
+                previewEl.classList.add('hidden');
+            }
+            document.getElementById('confirm-message').textContent = message || '';
+
+            const okBtn = document.getElementById('btn-confirm-ok');
+            okBtn.textContent = okLabel || 'OK';
+            okBtn.classList.toggle('danger', Boolean(danger));
+
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function requestLoadSavedText(item) {
+            const hasCurrent = chars.length > 0;
+            openConfirmModal({
+                title: 'この文章を読み込みますか？',
+                previewText: item.text,
+                message: hasCurrent
+                    ? 'いま書いている文章は消えて、選んだ文章に上書きされます。'
+                    : 'キーボードの入力欄にこの文章を表示します。',
+                okLabel: '読み込む',
+                danger: false,
+                onConfirm: () => {
+                    chars = [...item.chars];
+                    cursorIndex = chars.length;
+                    selectionType = 'cursor';
+                    selectedCharIndex = -1;
+                    resetClr();
+                    update();
+                    closeConfirmModal();
+                    closeSavedTextsModal();
+                    document.getElementById('settings-modal').classList.add('hidden');
+                }
+            });
+        }
+
+        function requestDeleteSavedText(item) {
+            openConfirmModal({
+                title: 'この保存した文章を消しますか？',
+                previewText: item.text,
+                message: '削除すると元に戻せません。',
+                okLabel: '消す',
+                danger: true,
+                onConfirm: () => {
+                    savedTexts = savedTexts.filter(entry => entry.id !== item.id);
+                    persistSavedTexts();
+                    renderSavedTextsList();
+                    closeConfirmModal();
+                }
+            });
+        }
+
+        document.getElementById('btn-open-saved-texts').addEventListener('click', openSavedTextsModal);
+        document.getElementById('btn-close-saved-texts').addEventListener('click', closeSavedTextsModal);
+        document.getElementById('btn-save-current').addEventListener('click', saveCurrentDraft);
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') {
+                const action = pendingConfirmAction;
+                action();
+            } else {
+                closeConfirmModal();
+            }
+        });
+
         loadSettings();
+        loadSavedTexts();
         buildKeyboard();
         update();
     </script>

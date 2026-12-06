@@ -17,3 +17,6 @@ npm-debug.log*
 *.sqlite-*
 *.db
 studio_platform/data/
+
+# Private / unpublished apps
+konkonkushan/

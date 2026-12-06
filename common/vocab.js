@@ -2462,7 +2462,7 @@
     "image": "images/t_mizu.png",
     "file": "t_mizu.png",
     "prompt": "A realistic-leaning educational picture book illustration of a clear glass filled with pure refreshing water with small ice cubes, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "お水",
+    "tts_text": "みず",
     "subCategory": "nomimono",
     "subCategoryName": "のみもの"
   },
@@ -4010,7 +4010,7 @@
     "image": "images/m_osara.png",
     "file": "m_osara.png",
     "prompt": "A realistic-leaning educational picture book illustration of a clean white ceramic dinner plate with subtle rim, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "皿",
+    "tts_text": "さら",
     "subCategory": "seikatsu_seiketsu",
     "subCategoryName": "せいかつ・せいけつ"
   },
@@ -4022,7 +4022,7 @@
     "image": "images/m_ochawan.png",
     "file": "m_ochawan.png",
     "prompt": "A realistic-leaning educational picture book illustration of a traditional ceramic Japanese rice bowl with subtle blue glaze, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "茶碗",
+    "tts_text": "ちゃわん",
     "subCategory": "seikatsu_seiketsu",
     "subCategoryName": "せいかつ・せいけつ"
   },
@@ -4922,7 +4922,7 @@
     "image": "images/v_ojigi.png",
     "file": "v_ojigi.png",
     "prompt": "A realistic-leaning educational picture book illustration of a polite Japanese child bowing slightly in friendly greeting with hands at sides, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "お辞儀",
+    "tts_text": "おじぎ",
     "subCategory": "kihon_ugoki",
     "subCategoryName": "きほんのうごき"
   },
@@ -5342,7 +5342,7 @@
     "image": "images/v_hanasu-talk.png",
     "file": "v_hanasu-talk.png",
     "prompt": "A realistic-leaning educational picture book illustration of two children talking together pleasantly facing each other, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "お話し",
+    "tts_text": "おはなし",
     "subCategory": "tesaki_sagyou",
     "subCategoryName": "てさき・あそび"
   },
@@ -5390,7 +5390,7 @@
     "image": "images/v_kaku-draw.png",
     "file": "v_kaku-draw.png",
     "prompt": "A realistic-leaning educational picture book illustration of a child drawing a smiling sunshine picture on drawing paper, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "お絵描き",
+    "tts_text": "おえかき",
     "subCategory": "tesaki_sagyou",
     "subCategoryName": "てさき・つかう"
   },
@@ -5462,7 +5462,7 @@
     "image": "images/v_akushu.png",
     "file": "v_akushu.png",
     "prompt": "A realistic-leaning educational picture book illustration of two friendly children standing together smiling and shaking hands warmly in friendship, upper body view, cheerful happy faces, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "握手",
+    "tts_text": "あくしゅ",
     "subCategory": "fureai_asobi",
     "subCategoryName": "ふれあい・あそび"
   },
@@ -5474,7 +5474,7 @@
     "image": "images/v_yubikiri.png",
     "file": "v_yubikiri.png",
     "prompt": "A realistic-leaning educational picture book illustration of two friendly children facing each other, smiling warmly and hooking their pinky fingers together in a pinky promise, upper body view, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "指切り",
+    "tts_text": "ゆびきり",
     "subCategory": "fureai_asobi",
     "subCategoryName": "ふれあい・あそび"
   },
@@ -5558,7 +5558,7 @@
     "image": "images/v_nobi-o-suru.png",
     "file": "v_nobi-o-suru.png",
     "prompt": "A realistic-leaning educational picture book illustration of a child stretching arms high above head stretching body after waking up, clean crisp Japanese picture book style with fresh vibrant clear colors, delicate watercolor and clean pencil contours, completely isolated on a solid pure white background (#ffffff), pure white paper, no yellow tint, no scenery, no ground shadow, no clutter, no text, children vocabulary illustration",
-    "tts_text": "伸び",
+    "tts_text": "のび",
     "subCategory": "kihon_ugoki",
     "subCategoryName": "からだのうごき"
   },
