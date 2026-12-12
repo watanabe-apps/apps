@@ -1,0 +1,3455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>ふりふりダンス！</title>
+  <style>
+    :root {
+      --app-h: 100dvh;
+      --font-main: "UDデジタル教科書体", "UD Digi Kyokasho N-R", "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+      --bg-top: #000000;
+      --bg-bottom: #000000;
+      --card-border: #333333;
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      --ink: #2d2520;
+      --ink-soft: #6b5e54;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --accent-soft: #ffedd5;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --border-soft: #efe5d5;
+      --shadow-soft: 0 8px 26px rgba(45, 37, 32, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    input, select, button {
+      font-family: inherit;
+    }
+
+    img, svg, canvas {
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: var(--app-h, 100dvh);
+      max-height: var(--app-h, 100dvh);
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: var(--font-main);
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      transition: background 0.22s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: var(--app-h, 100dvh);
+      max-height: var(--app-h, 100dvh);
+      margin: 0 auto;
+      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    /* ==================== 上部バー & プログレスバー ==================== */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 5px 10px;
+      box-shadow: 0 3px 10px rgba(45, 37, 32, 0.06);
+      min-width: 0;
+    }
+
+    .transport-btn {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid #fdba74;
+      background: #fff7ed;
+      color: var(--accent-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .transport-btn:active {
+      transform: scale(0.93);
+    }
+
+    .transport-btn.is-playing {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .progress-cluster {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: clamp(11px, 1.7vw, 14px);
+      font-weight: 700;
+      color: var(--ink-soft);
+      min-width: 0;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bar-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 1px 9px;
+      min-width: 112px;
+      font-size: clamp(11px, 1.6vw, 13px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .beat-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .beat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e7dccb;
+      transition: transform 0.06s ease, background-color 0.06s ease;
+    }
+
+    .beat-dot.active {
+      background: var(--accent);
+      transform: scale(1.35);
+    }
+
+    .section-tag {
+      font-size: clamp(11px, 1.6vw, 13px);
+      font-weight: 800;
+      color: var(--sky);
+      background: var(--sky-soft);
+      border-radius: 999px;
+      padding: 1px 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: clamp(11px, 1.5vw, 13px);
+      color: var(--ink-soft);
+      min-width: 92px;
+      text-align: right;
+    }
+
+    .seek-track-wrap {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .seek-markers {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 8px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .seek-marker {
+      position: absolute;
+      top: -1px;
+      width: 2px;
+      height: 10px;
+      background: rgba(45, 37, 32, 0.22);
+      border-radius: 1px;
+      transform: translateX(-50%);
+    }
+
+    .seek-slider {
+      position: relative;
+      z-index: 2;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+      --pct: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--pct), #ede5d8 var(--pct), #ede5d8 100%);
+    }
+
+    .seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(45, 37, 32, 0.25);
+      cursor: pointer;
+    }
+
+    .seek-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(45, 37, 32, 0.25);
+      cursor: pointer;
+    }
+
+    /* 動的 再生速度コントロール */
+    .speed-control {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffcf5;
+      border: 1.5px solid #eadbc5;
+      border-radius: 12px;
+      padding: 4px 8px;
+      height: 42px;
+    }
+
+    .speed-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: clamp(68px, 10vw, 112px);
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+      --pct: 33.33%;
+      background: linear-gradient(90deg, #f59e0b 0%, #f59e0b var(--pct), #e7dccb var(--pct), #e7dccb 100%);
+    }
+
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 2px 5px rgba(45, 37, 32, 0.22);
+      cursor: pointer;
+    }
+
+    .speed-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 2px 5px rgba(45, 37, 32, 0.22);
+      cursor: pointer;
+    }
+
+    .speed-value-badge {
+      border: 1.5px solid #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 3px 0;
+      width: 62px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .speed-value-badge:active {
+      transform: scale(0.94);
+    }
+
+    /* ロック対応ボタン共通 */
+    .guard-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .settings-btn {
+      position: relative;
+      overflow: hidden;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: #faf6ef;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .settings-btn.is-locked {
+      background: #f5efe4;
+      color: var(--ink-soft);
+    }
+
+    .hold-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(249, 115, 22, 0.25);
+      pointer-events: none;
+      transition: none;
+    }
+
+    .lock-hint-toast {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 30;
+      background: #2d2520;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .lock-hint-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== メインステージ ==================== */
+    .stage-card {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      background: #ffffff;
+      border: 2.5px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      padding: 6px 8px;
+    }
+
+    .stage-main {
+      position: relative;
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-img-wrap {
+      position: relative;
+      flex: 1 1 0%;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pose-stage-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .pose-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      mix-blend-mode: multiply;
+    }
+
+    .pose-img.is-active {
+      display: block;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* プレイ中 右サイド縦並び順番リスト（文字なし・イラスト拡大・今だけ強調） */
+    .play-order-bar {
+      flex-shrink: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1vh, 11px);
+      padding: 8px 9px;
+      background: #fffcf6;
+      border: 1.5px solid #f0e6d6;
+      border-radius: 20px;
+      z-index: 4;
+    }
+
+    .play-order-bar[hidden] {
+      display: none;
+    }
+
+    .play-order-chip {
+      position: relative;
+      width: clamp(38px, min(18vw, calc((var(--app-h, 100vh) - 190px) / var(--order-count, 3) - 8px)), 160px);
+      height: clamp(38px, min(18vw, calc((var(--app-h, 100vh) - 190px) / var(--order-count, 3) - 8px)), 160px);
+      padding: 4px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2.5px solid #e7decb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.18s ease, box-shadow 0.16s ease;
+    }
+
+    .play-order-chip.is-done {
+      opacity: 0.42;
+      background: #faf8f4;
+    }
+
+    .play-order-chip.is-done .play-order-img {
+      filter: grayscale(0.35);
+    }
+
+    .play-order-chip.is-current {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border: 3.5px solid var(--accent);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+      transform: scale(1.08);
+      z-index: 2;
+    }
+
+    .play-order-num {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      z-index: 2;
+      font-size: clamp(14px, 2.5vw, 28px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 50%;
+      padding: 1px;
+      pointer-events: none;
+    }
+
+    .play-order-chip.is-current .play-order-num {
+      color: var(--accent-dark);
+      background: #fff7ed;
+    }
+
+    .play-order-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* イントロ用：拍カウント */
+    .intro-hud {
+      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 4;
+      flex-wrap: wrap;
+    }
+
+    .intro-hud[hidden] {
+      display: none;
+    }
+
+    .intro-count-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fffcf5;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 5px 12px;
+      box-shadow: 0 4px 12px rgba(45, 37, 32, 0.06);
+    }
+
+    .intro-count-num {
+      width: clamp(30px, 4.5vw, 44px);
+      height: clamp(30px, 4.5vw, 44px);
+      border-radius: 50%;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: clamp(18px, 2.6vw, 24px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fcd34d;
+      transition: transform 0.08s ease, background-color 0.08s ease, color 0.08s ease;
+    }
+
+    .intro-count-num.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      transform: scale(1.16);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+
+    /* ==================== 待機画面パネル ==================== */
+    .standby-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: rgba(255, 253, 248, 0.92);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .standby-overlay[hidden] {
+      display: none;
+    }
+
+    .standby-card {
+      width: 100%;
+      max-width: 780px;
+      background: #ffffff;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: clamp(10px, 2vw, 18px);
+      box-shadow: 0 10px 28px rgba(45, 37, 32, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .standby-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .standby-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .standby-mascot {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      padding: 2px;
+      object-fit: contain;
+    }
+
+    .standby-title {
+      font-size: clamp(19px, 2.8vw, 25px);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    .standby-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .standby-sub-btn {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--border-soft);
+      background: #faf6ef;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .standby-sub-btn.is-locked-teacher {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* 回数セレクター（1〜6かい） */
+    .count-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fffcf5;
+      border: 1.5px solid #efe5d5;
+      border-radius: 14px;
+      padding: 6px 10px;
+    }
+
+    .count-bar-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .count-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .count-pill-btn {
+      border: 2px solid #e7dccb;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .count-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .count-pill-btn.is-active {
+      background: var(--sky);
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .count-pill-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 選択ツールバー（案内 + ランダム + もどす） */
+    .picks-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .picks-guide {
+      font-size: clamp(12.5px, 1.8vw, 14.5px);
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .picks-guide-badge {
+      background: #ffedd5;
+      color: var(--accent-dark);
+      border: 1.5px solid #fdba74;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .random-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .random-btn {
+      border: 2px solid #7dd3fc;
+      border-bottom-width: 4px;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #0369a1;
+      border-radius: 14px;
+      padding: 7px 13px;
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .random-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .random-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .undo-btn {
+      border: 2px solid #e2d6c3;
+      background: #ffffff;
+      color: var(--ink-soft);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .undo-btn[hidden] {
+      display: none;
+    }
+
+    /* 1〜6個のイラストスロットカード */
+    .standby-picks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .standby-picks[data-count="1"] {
+      grid-template-columns: minmax(0, 230px);
+      justify-content: center;
+    }
+
+    .standby-picks[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 220px));
+      justify-content: center;
+    }
+
+    .standby-picks[data-count="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pick-slot-btn {
+      position: relative;
+      background: #fffcf5;
+      border: 2.5px solid #eadbc5;
+      border-bottom-width: 4px;
+      border-radius: 18px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+    }
+
+    .pick-slot-btn:hover {
+      border-color: #fb923c;
+    }
+
+    .pick-slot-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .pick-slot-btn.is-locked {
+      cursor: default;
+      border-bottom-width: 2.5px;
+      background: #faf6ef;
+    }
+
+    .pick-slot-btn.is-locked:hover {
+      border-color: #eadbc5;
+    }
+
+    .pick-slot-btn.is-locked:active {
+      transform: none;
+    }
+
+    .pick-slot-btn.pop {
+      animation: card-pop 0.28s ease;
+    }
+
+    @keyframes card-pop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .pick-slot-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .pick-slot-badge {
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: 900;
+      color: #ffffff;
+      background: var(--sky);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .pick-change-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: #ffedd5;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    .pick-slot-btn.is-locked .pick-change-pill {
+      display: none;
+    }
+
+    .pick-slot-icon {
+      width: clamp(54px, 8.2vw, 84px);
+      height: clamp(54px, 8.2vw, 84px);
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #f0e4d2;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .standby-picks[data-count="5"] .pick-slot-icon,
+    .standby-picks[data-count="6"] .pick-slot-icon {
+      width: clamp(46px, 7vw, 68px);
+      height: clamp(46px, 7vw, 68px);
+    }
+
+    .pick-slot-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pick-slot-label {
+      font-size: clamp(13.5px, 1.9vw, 17px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .standby-audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      flex-wrap: wrap;
+    }
+
+    .standby-file-label {
+      color: var(--sky);
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 18px;
+      border: 2px solid var(--accent-dark);
+      border-bottom-width: 6px;
+      background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+      color: #ffffff;
+      font-size: clamp(20px, 3.2vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+      transition: transform 0.1s ease;
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 3px;
+    }
+
+    .audio-error-banner {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .audio-error-banner[hidden] {
+      display: none;
+    }
+
+    /* エンディングの戻るボタン */
+    .ending-actions {
+      flex-shrink: 0;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px 12px;
+      border-radius: 18px;
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(45, 37, 32, 0.1);
+      margin-top: 4px;
+    }
+
+    .ending-actions[hidden] {
+      display: none;
+    }
+
+    .ending-btn-primary {
+      border: 2px solid var(--accent-dark);
+      border-bottom-width: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 9px 18px;
+      font-size: clamp(15px, 2.3vw, 19px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ending-btn-secondary {
+      border: 2px solid #bae6fd;
+      border-bottom-width: 4px;
+      background: #f0f9ff;
+      color: var(--sky);
+      border-radius: 14px;
+      padding: 9px 15px;
+      font-size: clamp(14px, 2.1vw, 17px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ending-btn-primary:active,
+    .ending-btn-secondary:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    /* ==================== 下部：ひらがなメインの大きな1行字幕 ==================== */
+    .lyric-bar {
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 2.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: clamp(6px, 1.2vh, 12px) 16px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(54px, 9.5vh, 92px);
+      overflow: hidden;
+    }
+
+    .lyric-text {
+      font-size: clamp(24px, 5.4vw, 56px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .lyric-text.is-kime {
+      color: #ea580c;
+      transform: scale(1.04);
+    }
+
+    /* ==================== モーダル共通 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(45, 37, 32, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    /* 子ども向け 6部位ビジュアルピッカーモーダル */
+    .picker-panel {
+      width: 100%;
+      max-width: 780px;
+      max-height: calc(var(--app-h, 100dvh) - 24px);
+      overflow-y: auto;
+      background: #ffffff;
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: clamp(12px, 2.2vw, 20px);
+      box-shadow: 0 20px 50px rgba(45, 37, 32, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .picker-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .picker-steps[data-count="1"] {
+      grid-template-columns: minmax(0, 260px);
+      justify-content: center;
+    }
+
+    .picker-steps[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .picker-steps[data-count="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .picker-step-tab {
+      position: relative;
+      background: #faf6ef;
+      border: 2.5px solid #e7dccb;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .picker-step-tab.is-current {
+      background: #fff7ed;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .picker-step-tab.just-filled {
+      animation: step-flash 0.35s ease;
+    }
+
+    @keyframes step-flash {
+      0% { transform: scale(0.95); background: #fed7aa; }
+      50% { transform: scale(1.04); background: #ffedd5; }
+      100% { transform: scale(1); }
+    }
+
+    .picker-step-thumb {
+      width: clamp(34px, 4.8vw, 44px);
+      height: clamp(34px, 4.8vw, 44px);
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #eadbc5;
+      padding: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .picker-step-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .picker-step-meta {
+      min-width: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .picker-step-num {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--sky);
+    }
+
+    .picker-step-tab.is-current .picker-step-num {
+      color: var(--accent-dark);
+    }
+
+    .picker-step-name {
+      font-size: clamp(12px, 1.7vw, 15px);
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .picker-prompt-bar {
+      background: #fffcf5;
+      border: 2px solid #fde68a;
+      border-radius: 14px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: clamp(15px, 2.2vw, 19px);
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .picker-prompt-bar.is-ready {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* 6部位の大きなイラストカード一覧 (3x2バランス配置) */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .part-choice-card {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #e7dccb;
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      padding: 8px 6px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .part-choice-card:hover {
+      border-color: #fb923c;
+      background: #fffaf3;
+    }
+
+    .part-choice-card:active {
+      transform: translateY(2px) scale(0.97);
+      border-bottom-width: 2px;
+    }
+
+    .part-choice-card.is-assigned {
+      border-color: #7dd3fc;
+      background: #f8fcff;
+    }
+
+    .part-choice-card.is-current-assigned {
+      border-color: var(--accent);
+      background: #fff7ed;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+    }
+
+    .part-order-badges {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      max-width: 80%;
+      z-index: 2;
+    }
+
+    .part-order-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--sky);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .part-choice-card.is-current-assigned .part-order-dot.for-current {
+      background: var(--accent);
+    }
+
+    .part-choice-img {
+      width: 100%;
+      max-width: 96px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .part-choice-label {
+      font-size: clamp(14px, 2vw, 17px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .part-choice-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1;
+    }
+
+    .picker-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 2px solid #f4ece0;
+    }
+
+    .picker-footer-left,
+    .picker-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .picker-btn-sub {
+      border: 2px solid #e2d6c3;
+      border-bottom-width: 4px;
+      background: #faf6ef;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .picker-btn-sub:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .picker-btn-sub:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .picker-btn-done {
+      border: 2px solid var(--green-dark);
+      border-bottom-width: 5px;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 10px 24px;
+      font-size: clamp(16px, 2.3vw, 20px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
+    }
+
+    .picker-btn-done.is-pulse {
+      animation: ok-pulse 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes ok-pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .picker-btn-done:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    /* 詳細設定モーダル */
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(var(--app-h, 100dvh) - 32px);
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(45, 37, 32, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #f4ece0;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .modal-close-btn {
+      border: 2px solid var(--border-soft);
+      background: #faf6ef;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .setting-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fffcf5;
+      border: 1.5px solid #efe5d5;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .setting-section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .modal-parts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .modal-part-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-part-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .pick-select {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 2px solid #d6c8b4;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .teacher-lock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .teacher-lock-switch {
+      border: 2px solid #d6c8b4;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .teacher-lock-switch.is-on {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .offset-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .offset-slider {
+      flex: 1;
+      touch-action: none;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .offset-badge {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1.5px solid #fdba74;
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-width: 82px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .offset-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .small-btn {
+      border: 1.5px solid #d6c8b4;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .small-btn.primary {
+      background: var(--sky-soft);
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-name-pill {
+      flex: 1;
+      min-width: 140px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid #e2d6c3;
+      border-radius: 10px;
+      padding: 7px 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .top-bar {
+        flex-wrap: wrap;
+        gap: 6px 8px;
+      }
+      .progress-cluster {
+        order: 1;
+        flex: 1 1 180px;
+      }
+      .guard-wrap {
+        order: 2;
+      }
+      .speed-control {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: space-between;
+        height: 36px;
+      }
+      .speed-slider {
+        flex: 1;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .standby-picks[data-count="4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pick-slot-btn {
+        padding: 7px 4px;
+        border-radius: 14px;
+      }
+      .pick-slot-icon {
+        width: 48px;
+        height: 48px;
+      }
+      .pick-change-pill {
+        display: none;
+      }
+      .picker-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .picker-steps[data-count="4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .picker-step-tab {
+        flex-direction: column;
+        text-align: center;
+        gap: 3px;
+        padding: 5px 4px;
+      }
+      .picker-step-meta {
+        text-align: center;
+        align-items: center;
+      }
+      .modal-parts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .intro-hud {
+        justify-content: center;
+      }
+      .stage-card {
+        gap: 6px;
+        padding: 8px;
+      }
+      .play-order-bar {
+        padding: 6px 5px;
+        border-radius: 14px;
+      }
+      .play-order-chip {
+        padding: 3px;
+        border-radius: 12px;
+      }
+      .section-tag {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 再生用オーディオ ＋ 回数別音源マニフェスト（iPad HTML Viewer [src]置換対応） -->
+    <audio id="bgm-audio" src="./music.mp3" preload="auto" playsinline></audio>
+    <div id="audio-presets" hidden aria-hidden="true">
+      <audio data-calls="1" src="./music_1.m4a" preload="none"></audio>
+      <audio data-calls="2" src="./music_2.m4a" preload="none"></audio>
+      <audio data-calls="3" src="./music.mp3" preload="none"></audio>
+      <audio data-calls="4" src="./music_4.m4a" preload="none"></audio>
+      <audio data-calls="5" src="./music_5.m4a" preload="none"></audio>
+      <audio data-calls="6" src="./music_6.m4a" preload="none"></audio>
+    </div>
+    <input id="audio-file-input" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/*" hidden>
+
+    <!-- 上部：再生操作 ＋ 小節/再生位置プログレスバー ＋ 動的再生速度 ＋ 設定ボタン -->
+    <header class="top-bar">
+      <button id="play-pause-btn" class="transport-btn" type="button" aria-label="さいせい・いちじていし">
+        <svg id="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <svg id="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+        </svg>
+      </button>
+
+      <div class="progress-cluster">
+        <div class="progress-meta">
+          <div class="meta-left">
+            <span id="bar-pill" class="bar-pill">1 / 21 しょうせつ</span>
+            <span class="beat-dots" aria-hidden="true">
+              <span class="beat-dot" data-beat="0"></span>
+              <span class="beat-dot" data-beat="1"></span>
+              <span class="beat-dot" data-beat="2"></span>
+              <span class="beat-dot" data-beat="3"></span>
+            </span>
+            <span id="section-tag" class="section-tag">たいきちゅう</span>
+          </div>
+          <span id="time-readout" class="time-readout">0:00.0 / 0:40.3</span>
+        </div>
+
+        <div class="seek-track-wrap">
+          <div id="seek-markers" class="seek-markers" aria-hidden="true"></div>
+          <input id="seek-slider" class="seek-slider" type="range" min="0" max="40.32" step="0.01" value="0" aria-label="さいせいいち">
+        </div>
+      </div>
+
+      <div class="speed-control" aria-label="さいせいそくど">
+        <span class="speed-label">はやさ</span>
+        <input id="speed-slider" class="speed-slider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" aria-label="さいせいそくどスライダー">
+        <button id="speed-reset-btn" class="speed-value-badge" type="button" title="1.00倍にもどす">1.00×</button>
+      </div>
+
+      <div class="guard-wrap">
+        <button id="settings-btn" class="settings-btn" type="button" aria-label="せってい">
+          <span id="settings-hold-fill" class="hold-fill"></span>
+          <span id="settings-lock-icon" aria-hidden="true">⚙️</span>
+          <span>せってい</span>
+        </button>
+        <div id="lock-hint-toast" class="lock-hint-toast">3かいたっぷ か ながおしで ひらく</div>
+      </div>
+    </header>
+
+    <!-- 中央：ダンスステージ（左：棒人間メイン / 右：順番縦リスト） -->
+    <main class="stage-card">
+      <div class="stage-main">
+        <!-- イントロ用：拍カウント -->
+        <div id="intro-hud" class="intro-hud" hidden>
+          <div class="intro-count-box" aria-label="はくカウント">
+            <span class="intro-count-num" data-count="1">1</span>
+            <span class="intro-count-num" data-count="2">2</span>
+            <span class="intro-count-num" data-count="3">3</span>
+            <span class="intro-count-num" data-count="4">4</span>
+          </div>
+        </div>
+
+        <!-- 棒人間イラスト表示ステージ -->
+        <div class="stage-img-wrap">
+          <div id="pose-stage-box" class="pose-stage-box">
+            <img class="pose-img is-active" data-pose="intro" src="images/intro.jpg" alt="じゅんびポーズの棒人間">
+            <img class="pose-img" data-pose="amelody" src="images/amelody.jpg" alt="てをだしてふりふりする棒人間">
+            <img class="pose-img" data-pose="arms" src="images/arms.jpg" alt="てとうでをふる棒人間">
+            <img class="pose-img" data-pose="head" src="images/head.jpg" alt="あたまをふる棒人間">
+            <img class="pose-img" data-pose="shoulders" src="images/shoulders.jpg" alt="かたをふる棒人間">
+            <img class="pose-img" data-pose="bottom" src="images/bottom.jpg" alt="おしりをふる棒人間">
+            <img class="pose-img" data-pose="legs" src="images/legs.jpg" alt="あしをふる棒人間">
+            <img class="pose-img" data-pose="whole" src="images/whole.jpg" alt="ぜんしんをふる棒人間">
+            <img class="pose-img" data-pose="kime_dance" src="images/kime_dance.jpg" alt="たのしくおどる棒人間">
+            <img class="pose-img" data-pose="kime_banzai" src="images/kime_banzai.jpg" alt="バンザイできめポーズをする棒人間">
+          </div>
+        </div>
+
+        <!-- エンディング用ボタン -->
+        <div id="ending-actions" class="ending-actions" hidden>
+          <button id="reset-home-btn" class="ending-btn-primary" type="button">はじめにもどる</button>
+          <button id="replay-btn" class="ending-btn-secondary" type="button">もういちど</button>
+          <button id="ending-random-btn" class="ending-btn-secondary" type="button">🎲 ランダムでもういちど</button>
+        </div>
+      </div>
+
+      <!-- プレイ中 右側順番リスト（縦並び・文字なし・今だけ強調） -->
+      <div id="play-order-bar" class="play-order-bar" aria-label="ふる ぶいの じゅんばん" hidden></div>
+
+      <!-- 紙吹雪エフェクト用Canvas -->
+      <canvas id="confetti-canvas"></canvas>
+
+      <!-- 待機画面（回数選択 ＋ イラストタップ選択 ＋ ランダム ＋ 先生ロック ＋ スタート） -->
+      <div id="standby-overlay" class="standby-overlay">
+        <div class="standby-card">
+          <div class="standby-header">
+            <div class="standby-title-group">
+              <img id="standby-mascot-img" class="standby-mascot" src="images/intro.jpg" alt="">
+              <h1 class="standby-title">ふりふりダンス！</h1>
+            </div>
+            <div class="standby-header-actions">
+              <div class="guard-wrap">
+                <button id="standby-lock-btn" class="standby-sub-btn" type="button" title="せんせいロック（子どもの誤タップ防止）">
+                  <span id="standby-lock-fill" class="hold-fill"></span>
+                  <span id="standby-lock-icon">🔓</span>
+                  <span id="standby-lock-text">えらべる</span>
+                </button>
+                <div id="standby-lock-toast" class="lock-hint-toast">3かいたっぷ か ながおしで ロックかいじょ</div>
+              </div>
+              <button id="standby-settings-btn" class="standby-sub-btn" type="button">
+                <span>🎛️</span>
+                <span>おと・タイミング</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 回数選択（1〜6かい） -->
+          <div class="count-bar">
+            <span class="count-bar-label">ふりふりの かいすう</span>
+            <div id="standby-count-pills" class="count-pills" role="group" aria-label="ふりふりの かいすう"></div>
+          </div>
+
+          <div class="picks-toolbar">
+            <div id="picks-guide" class="picks-guide">
+              <span class="picks-guide-badge">イラストでえらぶ</span>
+              <span id="picks-guide-text">「1かいめ」をタップしてね！</span>
+            </div>
+            <div class="random-group">
+              <button id="undo-random-btn" class="undo-btn" type="button" hidden>↩ もどす</button>
+              <button id="random-btn" class="random-btn" type="button">
+                <span>🎲</span>
+                <span>ランダム</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 動的生成される 1〜6個のスロットカード -->
+          <div id="standby-picks" class="standby-picks" data-count="3"></div>
+
+          <div class="standby-audio-row">
+            <span id="standby-audio-label">おんげん: music.mp3（デフォルト・3かい）</span>
+            <label for="audio-file-input" class="standby-file-label">おんげんを かえる（MP3 / WAV）</label>
+          </div>
+
+          <div id="audio-error-banner" class="audio-error-banner" hidden></div>
+
+          <button id="start-btn" class="start-btn" type="button">
+            <span>▶</span>
+            <span>はじめる！</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 下部：ひらがなメインの大きな1行字幕 -->
+    <footer class="lyric-bar" aria-live="polite">
+      <div id="lyric-text" class="lyric-text">じゅんびができたら スタート！</div>
+    </footer>
+  </div>
+
+  <!-- 子どもも選べる 6部位イラストピッカーモーダル -->
+  <div id="part-picker-modal" class="modal-backdrop" hidden>
+    <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="picker-prompt-bar">
+      <!-- 動的生成される 1〜Nかいめ 順番タブ -->
+      <div id="picker-steps" class="picker-steps" data-count="3"></div>
+
+      <!-- 案内メッセージ -->
+      <div id="picker-prompt-bar" class="picker-prompt-bar">1かいめに ふる ぶいを タップしてね！</div>
+
+      <!-- 6部位イラストカード一覧 -->
+      <div id="picker-grid" class="picker-grid"></div>
+
+      <!-- 操作フッター -->
+      <div class="picker-footer">
+        <div class="picker-footer-left">
+          <button id="picker-back-btn" class="picker-btn-sub" type="button">◀ ひとつもどる</button>
+          <button id="picker-random-btn" class="picker-btn-sub" type="button">🎲 ランダム</button>
+        </div>
+        <div class="picker-footer-right">
+          <button id="picker-cancel-btn" class="picker-btn-sub" type="button">キャンセル</button>
+          <button id="picker-done-btn" class="picker-btn-done" type="button">✔ これで OK！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 先生向け 詳細設定モーダル -->
+  <div id="settings-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">設定</h2>
+        <button id="settings-close-btn" class="modal-close-btn" type="button">閉じる</button>
+      </div>
+
+      <section class="setting-section">
+        <div class="setting-section-title">回数（1〜6回）</div>
+        <div id="modal-count-pills" class="count-pills"></div>
+      </section>
+
+      <section class="setting-section">
+        <div class="setting-section-title">振る部位</div>
+        <div id="modal-parts-grid" class="modal-parts-grid"></div>
+      </section>
+
+      <section class="setting-section">
+        <div class="teacher-lock-row">
+          <div class="setting-section-title">子ども操作ロック</div>
+          <button id="modal-teacher-lock-btn" class="teacher-lock-switch" type="button">🔓 OFF（変更可）</button>
+        </div>
+      </section>
+
+      <section class="setting-section">
+        <div class="setting-section-title">タイミング調整</div>
+        <div class="offset-row">
+          <input id="offset-slider" class="offset-slider" type="range" min="-1.0" max="1.0" step="0.05" value="0" aria-label="タイミング調整">
+          <span id="offset-badge" class="offset-badge">0.00秒</span>
+        </div>
+        <div class="offset-actions">
+          <span id="offset-desc">調整なし</span>
+          <button id="offset-reset-btn" class="small-btn" type="button">0.00秒に戻す</button>
+        </div>
+      </section>
+
+      <section class="setting-section">
+        <div class="setting-section-title">音源ファイル（MP3 / WAV）</div>
+        <div class="file-row">
+          <div id="modal-audio-name" class="file-name-pill">music.mp3（デフォルト・3かい）</div>
+          <label for="audio-file-input" class="small-btn primary" style="cursor:pointer;">ファイルを選択</label>
+          <button id="restore-default-audio-btn" class="small-btn" type="button" hidden>標準音源に戻す</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ==================== 定数・タイムライン定義 (BPM 125 / 4分の4拍子) ====================
+      const BPM = 125;
+      const BEAT_SEC = 60 / BPM;     // 0.48s
+      const BAR_SEC = BEAT_SEC * 4;  // 1.92s
+      const CALL_SEC = BAR_SEC * 2;  // 3.84s（各掛け声2小節）
+
+      const T_INTRO_END = 7.68;      // 1〜4小節
+      const T_A_END = 23.04;         // 5〜12小節
+
+      const MIN_CALLS = 1;
+      const MAX_CALLS = 6;
+
+      // オリジナル曲内の掛け声ブロック定義（[23.04..26.88]=Call1, [26.88..30.72]=Call2, [30.72..34.56]=Call3）
+      const SPLICE_SEGMENTS_BY_COUNT = {
+        1: [[0.00, 23.04], [30.72, -1]],
+        2: [[0.00, 26.88], [30.72, -1]],
+        3: [[0.00, -1]],
+        4: [[0.00, 26.88], [23.04, -1]],
+        5: [[0.00, 30.72], [23.04, 30.72], [30.72, -1]],
+        6: [[0.00, 30.72], [23.04, 30.72], [23.04, 26.88], [30.72, -1]]
+      };
+
+      const BODY_PARTS = [
+        { id: 'arms',      label: 'て（うで）',         short: 'て（うで）', formal: '手（腕）',     sub: 'てを ふろう' },
+        { id: 'head',      label: 'あたま',             short: 'あたま',     formal: '頭',           sub: 'あたまを ゆらそう' },
+        { id: 'shoulders', label: 'かた',               short: 'かた',       formal: '肩',           sub: 'かたを あげさげ' },
+        { id: 'bottom',    label: 'おしり',             short: 'おしり',     formal: 'お尻',         sub: 'おしり プリプリ' },
+        { id: 'legs',      label: 'あし',               short: 'あし',       formal: '足',           sub: 'あしを キック' },
+        { id: 'whole',     label: 'ぜんしん（からだ）', short: 'ぜんしん',   formal: '全身（体）',   sub: 'からだ ぜんぶ！' }
+      ];
+
+      const DEFAULT_PARTS = ['head', 'bottom', 'whole', 'arms', 'shoulders', 'legs'];
+      const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+      const STORAGE_KEY = 'furifuri_dance_settings_v1';
+      const PICKER_TAP_COOLDOWN_MS = 350;
+
+      // ==================== 画面高さフィット (iPad Safari / iPad HTML Viewer対応) ====================
+      function updateAppHeight() {
+        let h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        try {
+          if (window.top && window.top !== window) {
+            const topH = window.top.visualViewport ? window.top.visualViewport.height : window.top.innerHeight;
+            if (topH > 0) h = Math.min(h, topH);
+          }
+        } catch (_) {}
+        if (h > 0) {
+          document.documentElement.style.setProperty('--app-h', `${Math.floor(h)}px`);
+        }
+      }
+      window.addEventListener('resize', updateAppHeight);
+      window.addEventListener('orientationchange', () => setTimeout(updateAppHeight, 150));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', updateAppHeight);
+      updateAppHeight();
+
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        const isInteractive = e.target && e.target.closest && e.target.closest('button, select, input, label, a');
+        if (!isInteractive && now - lastTouchEnd <= 280) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // ==================== DOM 参照 ====================
+      const audioEl = document.getElementById('bgm-audio');
+      const audioFileInput = document.getElementById('audio-file-input');
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const barPill = document.getElementById('bar-pill');
+      const beatDots = Array.from(document.querySelectorAll('.beat-dot'));
+      const sectionTag = document.getElementById('section-tag');
+      const timeReadout = document.getElementById('time-readout');
+      const seekMarkers = document.getElementById('seek-markers');
+      const seekSlider = document.getElementById('seek-slider');
+      const speedSlider = document.getElementById('speed-slider');
+      const speedResetBtn = document.getElementById('speed-reset-btn');
+
+      const settingsBtn = document.getElementById('settings-btn');
+      const settingsHoldFill = document.getElementById('settings-hold-fill');
+      const settingsLockIcon = document.getElementById('settings-lock-icon');
+      const lockHintToast = document.getElementById('lock-hint-toast');
+
+      const playOrderBar = document.getElementById('play-order-bar');
+      const introHud = document.getElementById('intro-hud');
+      const introCountNums = Array.from(document.querySelectorAll('.intro-count-num'));
+      const poseStageBox = document.getElementById('pose-stage-box');
+
+      const poseImgs = Array.from(document.querySelectorAll('#pose-stage-box .pose-img'));
+      const poseImgMap = {};
+      poseImgs.forEach((imgEl) => {
+        const key = imgEl.dataset && imgEl.dataset.pose ? imgEl.dataset.pose : imgEl.getAttribute('data-pose');
+        if (key) poseImgMap[key] = imgEl;
+      });
+
+      const presetAudioMap = {};
+      Array.from(document.querySelectorAll('#audio-presets audio[data-calls]')).forEach((el) => {
+        const cnt = parseInt(el.dataset && el.dataset.calls ? el.dataset.calls : el.getAttribute('data-calls'), 10);
+        if (cnt >= MIN_CALLS && cnt <= MAX_CALLS) {
+          presetAudioMap[cnt] = el.getAttribute('src');
+        }
+      });
+
+      const standbyOverlay = document.getElementById('standby-overlay');
+      const standbyLockBtn = document.getElementById('standby-lock-btn');
+      const standbyLockFill = document.getElementById('standby-lock-fill');
+      const standbyLockIcon = document.getElementById('standby-lock-icon');
+      const standbyLockText = document.getElementById('standby-lock-text');
+      const standbyLockToast = document.getElementById('standby-lock-toast');
+      const standbySettingsBtn = document.getElementById('standby-settings-btn');
+      const standbyCountPills = document.getElementById('standby-count-pills');
+      const standbyPicks = document.getElementById('standby-picks');
+      const picksGuideText = document.getElementById('picks-guide-text');
+      const randomBtn = document.getElementById('random-btn');
+      const undoRandomBtn = document.getElementById('undo-random-btn');
+      const standbyAudioLabel = document.getElementById('standby-audio-label');
+      const audioErrorBanner = document.getElementById('audio-error-banner');
+      const startBtn = document.getElementById('start-btn');
+
+      const endingActions = document.getElementById('ending-actions');
+      const resetHomeBtn = document.getElementById('reset-home-btn');
+      const replayBtn = document.getElementById('replay-btn');
+      const endingRandomBtn = document.getElementById('ending-random-btn');
+      const lyricText = document.getElementById('lyric-text');
+
+      // ビジュアルピッカー DOM
+      const partPickerModal = document.getElementById('part-picker-modal');
+      const pickerSteps = document.getElementById('picker-steps');
+      const pickerPromptBar = document.getElementById('picker-prompt-bar');
+      const pickerGrid = document.getElementById('picker-grid');
+      const pickerBackBtn = document.getElementById('picker-back-btn');
+      const pickerRandomBtn = document.getElementById('picker-random-btn');
+      const pickerCancelBtn = document.getElementById('picker-cancel-btn');
+      const pickerDoneBtn = document.getElementById('picker-done-btn');
+
+      // 設定モーダル DOM
+      const settingsModal = document.getElementById('settings-modal');
+      const settingsCloseBtn = document.getElementById('settings-close-btn');
+      const modalCountPills = document.getElementById('modal-count-pills');
+      const modalPartsGrid = document.getElementById('modal-parts-grid');
+      const modalTeacherLockBtn = document.getElementById('modal-teacher-lock-btn');
+      const offsetSlider = document.getElementById('offset-slider');
+      const offsetBadge = document.getElementById('offset-badge');
+      const offsetDesc = document.getElementById('offset-desc');
+      const offsetResetBtn = document.getElementById('offset-reset-btn');
+      const modalAudioName = document.getElementById('modal-audio-name');
+      const restoreDefaultAudioBtn = document.getElementById('restore-default-audio-btn');
+
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+
+      // ==================== 状態管理 ====================
+      let customRawObjectUrl = null;
+      let customSplicedObjectUrl = null;
+      let customAudioBuffer = null;
+      let customFileName = '';
+      const normalizedBlobUrls = [];
+      let currentPoseKey = 'intro';
+      let playOrderChips = [];
+
+      const state = {
+        callCount: 3,
+        parts: DEFAULT_PARTS.slice(),
+        previousParts: null,
+        teacherLocked: false,
+        playbackRate: 1.0,
+        offsetSec: 0,
+        isStandby: true,
+        isCustomAudio: false,
+        audioLabel: 'music.mp3（デフォルト・3かい）',
+        isSeeking: false,
+        rafId: null
+      };
+
+      const pickerState = {
+        draftParts: DEFAULT_PARTS.slice(),
+        activeSlot: 0,
+        allConfirmed: false,
+        lastPickAt: 0
+      };
+
+      // ==================== 動的タイムライン計算 ====================
+      function getTimeline() {
+        const n = state.callCount;
+        const callsEnd = T_A_END + n * CALL_SEC;
+        const kimeBanzai = callsEnd + 2.88;
+        const endStart = callsEnd + 3.84;
+        const expectedDuration = callsEnd + 5.76;
+        return { n, callsEnd, kimeBanzai, endStart, expectedDuration };
+      }
+
+      // ==================== ヘルパー・設定永続化 ====================
+      function getPartMeta(id) {
+        return BODY_PARTS.find((p) => p.id === id) || BODY_PARTS[0];
+      }
+
+      function isValidPart(id) {
+        return BODY_PARTS.some((p) => p.id === id);
+      }
+
+      function getPartSrc(partId) {
+        const target = poseImgMap[partId];
+        return target ? (target.getAttribute('src') || target.src) : `images/${partId}.jpg`;
+      }
+
+      function getThumbImgHtml(partId, altText) {
+        return `<img src="${getPartSrc(partId)}" alt="${altText || partId}">`;
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.callCount === 'number' && parsed.callCount >= MIN_CALLS && parsed.callCount <= MAX_CALLS) {
+            state.callCount = Math.round(parsed.callCount);
+          }
+          if (Array.isArray(parsed.parts) && parsed.parts.length >= 1) {
+            for (let i = 0; i < MAX_CALLS; i++) {
+              const candidate = parsed.parts[i];
+              state.parts[i] = isValidPart(candidate) ? candidate : DEFAULT_PARTS[i];
+            }
+          }
+          if (typeof parsed.offsetSec === 'number' && Number.isFinite(parsed.offsetSec)) {
+            state.offsetSec = Math.max(-1.0, Math.min(1.0, Math.round(parsed.offsetSec * 20) / 20));
+          }
+          if (typeof parsed.teacherLocked === 'boolean') {
+            state.teacherLocked = parsed.teacherLocked;
+          }
+          if (typeof parsed.playbackRate === 'number' && Number.isFinite(parsed.playbackRate)) {
+            state.playbackRate = Math.max(0.5, Math.min(2.0, Math.round(parsed.playbackRate * 20) / 20));
+          }
+        } catch (_) {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            callCount: state.callCount,
+            parts: state.parts,
+            offsetSec: state.offsetSec,
+            teacherLocked: state.teacherLocked,
+            playbackRate: state.playbackRate
+          }));
+        } catch (_) {}
+      }
+
+      function applyPlaybackSpeed(rate) {
+        const clamped = Math.max(0.5, Math.min(2.0, Math.round(rate * 20) / 20));
+        state.playbackRate = clamped;
+        audioEl.defaultPlaybackRate = clamped;
+        audioEl.playbackRate = clamped;
+        if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+        if ('mozPreservesPitch' in audioEl) audioEl.mozPreservesPitch = true;
+        if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
+
+        speedSlider.value = clamped.toFixed(2);
+        const pct = ((clamped - 0.5) / 1.5) * 100;
+        speedSlider.style.setProperty('--pct', `${pct.toFixed(2)}%`);
+        speedResetBtn.textContent = `${clamped.toFixed(2)}×`;
+      }
+
+      // ==================== 音源切り替え（1〜6かいプリセット & カスタムWAVスプライス） ====================
+      function audioBufferToWavBlob(audioBuf) {
+        const numCh = audioBuf.numberOfChannels;
+        const sr = audioBuf.sampleRate;
+        const nFrames = audioBuf.length;
+        const dataBytes = nFrames * numCh * 2;
+        const buffer = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => {
+          for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * numCh * 2, true);
+        view.setUint16(32, numCh * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataBytes, true);
+
+        const chans = [];
+        for (let c = 0; c < numCh; c++) chans.push(audioBuf.getChannelData(c));
+        let offset = 44;
+        for (let i = 0; i < nFrames; i++) {
+          for (let c = 0; c < numCh; c++) {
+            const s = Math.max(-1, Math.min(1, chans[c][i]));
+            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      function buildSplicedCustomUrl(audioBuf, callCount) {
+        if (!audioBuf || audioBuf.duration < 35.0) return null;
+        const segDefs = SPLICE_SEGMENTS_BY_COUNT[callCount];
+        if (!segDefs) return null;
+
+        const sr = audioBuf.sampleRate;
+        const nCh = audioBuf.numberOfChannels;
+        const leadF = Math.round(0.012 * sr);
+        const xfadeF = Math.round(0.016 * sr);
+        const segSlices = segDefs.map(([t0, t1Raw], idx) => {
+          const s0 = Math.round(t0 * sr);
+          const s1 = t1Raw < 0 ? audioBuf.length : Math.min(audioBuf.length, Math.round(t1Raw * sr));
+          const start = idx === 0 ? s0 : Math.max(0, s0 - leadF);
+          const end = idx === segDefs.length - 1 ? s1 : Math.max(start, s1 - leadF);
+          return { s0, start, end };
+        });
+        const totalFramesExact = segSlices.reduce((acc, s) => acc + Math.max(0, s.end - s.start), 0);
+        if (totalFramesExact <= 0) return null;
+
+        const outChs = Array.from({ length: nCh }, () => new Float32Array(totalFramesExact));
+        let writePos = 0;
+
+        for (let idx = 0; idx < segSlices.length; idx++) {
+          const { s0, start, end } = segSlices[idx];
+          const copyLen = Math.max(0, end - start);
+          if (idx > 0) {
+            const inStart = Math.max(0, s0 - leadF - xfadeF);
+            const xLen = Math.min(xfadeF, writePos, audioBuf.length - inStart);
+            const xStartOut = writePos - xLen;
+            for (let c = 0; c < nCh; c++) {
+              const src = audioBuf.getChannelData(c);
+              const dst = outChs[c];
+              for (let f = 0; f < xLen; f++) {
+                const alpha = (f + 0.5) / xLen;
+                const wOut = Math.cos(alpha * Math.PI * 0.5);
+                const wIn = Math.sin(alpha * Math.PI * 0.5);
+                dst[xStartOut + f] = dst[xStartOut + f] * wOut + src[inStart + f] * wIn;
+              }
+            }
+          }
+          for (let c = 0; c < nCh; c++) {
+            const src = audioBuf.getChannelData(c);
+            outChs[c].set(src.subarray(start, start + copyLen), writePos);
+          }
+          writePos += copyLen;
+        }
+
+        const outBuf = {
+          numberOfChannels: nCh,
+          sampleRate: sr,
+          length: writePos,
+          getChannelData: (c) => outChs[c]
+        };
+        if (customSplicedObjectUrl) {
+          URL.revokeObjectURL(customSplicedObjectUrl);
+        }
+        customSplicedObjectUrl = URL.createObjectURL(audioBufferToWavBlob(outBuf));
+        return customSplicedObjectUrl;
+      }
+
+      function applyAudioSourceForCallCount() {
+        const wasPlaying = !audioEl.paused && !audioEl.ended;
+        if (wasPlaying) {
+          audioEl.pause();
+          stopRaf();
+        }
+        try {
+          if (audioEl.readyState > 0) audioEl.currentTime = 0;
+        } catch (_) {}
+
+        if (state.isCustomAudio) {
+          const splicedUrl = buildSplicedCustomUrl(customAudioBuffer, state.callCount);
+          const targetUrl = splicedUrl || customRawObjectUrl;
+          if (targetUrl && audioEl.getAttribute('src') !== targetUrl) {
+            audioEl.src = targetUrl;
+            audioEl.load();
+          }
+          state.audioLabel = `${customFileName}（${state.callCount}かい）`;
+        } else {
+          const presetSrc = presetAudioMap[state.callCount] || presetAudioMap[3] || './music.mp3';
+          if (audioEl.getAttribute('src') !== presetSrc) {
+            audioEl.src = presetSrc;
+            audioEl.load();
+          }
+          const baseName = state.callCount === 3 ? 'music.mp3（デフォルト・3かい）' : `music_${state.callCount}.m4a（${state.callCount}かい）`;
+          state.audioLabel = baseName;
+        }
+        applyPlaybackSpeed(state.playbackRate);
+        initSeekMarkers();
+      }
+
+      // ==================== ランダム選出（重複なし優先） ====================
+      function generateRandomParts(count, avoidSameAs) {
+        const ids = BODY_PARTS.map((p) => p.id);
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const pool = ids.slice();
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+          }
+          const picked = pool.slice(0, count);
+          if (!avoidSameAs || picked.some((id, idx) => id !== avoidSameAs[idx])) {
+            return picked;
+          }
+        }
+        return ids.slice(0, count);
+      }
+
+      function triggerSlotPopAnimation() {
+        Array.from(standbyPicks.querySelectorAll('.pick-slot-btn')).forEach((card) => {
+          card.classList.remove('pop');
+          void card.offsetWidth;
+          card.classList.add('pop');
+        });
+      }
+
+      function randomizeStandbyParts() {
+        if (state.teacherLocked) return;
+        state.previousParts = state.parts.slice();
+        const picked = generateRandomParts(state.callCount, state.parts);
+        for (let i = 0; i < state.callCount; i++) {
+          state.parts[i] = picked[i];
+        }
+        saveSettings();
+        syncSettingsUI();
+        triggerSlotPopAnimation();
+        renderFrame();
+      }
+
+      function setCallCount(nextCount) {
+        const clamped = Math.max(MIN_CALLS, Math.min(MAX_CALLS, Math.round(nextCount)));
+        if (clamped === state.callCount) return;
+        state.callCount = clamped;
+        state.previousParts = null;
+        if (pickerState.activeSlot >= clamped) {
+          pickerState.activeSlot = clamped - 1;
+        }
+        saveSettings();
+        applyAudioSourceForCallCount();
+        syncSettingsUI();
+        renderFrame();
+      }
+
+      // ==================== 動的UIビルド（待機スロット・回数ピル・設定ドロップダウン・ピッカー） ====================
+      function buildCountPills(containerEl, allowWhenLocked = false, unit = 'かい') {
+        let html = '';
+        for (let n = MIN_CALLS; n <= MAX_CALLS; n++) {
+          html += `<button class="count-pill-btn" type="button" data-count="${n}">${n}${unit}</button>`;
+        }
+        containerEl.innerHTML = html;
+        Array.from(containerEl.querySelectorAll('.count-pill-btn')).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!allowWhenLocked && state.teacherLocked) return;
+            setCallCount(parseInt(btn.getAttribute('data-count'), 10));
+          });
+        });
+      }
+
+      function buildPickerGrid() {
+        pickerGrid.innerHTML = BODY_PARTS.map((part) => `
+          <button class="part-choice-card" type="button" data-part="${part.id}" aria-label="${part.label}">
+            <div class="part-order-badges"></div>
+            <img class="part-choice-img" src="${getPartSrc(part.id)}" alt="${part.label}">
+            <span class="part-choice-label">${part.short}</span>
+            <span class="part-choice-sub">${part.sub}</span>
+          </button>
+        `).join('');
+
+        Array.from(pickerGrid.querySelectorAll('.part-choice-card')).forEach((card) => {
+          card.addEventListener('click', () => {
+            const partId = card.getAttribute('data-part');
+            handlePickerPartTap(partId);
+          });
+        });
+      }
+
+      function rebuildStandbySlots() {
+        const n = state.callCount;
+        standbyPicks.setAttribute('data-count', String(n));
+        let html = '';
+        for (let i = 0; i < n; i++) {
+          const part = getPartMeta(state.parts[i]);
+          html += `
+            <button id="slot-card-${i}" class="pick-slot-btn ${state.teacherLocked ? 'is-locked' : ''}" type="button" data-slot="${i}" aria-label="${i + 1}かいめのぶいをえらぶ">
+              <div class="pick-slot-top">
+                <span class="pick-slot-badge">${i + 1}かいめ</span>
+                <span class="pick-change-pill">えらぶ</span>
+              </div>
+              <div class="pick-slot-icon">${getThumbImgHtml(part.id, part.label)}</div>
+              <span class="pick-slot-label">${part.short}</span>
+            </button>
+          `;
+        }
+        standbyPicks.innerHTML = html;
+        Array.from(standbyPicks.querySelectorAll('.pick-slot-btn')).forEach((btn, idx) => {
+          btn.addEventListener('click', () => openPartPicker(idx));
+        });
+      }
+
+      function rebuildModalDropdowns() {
+        const n = state.callCount;
+        let html = '';
+        for (let i = 0; i < n; i++) {
+          html += `
+            <div class="modal-part-item">
+              <label for="modal-select-${i}" class="modal-part-label">${i + 1}回目</label>
+              <select id="modal-select-${i}" class="pick-select" data-slot="${i}">
+                ${BODY_PARTS.map((p) => `<option value="${p.id}">${p.formal}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        modalPartsGrid.innerHTML = html;
+        Array.from(modalPartsGrid.querySelectorAll('.pick-select')).forEach((sel) => {
+          const idx = parseInt(sel.getAttribute('data-slot'), 10);
+          sel.value = state.parts[idx];
+          sel.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!isValidPart(val)) return;
+            state.parts[idx] = val;
+            saveSettings();
+            syncSettingsUI();
+            renderFrame();
+          });
+        });
+      }
+
+      function renderPickerUI() {
+        const n = state.callCount;
+        const slot = pickerState.activeSlot;
+        pickerSteps.setAttribute('data-count', String(n));
+
+        let stepsHtml = '';
+        for (let idx = 0; idx < n; idx++) {
+          const part = getPartMeta(pickerState.draftParts[idx]);
+          stepsHtml += `
+            <button id="picker-step-${idx}" class="picker-step-tab ${idx === slot ? 'is-current' : ''}" type="button" data-step="${idx}">
+              <div class="picker-step-thumb">${getThumbImgHtml(part.id, part.label)}</div>
+              <div class="picker-step-meta">
+                <span class="picker-step-num">${idx + 1}かいめ</span>
+                <span class="picker-step-name">${part.short}</span>
+              </div>
+            </button>
+          `;
+        }
+        pickerSteps.innerHTML = stepsHtml;
+        Array.from(pickerSteps.querySelectorAll('.picker-step-tab')).forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            pickerState.activeSlot = idx;
+            pickerState.allConfirmed = false;
+            renderPickerUI();
+          });
+        });
+
+        if (pickerState.allConfirmed) {
+          pickerPromptBar.textContent = `${n}つ きまったよ！「これで OK！」をおしてね`;
+          pickerPromptBar.classList.add('is-ready');
+        } else {
+          pickerPromptBar.textContent = `${slot + 1}かいめに ふる ぶいを タップしてね！`;
+          pickerPromptBar.classList.remove('is-ready');
+        }
+
+        const cards = Array.from(pickerGrid.querySelectorAll('.part-choice-card'));
+        cards.forEach((card) => {
+          const pid = card.getAttribute('data-part');
+          const assignedSlots = [];
+          for (let idx = 0; idx < n; idx++) {
+            if (pickerState.draftParts[idx] === pid) assignedSlots.push(idx);
+          }
+          card.classList.toggle('is-assigned', assignedSlots.length > 0);
+          card.classList.toggle('is-current-assigned', pickerState.draftParts[slot] === pid);
+
+          const badgeBox = card.querySelector('.part-order-badges');
+          badgeBox.innerHTML = assignedSlots
+            .map((sIdx) => `<span class="part-order-dot ${sIdx === slot ? 'for-current' : ''}">${sIdx + 1}</span>`)
+            .join('');
+        });
+
+        pickerBackBtn.disabled = slot === 0;
+        pickerDoneBtn.classList.toggle('is-pulse', pickerState.allConfirmed);
+      }
+
+      function openPartPicker(startSlot = 0) {
+        if (state.teacherLocked) return;
+        pickerState.draftParts = state.parts.slice();
+        pickerState.activeSlot = Math.max(0, Math.min(state.callCount - 1, startSlot));
+        pickerState.allConfirmed = false;
+        pickerState.lastPickAt = 0;
+        renderPickerUI();
+        partPickerModal.hidden = false;
+      }
+
+      function handlePickerPartTap(partId) {
+        if (!isValidPart(partId)) return;
+        const now = performance.now();
+        if (pickerState.lastPickAt > 0 && (now - pickerState.lastPickAt) < PICKER_TAP_COOLDOWN_MS) {
+          return;
+        }
+        pickerState.lastPickAt = now;
+
+        const filledSlot = pickerState.activeSlot;
+        pickerState.draftParts[filledSlot] = partId;
+
+        if (filledSlot < state.callCount - 1) {
+          pickerState.activeSlot = filledSlot + 1;
+          pickerState.allConfirmed = false;
+        } else {
+          pickerState.allConfirmed = true;
+        }
+        renderPickerUI();
+
+        const tabEl = document.getElementById(`picker-step-${filledSlot}`);
+        if (tabEl) {
+          tabEl.classList.remove('just-filled');
+          void tabEl.offsetWidth;
+          tabEl.classList.add('just-filled');
+        }
+      }
+
+      function commitPickerAndClose() {
+        state.previousParts = state.parts.slice();
+        for (let i = 0; i < state.callCount; i++) {
+          state.parts[i] = pickerState.draftParts[i];
+        }
+        saveSettings();
+        syncSettingsUI();
+        triggerSlotPopAnimation();
+        partPickerModal.hidden = true;
+        renderFrame();
+      }
+
+      function rebuildPlayOrderBar() {
+        const n = state.callCount;
+        playOrderBar.setAttribute('data-count', String(n));
+        playOrderBar.style.setProperty('--order-count', String(n));
+        let orderHtml = '';
+        for (let idx = 0; idx < n; idx++) {
+          const part = getPartMeta(state.parts[idx]);
+          orderHtml += `
+            <div id="play-order-chip-${idx}" class="play-order-chip" data-order-idx="${idx}" aria-label="${idx + 1}かいめ ${part.label}">
+              <span class="play-order-num">${CIRCLED_NUMS[idx] || (idx + 1)}</span>
+              <img class="play-order-img" src="${getPartSrc(part.id)}" alt="${part.label}">
+            </div>
+          `;
+        }
+        playOrderBar.innerHTML = orderHtml;
+        playOrderChips = Array.from(playOrderBar.querySelectorAll('.play-order-chip'));
+      }
+
+      function renderPlayOrderAtTime(syncTime, isEnded) {
+        const showBar = !state.isStandby;
+        playOrderBar.hidden = !showBar;
+        if (!showBar) return;
+
+        const tl = getTimeline();
+        const inCalls = !isEnded && syncTime >= T_A_END && syncTime < tl.callsEnd;
+        const currentIdx = inCalls
+          ? Math.min(tl.n - 1, Math.floor((syncTime - T_A_END) / CALL_SEC))
+          : -1;
+        const allDone = isEnded || syncTime >= tl.callsEnd;
+
+        playOrderChips.forEach((chip, idx) => {
+          const isCurrent = !allDone && idx === currentIdx;
+          const isDone = allDone || (currentIdx >= 0 && idx < currentIdx);
+          chip.classList.toggle('is-current', isCurrent);
+          chip.classList.toggle('is-done', isDone);
+        });
+      }
+
+      function syncSettingsUI() {
+        rebuildStandbySlots();
+        rebuildModalDropdowns();
+
+        // 回数ピルハイライト更新
+        Array.from(standbyCountPills.querySelectorAll('.count-pill-btn')).forEach((btn) => {
+          const cnt = parseInt(btn.getAttribute('data-count'), 10);
+          btn.classList.toggle('is-active', cnt === state.callCount);
+          btn.disabled = state.teacherLocked;
+        });
+        Array.from(modalCountPills.querySelectorAll('.count-pill-btn')).forEach((btn) => {
+          const cnt = parseInt(btn.getAttribute('data-count'), 10);
+          btn.classList.toggle('is-active', cnt === state.callCount);
+        });
+
+        // 先生ロック UI 同期
+        standbyLockBtn.classList.toggle('is-locked-teacher', state.teacherLocked);
+        standbyLockIcon.textContent = state.teacherLocked ? '🔒' : '🔓';
+        standbyLockText.textContent = state.teacherLocked ? 'ロック中' : 'えらべる';
+        modalTeacherLockBtn.classList.toggle('is-on', state.teacherLocked);
+        modalTeacherLockBtn.textContent = state.teacherLocked ? '🔒 ON（ロック中）' : '🔓 OFF（変更可）';
+
+        randomBtn.disabled = state.teacherLocked;
+        undoRandomBtn.hidden = state.teacherLocked || !state.previousParts;
+        endingRandomBtn.hidden = state.teacherLocked;
+        picksGuideText.textContent = state.teacherLocked
+          ? 'せんせいが えらんだ じゅんばんだよ！'
+          : '「1かいめ」をタップして えらんでね！';
+
+        // プレイ中上部の順番ガイドバーも更新
+        rebuildPlayOrderBar();
+
+        // オフセットスライダー更新
+        offsetSlider.value = state.offsetSec.toFixed(2);
+        const sign = state.offsetSec > 0 ? '+' : '';
+        offsetBadge.textContent = `${sign}${state.offsetSec.toFixed(2)}秒`;
+        if (Math.abs(state.offsetSec) < 0.001) {
+          offsetDesc.textContent = '調整なし';
+        } else if (state.offsetSec > 0) {
+          offsetDesc.textContent = `表示を ${state.offsetSec.toFixed(2)}秒 遅らせる`;
+        } else {
+          offsetDesc.textContent = `表示を ${Math.abs(state.offsetSec).toFixed(2)}秒 早める`;
+        }
+
+        standbyAudioLabel.textContent = `おんげん: ${state.audioLabel}`;
+        modalAudioName.textContent = state.audioLabel;
+        restoreDefaultAudioBtn.hidden = !state.isCustomAudio;
+      }
+
+      function initSeekMarkers() {
+        const tl = getTimeline();
+        const markers = [T_INTRO_END, T_A_END];
+        for (let i = 1; i <= tl.n; i++) {
+          markers.push(T_A_END + i * CALL_SEC);
+        }
+        markers.push(tl.endStart);
+        const maxDur = tl.expectedDuration;
+        seekSlider.max = maxDur.toFixed(2);
+        seekMarkers.innerHTML = markers
+          .filter((sec) => sec < maxDur)
+          .map((sec) => `<span class="seek-marker" style="left:${(sec / maxDur * 100).toFixed(2)}%;"></span>`)
+          .join('');
+      }
+
+      // ==================== Blob補正 (iPad HTML Viewer用) ====================
+      async function normalizePresetBlobsIfNeeded() {
+        const keys = Object.keys(presetAudioMap);
+        for (const k of keys) {
+          const rawUrl = presetAudioMap[k];
+          if (!rawUrl || !rawUrl.startsWith('blob:')) continue;
+          try {
+            const res = await fetch(rawUrl);
+            const blob = await res.blob();
+            if (blob.type && blob.type.startsWith('audio/')) continue;
+            const mime = Number(k) === 3 ? 'audio/mpeg' : 'audio/mp4';
+            const typedUrl = URL.createObjectURL(new Blob([blob], { type: mime }));
+            normalizedBlobUrls.push(typedUrl);
+            presetAudioMap[k] = typedUrl;
+          } catch (_) {}
+        }
+      }
+
+      // ==================== 紙吹雪（決定的アニメーション：シーク完全同期） ====================
+      const CONFETTI_COLORS = ['#f97316', '#f59e0b', '#ec4899', '#38bdf8', '#22c55e', '#a855f7'];
+      const CONFETTI_SEEDS = Array.from({ length: 76 }, (_, i) => {
+        const s1 = Math.sin(i * 12.9898 + 1.23) * 43758.5453;
+        const s2 = Math.sin(i * 78.233 + 4.56) * 24634.6345;
+        const s3 = Math.sin(i * 39.425 + 7.89) * 19283.4712;
+        const r1 = s1 - Math.floor(s1);
+        const r2 = s2 - Math.floor(s2);
+        const r3 = s3 - Math.floor(s3);
+        const angle = -Math.PI * 0.88 + r1 * Math.PI * 0.76;
+        const speed = 280 + r2 * 440;
+        return {
+          x0Ratio: 0.25 + r3 * 0.5,
+          y0Ratio: 0.62 + (r1 - 0.5) * 0.12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          spin: (r2 - 0.5) * 14,
+          phase: r3 * Math.PI * 2,
+          w: 7 + (i % 5) * 2,
+          h: 11 + (i % 4) * 3,
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          swayAmp: 18 + r1 * 28,
+          swayFreq: 2.2 + r2 * 2.5
+        };
+      });
+
+      function renderConfetti(syncTime) {
+        const tl = getTimeline();
+        const rect = confettiCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (confettiCanvas.width !== w || confettiCanvas.height !== h) {
+          confettiCanvas.width = w;
+          confettiCanvas.height = h;
+        }
+        confettiCtx.clearRect(0, 0, w, h);
+
+        if (state.isStandby || syncTime < tl.kimeBanzai) return;
+
+        const dt = Math.max(0, syncTime - tl.kimeBanzai);
+        const gravity = 280;
+        const cw = rect.width;
+        const ch = rect.height;
+
+        confettiCtx.save();
+        confettiCtx.scale(dpr, dpr);
+
+        CONFETTI_SEEDS.forEach((p) => {
+          const dragTime = dt < 0.7 ? dt : 0.7 + (dt - 0.7) * 0.62;
+          const x = p.x0Ratio * cw + p.vx * Math.min(dt, 1.35) * 0.65 + Math.sin(dt * p.swayFreq + p.phase) * p.swayAmp;
+          const y = p.y0Ratio * ch + p.vy * dragTime + 0.5 * gravity * dragTime * dragTime;
+          if (y > ch + 30 || y < -60) return;
+
+          const alpha = dt > 2.6 ? Math.max(0.2, 1 - (dt - 2.6) * 0.35) : 1;
+          const tilt = Math.cos(dt * 5 + p.phase);
+          confettiCtx.save();
+          confettiCtx.translate(x, y);
+          confettiCtx.rotate(p.phase + p.spin * dt);
+          confettiCtx.scale(1, Math.max(0.22, Math.abs(tilt)));
+          confettiCtx.globalAlpha = alpha;
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        confettiCtx.restore();
+      }
+
+      // ==================== 棒人間画像切り替え＆BPM125リズム同期アニメーション ====================
+      function setActivePoseImage(poseKey) {
+        if (currentPoseKey === poseKey) return;
+        currentPoseKey = poseKey;
+        poseImgs.forEach((imgEl) => {
+          const key = imgEl.dataset && imgEl.dataset.pose ? imgEl.dataset.pose : imgEl.getAttribute('data-pose');
+          imgEl.classList.toggle('is-active', key === poseKey);
+        });
+      }
+
+      function renderPoseAtTime(syncTime) {
+        const tl = getTimeline();
+        const clampedT = Math.max(0, syncTime);
+        const beatPos = clampedT / BEAT_SEC;
+        const beatBounce = Math.abs(Math.sin(Math.PI * beatPos));
+
+        if (state.isStandby) {
+          setActivePoseImage('intro');
+          poseStageBox.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          return;
+        }
+
+        // 1. イントロ (0.00s 〜 7.68s)
+        if (syncTime < T_INTRO_END) {
+          setActivePoseImage('intro');
+          const y = -beatBounce * 10;
+          const rot = Math.sin(Math.PI * beatPos) * 2.4;
+          const sc = 1 + beatBounce * 0.025;
+          poseStageBox.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+          return;
+        }
+
+        // 2. Aメロ (7.68s 〜 23.04s): 「てを だして ふりふり」
+        if (syncTime < T_A_END) {
+          setActivePoseImage('amelody');
+          const localBeat = (syncTime - T_INTRO_END) / BEAT_SEC;
+          const x = Math.sin(Math.PI * localBeat) * 10;
+          const y = -beatBounce * 9;
+          const rot = Math.sin(2 * Math.PI * localBeat) * 5.2;
+          const sc = 1 + beatBounce * 0.03;
+          poseStageBox.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+          return;
+        }
+
+        // 3. 掛け声 1〜N回目 (23.04s 〜 tl.callsEnd)
+        if (syncTime < tl.callsEnd) {
+          const callIdx = Math.min(tl.n - 1, Math.floor((syncTime - T_A_END) / CALL_SEC));
+          const partId = state.parts[callIdx];
+          const startT = T_A_END + callIdx * CALL_SEC;
+          setActivePoseImage(partId);
+
+          const elapsed = syncTime - startT;
+          const localBeat = elapsed / BEAT_SEC;
+          const beatInCall = localBeat % 8;
+          const isAccent = (beatInCall < 3.0) || (beatInCall >= 4.0 && beatInCall < 6.0);
+          const amp = isAccent ? 1.0 : 0.72;
+          const entryPop = elapsed < 0.14 ? 1 + 0.07 * Math.sin((elapsed / 0.14) * Math.PI) : 1.0;
+
+          const qWave = Math.sin(Math.PI * localBeat);
+          const eWave = Math.sin(2 * Math.PI * localBeat);
+          const flipQuarter = qWave >= 0 ? 1 : -1;
+          const flipEighth = eWave >= 0 ? 1 : -1;
+
+          let tx = 0;
+          let ty = -beatBounce * 8 * amp;
+          let rot = 0;
+          let sx = 1;
+          let sy = 1;
+
+          switch (partId) {
+            case 'arms':
+              rot = eWave * 6.5 * amp;
+              sx = (1 + beatBounce * 0.04) * entryPop;
+              sy = sx;
+              break;
+            case 'head':
+              sx = flipEighth * (1 + beatBounce * 0.025) * entryPop;
+              sy = (1 + beatBounce * 0.025) * entryPop;
+              rot = eWave * 4.5 * amp;
+              break;
+            case 'shoulders':
+              sx = flipEighth * entryPop;
+              sy = (1 + beatBounce * 0.03) * entryPop;
+              ty = -beatBounce * 10 * amp;
+              break;
+            case 'bottom':
+              tx = eWave * 12 * amp;
+              ty = -beatBounce * 10 * amp;
+              rot = eWave * 6 * amp;
+              sx = (1 + beatBounce * 0.03) * entryPop;
+              sy = (1 - beatBounce * 0.035) * entryPop;
+              break;
+            case 'legs':
+              sx = flipQuarter * entryPop;
+              sy = (1 + beatBounce * 0.035) * entryPop;
+              ty = -beatBounce * 12 * amp;
+              rot = qWave * 4 * amp;
+              break;
+            case 'whole':
+            default:
+              sx = flipQuarter * (1 + beatBounce * 0.04) * entryPop;
+              sy = (1 + beatBounce * 0.04) * entryPop;
+              tx = qWave * 14;
+              ty = -beatBounce * 16;
+              rot = qWave * 5.5;
+              break;
+          }
+
+          poseStageBox.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          return;
+        }
+
+        // 4a. キメ前半: 「ふりふり ダンスさ」
+        if (syncTime < tl.kimeBanzai) {
+          setActivePoseImage('kime_dance');
+          const localBeat = (syncTime - tl.callsEnd) / BEAT_SEC;
+          if (localBeat >= 5.0) {
+            const prep = Math.min(1, localBeat - 5.0);
+            const cy = 10 * prep;
+            const sx = 1 + 0.04 * prep;
+            const sy = 1 - 0.06 * prep;
+            poseStageBox.style.transform = `translate3d(0, ${cy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          } else {
+            const flip = Math.sin(Math.PI * localBeat) >= 0 ? 1 : -1;
+            const tx = Math.sin(Math.PI * localBeat) * 12;
+            const ty = -beatBounce * 12;
+            const rot = Math.sin(2 * Math.PI * localBeat) * 4;
+            poseStageBox.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${flip}, 1)`;
+          }
+          return;
+        }
+
+        // 4b & 5. キメ後半＆エンディング: バンザイ決めポーズ維持！
+        setActivePoseImage('kime_banzai');
+        const dtBanzai = Math.max(0, syncTime - tl.kimeBanzai);
+        const jumpY = dtBanzai < 0.72
+          ? -Math.sin((dtBanzai / 0.72) * Math.PI) * 24
+          : -Math.abs(Math.sin(dtBanzai * 3.2)) * 5;
+        const popScale = dtBanzai < 0.25 ? 1 + 0.08 * Math.sin((dtBanzai / 0.25) * Math.PI) : 1.0;
+        poseStageBox.style.transform = `translate3d(0, ${jumpY.toFixed(2)}px, 0) scale(${popScale.toFixed(4)})`;
+      }
+
+      // ==================== 字幕・プログレス・状態同期 ====================
+      function formatTime(sec) {
+        const s = Math.max(0, sec);
+        const mins = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, '0');
+        return `${mins}:${rem}`;
+      }
+
+      function getPhaseInfo(syncTime, isEnded) {
+        const tl = getTimeline();
+        if (state.isStandby) {
+          return {
+            tag: 'たいきちゅう',
+            lyric: 'じゅんびができたら スタート！',
+            isKime: false,
+            showIntroHud: false,
+            showEnding: false
+          };
+        }
+        if (isEnded || syncTime >= tl.endStart) {
+          return {
+            tag: 'エンディング',
+            lyric: 'イェーイ！',
+            isKime: true,
+            showIntroHud: false,
+            showEnding: true
+          };
+        }
+        if (syncTime < T_INTRO_END) {
+          return {
+            tag: 'イントロ',
+            lyric: 'もうすぐ はじまるよ！',
+            isKime: false,
+            showIntroHud: true,
+            showEnding: false
+          };
+        }
+        if (syncTime < T_A_END) {
+          return {
+            tag: 'Aメロ',
+            lyric: 'てを だして ふりふり',
+            isKime: false,
+            showIntroHud: false,
+            showEnding: false
+          };
+        }
+        if (syncTime < tl.callsEnd) {
+          const callIdx = Math.min(tl.n - 1, Math.floor((syncTime - T_A_END) / CALL_SEC));
+          return {
+            tag: `${callIdx + 1}かいめ`,
+            lyric: 'ふりふりふり！ ふりふり！',
+            isKime: false,
+            showIntroHud: false,
+            showEnding: false
+          };
+        }
+        if (syncTime < tl.kimeBanzai) {
+          return {
+            tag: 'キメ',
+            lyric: 'ふりふり ダンスさ',
+            isKime: true,
+            showIntroHud: false,
+            showEnding: false
+          };
+        }
+        return {
+          tag: 'キメ！',
+          lyric: 'イェーイ！',
+          isKime: true,
+          showIntroHud: false,
+          showEnding: false
+        };
+      }
+
+      function renderFrame() {
+        const tl = getTimeline();
+        const rawTime = audioEl.currentTime || 0;
+        const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : tl.expectedDuration;
+        const syncTime = rawTime - state.offsetSec;
+        const clampedSync = Math.max(0, syncTime);
+        const isEnded = Boolean(audioEl.ended);
+        const isPlaying = !audioEl.paused && !audioEl.ended;
+
+        playPauseBtn.classList.toggle('is-playing', isPlaying);
+        iconPlay.style.display = isPlaying ? 'none' : '';
+        iconPause.style.display = isPlaying ? '' : 'none';
+
+        settingsBtn.classList.toggle('is-locked', isPlaying);
+        settingsLockIcon.textContent = isPlaying ? '🔒' : '⚙️';
+        if (isPlaying) {
+          if (!settingsModal.hidden) settingsModal.hidden = true;
+          if (!partPickerModal.hidden) partPickerModal.hidden = true;
+        }
+
+        const totalBars = Math.max(17, Math.round(duration / BAR_SEC));
+        const currentBeatTotal = Math.floor(clampedSync / BEAT_SEC);
+        const currentBar = Math.min(totalBars, Math.floor(currentBeatTotal / 4) + 1);
+        const currentBeatInBar = currentBeatTotal % 4;
+
+        barPill.textContent = `${currentBar} / ${totalBars} しょうせつ`;
+        beatDots.forEach((dot, idx) => {
+          dot.classList.toggle('active', !state.isStandby && idx === currentBeatInBar);
+        });
+
+        introCountNums.forEach((el, idx) => {
+          el.classList.toggle('active', !state.isStandby && idx === currentBeatInBar);
+        });
+
+        if (!state.isSeeking) {
+          if (Math.abs(parseFloat(seekSlider.max) - duration) > 0.05) {
+            seekSlider.max = duration.toFixed(2);
+            initSeekMarkers();
+          }
+          seekSlider.value = Math.min(duration, rawTime).toFixed(2);
+        }
+        const pct = duration > 0 ? Math.min(100, Math.max(0, (parseFloat(seekSlider.value) / duration) * 100)) : 0;
+        seekSlider.style.setProperty('--pct', `${pct.toFixed(2)}%`);
+        timeReadout.textContent = `${formatTime(rawTime)} / ${formatTime(duration)}`;
+
+        const phase = getPhaseInfo(syncTime, isEnded);
+        sectionTag.textContent = phase.tag;
+        if (lyricText.textContent !== phase.lyric) {
+          lyricText.textContent = phase.lyric;
+        }
+        lyricText.classList.toggle('is-kime', phase.isKime);
+
+        standbyOverlay.hidden = !state.isStandby;
+        introHud.hidden = !phase.showIntroHud;
+        endingActions.hidden = !phase.showEnding;
+
+        renderPlayOrderAtTime(clampedSync, isEnded);
+        renderPoseAtTime(clampedSync);
+        renderConfetti(clampedSync);
+      }
+
+      // ==================== requestAnimationFrame 同期ループ ====================
+      function tick() {
+        renderFrame();
+        if (!audioEl.paused && !audioEl.ended) {
+          state.rafId = requestAnimationFrame(tick);
+        } else {
+          state.rafId = null;
+        }
+      }
+
+      function ensureRafRunning() {
+        if (state.rafId === null) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function stopRaf() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      // ==================== 再生制御 ====================
+      function startDanceFromBeginning() {
+        audioErrorBanner.hidden = true;
+        partPickerModal.hidden = true;
+        settingsModal.hidden = true;
+        state.isStandby = false;
+        try {
+          if (audioEl.readyState > 0 && audioEl.currentTime !== 0) {
+            audioEl.currentTime = 0;
+          }
+        } catch (_) {}
+        applyPlaybackSpeed(state.playbackRate);
+        const p = audioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            ensureRafRunning();
+            renderFrame();
+          }).catch(() => {
+            audioErrorBanner.textContent = 'おんげんを さいせいできませんでした。「おんげんをかえる」から MP3/WAV をえらんでください。';
+            audioErrorBanner.hidden = false;
+            state.isStandby = true;
+            renderFrame();
+          });
+        } else {
+          ensureRafRunning();
+          renderFrame();
+        }
+      }
+
+      function togglePlayPause() {
+        if (state.isStandby) {
+          startDanceFromBeginning();
+          return;
+        }
+        if (audioEl.paused || audioEl.ended) {
+          if (audioEl.ended) {
+            try { audioEl.currentTime = 0; } catch (_) {}
+          }
+          applyPlaybackSpeed(state.playbackRate);
+          const p = audioEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+          ensureRafRunning();
+        } else {
+          audioEl.pause();
+          stopRaf();
+          renderFrame();
+        }
+      }
+
+      function returnToStandby() {
+        audioEl.pause();
+        stopRaf();
+        try {
+          if (audioEl.readyState > 0) audioEl.currentTime = 0;
+        } catch (_) {}
+        state.isStandby = true;
+        renderFrame();
+      }
+
+      // ==================== 汎用ロックガード（3回連続タップ または 長押し） ====================
+      function attachGuardedAction({ buttonEl, fillEl, toastEl, isGuardedFn, onTrigger }) {
+        let tapTimes = [];
+        let holdTimer = null;
+        let holdRaf = null;
+        let holdTriggered = false;
+        let toastTimer = null;
+        const HOLD_DURATION_MS = 750;
+        const MULTI_TAP_WINDOW_MS = 1200;
+
+        function showToast() {
+          clearTimeout(toastTimer);
+          toastEl.classList.add('visible');
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove('visible');
+          }, 1600);
+        }
+
+        function cancelHold() {
+          clearTimeout(holdTimer);
+          cancelAnimationFrame(holdRaf);
+          holdTimer = null;
+          holdRaf = null;
+          fillEl.style.width = '0%';
+        }
+
+        buttonEl.addEventListener('pointerdown', (e) => {
+          holdTriggered = false;
+          if (!isGuardedFn()) return;
+          e.preventDefault();
+          const startAt = performance.now();
+
+          function animateHold(now) {
+            const ratio = Math.min(1, (now - startAt) / HOLD_DURATION_MS);
+            fillEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+            if (ratio < 1 && holdTimer !== null) {
+              holdRaf = requestAnimationFrame(animateHold);
+            }
+          }
+
+          holdTimer = setTimeout(() => {
+            holdTriggered = true;
+            cancelHold();
+            tapTimes = [];
+            onTrigger();
+          }, HOLD_DURATION_MS);
+          holdRaf = requestAnimationFrame(animateHold);
+        });
+
+        buttonEl.addEventListener('pointerup', () => {
+          cancelHold();
+          if (holdTriggered) {
+            holdTriggered = false;
+            return;
+          }
+          if (!isGuardedFn()) {
+            onTrigger();
+            return;
+          }
+          const now = performance.now();
+          tapTimes = tapTimes.filter((t) => now - t <= MULTI_TAP_WINDOW_MS);
+          tapTimes.push(now);
+          if (tapTimes.length >= 3) {
+            tapTimes = [];
+            onTrigger();
+          } else {
+            showToast();
+          }
+        });
+
+        buttonEl.addEventListener('pointercancel', cancelHold);
+        buttonEl.addEventListener('pointerleave', cancelHold);
+        buttonEl.addEventListener('click', (e) => {
+          if (e.detail === 0) {
+            if (!isGuardedFn()) {
+              onTrigger();
+            } else {
+              showToast();
+            }
+          }
+        });
+      }
+
+      function openSettingsModal() {
+        if (!audioEl.paused && !audioEl.ended) {
+          audioEl.pause();
+          stopRaf();
+        }
+        partPickerModal.hidden = true;
+        settingsModal.hidden = false;
+        renderFrame();
+      }
+
+      attachGuardedAction({
+        buttonEl: settingsBtn,
+        fillEl: settingsHoldFill,
+        toastEl: lockHintToast,
+        isGuardedFn: () => !audioEl.paused && !audioEl.ended,
+        onTrigger: openSettingsModal
+      });
+
+      attachGuardedAction({
+        buttonEl: standbyLockBtn,
+        fillEl: standbyLockFill,
+        toastEl: standbyLockToast,
+        isGuardedFn: () => state.teacherLocked,
+        onTrigger: () => {
+          state.teacherLocked = !state.teacherLocked;
+          saveSettings();
+          syncSettingsUI();
+        }
+      });
+
+      // ==================== イベントリスナー ====================
+      startBtn.addEventListener('click', startDanceFromBeginning);
+      playPauseBtn.addEventListener('click', togglePlayPause);
+      resetHomeBtn.addEventListener('click', returnToStandby);
+      replayBtn.addEventListener('click', startDanceFromBeginning);
+      endingRandomBtn.addEventListener('click', () => {
+        if (!state.teacherLocked) {
+          state.previousParts = state.parts.slice();
+          const picked = generateRandomParts(state.callCount, state.parts);
+          for (let i = 0; i < state.callCount; i++) {
+            state.parts[i] = picked[i];
+          }
+          saveSettings();
+          syncSettingsUI();
+        }
+        startDanceFromBeginning();
+      });
+
+      randomBtn.addEventListener('click', randomizeStandbyParts);
+      undoRandomBtn.addEventListener('click', () => {
+        if (!state.previousParts || state.teacherLocked) return;
+        state.parts = state.previousParts.slice();
+        state.previousParts = null;
+        saveSettings();
+        syncSettingsUI();
+        triggerSlotPopAnimation();
+        renderFrame();
+      });
+
+      pickerBackBtn.addEventListener('click', () => {
+        if (pickerState.activeSlot > 0) {
+          pickerState.activeSlot -= 1;
+          pickerState.allConfirmed = false;
+          renderPickerUI();
+        }
+      });
+
+      pickerRandomBtn.addEventListener('click', () => {
+        const picked = generateRandomParts(state.callCount, pickerState.draftParts);
+        for (let i = 0; i < state.callCount; i++) {
+          pickerState.draftParts[i] = picked[i];
+        }
+        pickerState.activeSlot = state.callCount - 1;
+        pickerState.allConfirmed = true;
+        renderPickerUI();
+      });
+
+      pickerCancelBtn.addEventListener('click', () => {
+        partPickerModal.hidden = true;
+      });
+      partPickerModal.addEventListener('click', (e) => {
+        if (e.target === partPickerModal) partPickerModal.hidden = true;
+      });
+      pickerDoneBtn.addEventListener('click', commitPickerAndClose);
+
+      standbySettingsBtn.addEventListener('click', openSettingsModal);
+      settingsCloseBtn.addEventListener('click', () => {
+        settingsModal.hidden = true;
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.hidden = true;
+      });
+
+      modalTeacherLockBtn.addEventListener('click', () => {
+        state.teacherLocked = !state.teacherLocked;
+        saveSettings();
+        syncSettingsUI();
+      });
+
+      // 動的再生速度コントロール
+      speedSlider.addEventListener('input', (e) => {
+        applyPlaybackSpeed(parseFloat(e.target.value) || 1.0);
+        saveSettings();
+      });
+      speedResetBtn.addEventListener('click', () => {
+        applyPlaybackSpeed(1.0);
+        saveSettings();
+      });
+
+      // オフセットスライダー
+      offsetSlider.addEventListener('input', (e) => {
+        state.offsetSec = Math.max(-1.0, Math.min(1.0, Math.round(parseFloat(e.target.value) * 20) / 20));
+        saveSettings();
+        syncSettingsUI();
+        renderFrame();
+      });
+
+      offsetResetBtn.addEventListener('click', () => {
+        state.offsetSec = 0;
+        saveSettings();
+        syncSettingsUI();
+        renderFrame();
+      });
+
+      // ローカル音声ファイルの読み込み差し替え（デコード可能なら1〜6回切り出しにも自動対応）
+      audioFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const wasPlaying = !audioEl.paused && !audioEl.ended;
+        audioEl.pause();
+        stopRaf();
+
+        if (customRawObjectUrl) URL.revokeObjectURL(customRawObjectUrl);
+        if (customSplicedObjectUrl) {
+          URL.revokeObjectURL(customSplicedObjectUrl);
+          customSplicedObjectUrl = null;
+        }
+        customRawObjectUrl = URL.createObjectURL(file);
+        customFileName = file.name;
+        customAudioBuffer = null;
+
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx && file.arrayBuffer) {
+            const ctx = new Ctx();
+            const arr = await file.arrayBuffer();
+            customAudioBuffer = await ctx.decodeAudioData(arr);
+            if (typeof ctx.close === 'function') ctx.close().catch(() => {});
+          }
+        } catch (_) {
+          customAudioBuffer = null;
+        }
+
+        state.isCustomAudio = true;
+        audioErrorBanner.hidden = true;
+        applyAudioSourceForCallCount();
+        syncSettingsUI();
+
+        if (wasPlaying) {
+          state.isStandby = true;
+        }
+        renderFrame();
+        audioFileInput.value = '';
+      });
+
+      restoreDefaultAudioBtn.addEventListener('click', () => {
+        audioEl.pause();
+        stopRaf();
+        if (customRawObjectUrl) {
+          URL.revokeObjectURL(customRawObjectUrl);
+          customRawObjectUrl = null;
+        }
+        if (customSplicedObjectUrl) {
+          URL.revokeObjectURL(customSplicedObjectUrl);
+          customSplicedObjectUrl = null;
+        }
+        customAudioBuffer = null;
+        customFileName = '';
+        state.isCustomAudio = false;
+        audioErrorBanner.hidden = true;
+        applyAudioSourceForCallCount();
+        syncSettingsUI();
+        renderFrame();
+      });
+
+      // シークバー操作
+      seekSlider.addEventListener('pointerdown', () => {
+        state.isSeeking = true;
+      });
+      seekSlider.addEventListener('input', (e) => {
+        state.isSeeking = true;
+        if (state.isStandby && parseFloat(e.target.value) > 0) {
+          state.isStandby = false;
+        }
+        audioEl.currentTime = parseFloat(e.target.value) || 0;
+        renderFrame();
+      });
+      const finishSeek = () => {
+        state.isSeeking = false;
+        renderFrame();
+      };
+      seekSlider.addEventListener('pointerup', finishSeek);
+      seekSlider.addEventListener('pointercancel', finishSeek);
+      seekSlider.addEventListener('change', finishSeek);
+
+      // HTMLAudioElement イベントと同期
+      audioEl.addEventListener('play', () => {
+        applyPlaybackSpeed(state.playbackRate);
+        ensureRafRunning();
+        renderFrame();
+      });
+      audioEl.addEventListener('pause', () => {
+        stopRaf();
+        renderFrame();
+      });
+      audioEl.addEventListener('seeked', renderFrame);
+      audioEl.addEventListener('loadedmetadata', () => {
+        applyPlaybackSpeed(state.playbackRate);
+        renderFrame();
+      });
+      audioEl.addEventListener('ended', () => {
+        stopRaf();
+        renderFrame();
+      });
+      audioEl.addEventListener('error', () => {
+        if (!state.isCustomAudio) {
+          audioErrorBanner.textContent = 'おんげんファイルが見つからないか読み込めませんでした。「おんげんをかえる」からMP3/WAVファイルをえらんでください。';
+          audioErrorBanner.hidden = false;
+        }
+      });
+
+      window.addEventListener('resize', renderFrame);
+
+      // ==================== 起動処理 ====================
+      loadSettings();
+      buildCountPills(standbyCountPills, false, 'かい');
+      buildCountPills(modalCountPills, true, '回');
+      buildPickerGrid();
+      applyPlaybackSpeed(state.playbackRate);
+      normalizePresetBlobsIfNeeded().finally(() => {
+        applyAudioSourceForCallCount();
+        syncSettingsUI();
+        initSeekMarkers();
+        renderFrame();
+      });
+    })();
+  </script>
+</body>
+</html>
