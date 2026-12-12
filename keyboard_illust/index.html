@@ -1513,16 +1513,18 @@
         function handleInput(charVal, speakName) {
             resetClr();
 
-            const isPunctuationOrSpace = (charVal === '　' || charVal === ' ' || charVal === '、' || charVal === '。' || charVal === 'ー' || !isNaN(charVal));
+            // 長音「ー」は単語の一部として検索対象に含め、空白・句読点・数字のみ区切りとする
+            const isSeparator = (charVal === '　' || charVal === ' ' || charVal === '、' || charVal === '。' || /^[0-9]$/.test(charVal));
 
             if (selectionType === 'char' && selectedCharIndex >= 0 && selectedCharIndex < chars.length) {
-                chars[selectedCharIndex] = charVal;
-                cursorIndex = selectedCharIndex + 1;
+                const replacedIndex = selectedCharIndex;
+                chars[replacedIndex] = charVal;
+                cursorIndex = replacedIndex + 1;
                 selectionType = 'cursor';
                 selectedCharIndex = -1;
 
-                if (!isPunctuationOrSpace) {
-                    composingStartIndex = selectedCharIndex;
+                if (!isSeparator) {
+                    composingStartIndex = replacedIndex;
                     composingText = charVal;
                 } else {
                     confirmComposingAsText();
@@ -1533,7 +1535,7 @@
                 }
                 chars.splice(cursorIndex, 0, charVal);
 
-                if (!isPunctuationOrSpace) {
+                if (!isSeparator) {
                     if (composingStartIndex === -1 || cursorIndex !== composingStartIndex + composingText.length) {
                         composingStartIndex = cursorIndex;
                         composingText = charVal;
