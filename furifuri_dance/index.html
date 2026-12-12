@@ -1143,62 +1143,39 @@
       gap: 12px;
     }
 
-    .picker-steps {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .picker-steps[data-count="1"] {
-      grid-template-columns: minmax(0, 260px);
-      justify-content: center;
-    }
-
-    .picker-steps[data-count="2"] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .picker-steps[data-count="4"] {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .picker-step-tab {
-      position: relative;
-      background: #faf6ef;
-      border: 2.5px solid #e7dccb;
-      border-radius: 16px;
-      padding: 6px;
+    .picker-current-card {
+      background: #fffcf5;
+      border: 2.5px solid #fde68a;
+      border-radius: 18px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+      gap: 12px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .picker-step-tab.is-current {
-      background: #fff7ed;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
-      transform: translateY(-1px);
+    .picker-current-card.is-ready {
+      background: #f0fdf4;
+      border-color: #86efac;
     }
 
-    .picker-step-tab.just-filled {
+    .picker-current-card.just-updated {
       animation: step-flash 0.35s ease;
     }
 
     @keyframes step-flash {
-      0% { transform: scale(0.95); background: #fed7aa; }
-      50% { transform: scale(1.04); background: #ffedd5; }
+      0% { transform: scale(0.97); background: #fed7aa; }
+      50% { transform: scale(1.02); background: #ffedd5; }
       100% { transform: scale(1); }
     }
 
-    .picker-step-thumb {
-      width: clamp(34px, 4.8vw, 44px);
-      height: clamp(34px, 4.8vw, 44px);
-      border-radius: 10px;
+    .picker-current-thumb {
+      width: clamp(50px, 7vw, 66px);
+      height: clamp(50px, 7vw, 66px);
+      border-radius: 14px;
       background: #ffffff;
-      border: 1.5px solid #eadbc5;
-      padding: 2px;
+      border: 2px solid #f2dfb5;
+      padding: 4px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -1206,53 +1183,49 @@
       overflow: hidden;
     }
 
-    .picker-step-thumb img {
+    .picker-current-card.is-ready .picker-current-thumb {
+      border-color: #86efac;
+    }
+
+    .picker-current-thumb img {
       width: 100%;
       height: 100%;
       object-fit: contain;
     }
 
-    .picker-step-meta {
+    .picker-current-meta {
       min-width: 0;
-      text-align: left;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      align-items: flex-start;
+      gap: 4px;
     }
 
-    .picker-step-num {
-      font-size: 11px;
+    .picker-current-step {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: clamp(13px, 2vw, 16px);
       font-weight: 900;
-      color: var(--sky);
+      padding: 2px 11px;
+      border-radius: 999px;
+      line-height: 1.3;
     }
 
-    .picker-step-tab.is-current .picker-step-num {
-      color: var(--accent-dark);
-    }
-
-    .picker-step-name {
-      font-size: clamp(12px, 1.7vw, 15px);
-      font-weight: 900;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .picker-current-card.is-ready .picker-current-step {
+      background: var(--green);
     }
 
     .picker-prompt-bar {
-      background: #fffcf5;
-      border: 2px solid #fde68a;
-      border-radius: 14px;
-      padding: 8px 12px;
-      text-align: center;
-      font-size: clamp(15px, 2.2vw, 19px);
+      font-size: clamp(15px, 2.3vw, 20px);
       font-weight: 900;
       color: var(--ink);
+      line-height: 1.25;
     }
 
-    .picker-prompt-bar.is-ready {
-      background: #f0fdf4;
-      border-color: #86efac;
+    .picker-current-card.is-ready .picker-prompt-bar {
       color: #166534;
     }
 
@@ -1288,49 +1261,15 @@
       border-bottom-width: 2px;
     }
 
-    .part-choice-card.is-assigned {
-      border-color: #7dd3fc;
-      background: #f8fcff;
-    }
-
     .part-choice-card.is-current-assigned {
       border-color: var(--accent);
       background: #fff7ed;
-      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
-    }
-
-    .part-order-badges {
-      position: absolute;
-      top: 5px;
-      left: 5px;
-      display: flex;
-      gap: 3px;
-      flex-wrap: wrap;
-      max-width: 80%;
-      z-index: 2;
-    }
-
-    .part-order-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--sky);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-    }
-
-    .part-choice-card.is-current-assigned .part-order-dot.for-current {
-      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.24);
     }
 
     .part-choice-img {
       width: 100%;
-      max-width: 96px;
+      max-width: 104px;
       aspect-ratio: 1 / 1;
       object-fit: contain;
     }
@@ -1648,19 +1587,6 @@
       .picker-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .picker-steps[data-count="4"] {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .picker-step-tab {
-        flex-direction: column;
-        text-align: center;
-        gap: 3px;
-        padding: 5px 4px;
-      }
-      .picker-step-meta {
-        text-align: center;
-        align-items: center;
-      }
       .modal-parts-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1861,11 +1787,14 @@
   <!-- 子どもも選べる 6部位イラストピッカーモーダル -->
   <div id="part-picker-modal" class="modal-backdrop" hidden>
     <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="picker-prompt-bar">
-      <!-- 動的生成される 1〜Nかいめ 順番タブ -->
-      <div id="picker-steps" class="picker-steps" data-count="3"></div>
-
-      <!-- 案内メッセージ -->
-      <div id="picker-prompt-bar" class="picker-prompt-bar">1かいめに ふる ぶいを タップしてね！</div>
+      <!-- いま選択中の回だけを表示（他ステップを出さずノイズゼロ） -->
+      <div id="picker-current-card" class="picker-current-card">
+        <div id="picker-current-thumb" class="picker-current-thumb"></div>
+        <div class="picker-current-meta">
+          <span id="picker-current-step" class="picker-current-step">① 1かいめ</span>
+          <div id="picker-prompt-bar" class="picker-prompt-bar">ふる ぶいを タップしてね！</div>
+        </div>
+      </div>
 
       <!-- 6部位イラストカード一覧 -->
       <div id="picker-grid" class="picker-grid"></div>
@@ -2065,7 +1994,9 @@
 
       // ビジュアルピッカー DOM
       const partPickerModal = document.getElementById('part-picker-modal');
-      const pickerSteps = document.getElementById('picker-steps');
+      const pickerCurrentCard = document.getElementById('picker-current-card');
+      const pickerCurrentThumb = document.getElementById('picker-current-thumb');
+      const pickerCurrentStep = document.getElementById('picker-current-step');
       const pickerPromptBar = document.getElementById('picker-prompt-bar');
       const pickerGrid = document.getElementById('picker-grid');
       const pickerBackBtn = document.getElementById('picker-back-btn');
@@ -2401,7 +2332,6 @@
       function buildPickerGrid() {
         pickerGrid.innerHTML = BODY_PARTS.map((part) => `
           <button class="part-choice-card" type="button" data-part="${part.id}" aria-label="${part.label}">
-            <div class="part-order-badges"></div>
             <img class="part-choice-img" src="${getPartSrc(part.id)}" alt="${part.label}">
             <span class="part-choice-label">${part.short}</span>
             <span class="part-choice-sub">${part.sub}</span>
@@ -2468,58 +2398,34 @@
       }
 
       function renderPickerUI() {
-        const n = state.callCount;
         const slot = pickerState.activeSlot;
-        pickerSteps.setAttribute('data-count', String(n));
+        const currentPart = getPartMeta(pickerState.draftParts[slot]);
+        const circled = CIRCLED_NUMS[slot] || `${slot + 1}`;
 
-        let stepsHtml = '';
-        for (let idx = 0; idx < n; idx++) {
-          const part = getPartMeta(pickerState.draftParts[idx]);
-          stepsHtml += `
-            <button id="picker-step-${idx}" class="picker-step-tab ${idx === slot ? 'is-current' : ''}" type="button" data-step="${idx}">
-              <div class="picker-step-thumb">${getThumbImgHtml(part.id, part.label)}</div>
-              <div class="picker-step-meta">
-                <span class="picker-step-num">${idx + 1}かいめ</span>
-                <span class="picker-step-name">${part.short}</span>
-              </div>
-            </button>
-          `;
-        }
-        pickerSteps.innerHTML = stepsHtml;
-        Array.from(pickerSteps.querySelectorAll('.picker-step-tab')).forEach((btn, idx) => {
-          btn.addEventListener('click', () => {
-            pickerState.activeSlot = idx;
-            pickerState.allConfirmed = false;
-            renderPickerUI();
-          });
-        });
+        pickerCurrentStep.textContent = `${circled} ${slot + 1}かいめ`;
+        pickerCurrentThumb.innerHTML = getThumbImgHtml(currentPart.id, currentPart.label);
+        pickerCurrentCard.classList.toggle('is-ready', pickerState.allConfirmed);
 
         if (pickerState.allConfirmed) {
-          pickerPromptBar.textContent = `${n}つ きまったよ！「これで OK！」をおしてね`;
-          pickerPromptBar.classList.add('is-ready');
+          pickerPromptBar.textContent = 'きまったよ！「これで OK！」をおしてね';
         } else {
           pickerPromptBar.textContent = `${slot + 1}かいめに ふる ぶいを タップしてね！`;
-          pickerPromptBar.classList.remove('is-ready');
         }
 
         const cards = Array.from(pickerGrid.querySelectorAll('.part-choice-card'));
         cards.forEach((card) => {
           const pid = card.getAttribute('data-part');
-          const assignedSlots = [];
-          for (let idx = 0; idx < n; idx++) {
-            if (pickerState.draftParts[idx] === pid) assignedSlots.push(idx);
-          }
-          card.classList.toggle('is-assigned', assignedSlots.length > 0);
           card.classList.toggle('is-current-assigned', pickerState.draftParts[slot] === pid);
-
-          const badgeBox = card.querySelector('.part-order-badges');
-          badgeBox.innerHTML = assignedSlots
-            .map((sIdx) => `<span class="part-order-dot ${sIdx === slot ? 'for-current' : ''}">${sIdx + 1}</span>`)
-            .join('');
         });
 
         pickerBackBtn.disabled = slot === 0;
         pickerDoneBtn.classList.toggle('is-pulse', pickerState.allConfirmed);
+      }
+
+      function triggerPickerCardFlash() {
+        pickerCurrentCard.classList.remove('just-updated');
+        void pickerCurrentCard.offsetWidth;
+        pickerCurrentCard.classList.add('just-updated');
       }
 
       function openPartPicker(startSlot = 0) {
@@ -2528,6 +2434,7 @@
         pickerState.activeSlot = Math.max(0, Math.min(state.callCount - 1, startSlot));
         pickerState.allConfirmed = false;
         pickerState.lastPickAt = 0;
+        pickerCurrentCard.classList.remove('just-updated');
         renderPickerUI();
         partPickerModal.hidden = false;
       }
@@ -2550,13 +2457,7 @@
           pickerState.allConfirmed = true;
         }
         renderPickerUI();
-
-        const tabEl = document.getElementById(`picker-step-${filledSlot}`);
-        if (tabEl) {
-          tabEl.classList.remove('just-filled');
-          void tabEl.offsetWidth;
-          tabEl.classList.add('just-filled');
-        }
+        triggerPickerCardFlash();
       }
 
       function commitPickerAndClose() {
