@@ -1611,8 +1611,16 @@
         thumb.className = 'word-card-thumb';
         if (imgObj.url) {
           const img = document.createElement('img');
-          img.src = imgObj.url;
+          const fullUrl = imgObj.url;
+          const thumbUrl = (typeof fullUrl === 'string' && fullUrl.startsWith('../common/images/') && fullUrl.endsWith('.png'))
+            ? fullUrl.replace('../common/images/', '../common/thumbs/').replace(/\.png$/, '.jpg')
+            : fullUrl;
           img.loading = 'lazy';
+          img.decoding = 'async';
+          img.src = thumbUrl;
+          if (thumbUrl !== fullUrl) {
+            img.onerror = () => { img.onerror = null; img.src = fullUrl; };
+          }
           thumb.appendChild(img);
         } else if (imgObj.emoji) {
           const em = document.createElement('span');
