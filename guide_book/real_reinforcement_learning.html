@@ -635,13 +635,21 @@
 
         <div class="setting-label" style="margin:6px 0 4px; font-size:0.74rem; color:var(--text-muted);">
           <span>同時並列エージェント数（同じ脳を共有）</span>
+          <span class="val-badge" id="val-num-agents" style="color:var(--accent-cyan);">16体</span>
         </div>
-        <div class="speed-row" id="parallel-row">
+        <div class="speed-row" id="parallel-row" style="margin-bottom:4px;">
           <button class="btn-sm parallel-btn" data-agents="1">1体</button>
-          <button class="btn-sm parallel-btn" data-agents="8">8体</button>
           <button class="btn-sm parallel-btn active" data-agents="16">16体</button>
-          <button class="btn-sm parallel-btn" data-agents="32">32体</button>
+          <button class="btn-sm parallel-btn" data-agents="64">64体</button>
+          <button class="btn-sm parallel-btn" data-agents="256">256体</button>
         </div>
+        <div class="speed-row" style="margin-bottom:6px;">
+          <button class="btn-sm parallel-btn" data-agents="512">512体</button>
+          <button class="btn-sm parallel-btn" data-agents="1024">1024体</button>
+          <button class="btn-sm parallel-btn" data-agents="2048">2048体</button>
+          <button class="btn-sm parallel-btn" data-agents="4096">4096体</button>
+        </div>
+        <input type="range" id="rng-num-agents" class="ctrl-slider" min="1" max="5000" step="1" value="16" style="margin-bottom:8px;">
 
         <div class="batch-row">
           <button id="btn-fast-30" class="btn-batch">⚡ +30回</button>
@@ -1000,7 +1008,8 @@
         std = Math.sqrt(std / N) + 1e-8;
         for (let i = 0; i < N; i++) batch[i].adv = Math.max(-4, Math.min(4, (batch[i].adv - mean) / std));
 
-        const epochs = 5;
+        const trainCount = Math.min(N, 2048);
+        const epochs = trainCount > 1024 ? 3 : 5;
         const mbSize = 128;
         const indices = Array.from({ length: N }, (_, i) => i);
 
@@ -1010,8 +1019,8 @@
             [indices[i], indices[j]] = [indices[j], indices[i]];
           }
 
-          for (let start = 0; start < N; start += mbSize) {
-            const end = Math.min(N, start + mbSize);
+          for (let start = 0; start < trainCount; start += mbSize) {
+            const end = Math.min(trainCount, start + mbSize);
             const mLen = end - start;
             const actorGrad = this.actor.createGradBuffers();
             const criticGrad = this.critic.createGradBuffers();
@@ -1186,7 +1195,7 @@
       e.lastStepTime = 0;
       e.prevGoalDist = dR;
       e.epVisited.clear();
-      e.trail = [{ x: e.x, y: e.y }];
+      e.trail = e.id < 32 ? [{ x: e.x, y: e.y }] : [];
       return computeObsFor(e);
     }
 
@@ -1293,7 +1302,7 @@
       e.y = Math.max(CHAR_R, Math.min(ROOM_H - CHAR_R, e.y + ay * STEP_SPEED));
       e.prevAx = ax;
       e.prevAy = ay;
-      e.trail.push({ x: e.x, y: e.y });
+      if (e.id < 32) e.trail.push({ x: e.x, y: e.y });
 
       const goalDist = Math.hypot(e.goalX - e.x, e.goalY - e.y);
       const deltaDist = e.prevGoalDist - goalDist;
@@ -1457,12 +1466,13 @@
         return;
       }
 
-      if ((agent.updateCount < 3 && parallelTick >= 20) || (readySteps === 0 && parallelTick >= 160)) {
+      const horizonLimit = envs.length > 32 ? Math.max(6, Math.round(2048 / envs.length)) : 160;
+      if ((agent.updateCount < 3 && parallelTick >= Math.min(20, horizonLimit)) || (readySteps === 0 && parallelTick >= horizonLimit) || (envs.length > 32 && parallelTick >= horizonLimit)) {
         flushAllActiveAndReady();
         return;
       }
 
-      const targetSteps = 480;
+      const targetSteps = envs.length > 32 ? Math.min(2048, envs.length * 4) : 480;
       if (readySteps >= targetSteps) {
         const trajs = readyTrajs;
         readyTrajs = [];
@@ -1660,9 +1670,10 @@
         ctx.stroke();
       });
 
-      // 現在の軌跡（並列時は淡く、単体/主役はくっきり）
+      // 現在の軌跡（計算負荷・視認性のため最大32体分のみ描画）
       const activeList = isTestMode ? [envs[0]] : envs;
-      for (let idx = activeList.length - 1; idx >= 0; idx--) {
+      const trailLimit = Math.min(activeList.length, 32);
+      for (let idx = trailLimit - 1; idx >= 0; idx--) {
         const e = activeList[idx];
         if (e.trail.length > 1) {
           ctx.strokeStyle = e.id === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(56, 189, 248, 0.22)';
@@ -1676,9 +1687,10 @@
         }
       }
 
-      // ランダム配置時、2体目以降の個別ゴール位置を小さく表示
+      // ランダム配置時、2体目以降の個別ゴール位置を小さく表示（上限64体分）
       if (!isTestMode && config.randomizeStartGoal && activeList.length > 1) {
-        for (let idx = 1; idx < activeList.length; idx++) {
+        const goalMarkerLimit = Math.min(activeList.length, 64);
+        for (let idx = 1; idx < goalMarkerLimit; idx++) {
           const e = activeList[idx];
           ctx.save();
           ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
@@ -1751,18 +1763,35 @@
       ctx.fillText('🏆', envState.goalX, envState.goalY + 1);
       ctx.restore();
 
-      // 2体目以降の並列エージェント（ミニ表示）
+      // 2体目以降の並列エージェント（64体超はバッチ描画で高速化）
       if (!isTestMode && activeList.length > 1) {
-        for (let idx = 1; idx < activeList.length; idx++) {
-          const e = activeList[idx];
+        if (activeList.length <= 64) {
+          for (let idx = 1; idx < activeList.length; idx++) {
+            const e = activeList[idx];
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, 8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            drawArrow(ctx, e.x, e.y, e.x + e.lastMu[0] * 18, e.y + e.lastMu[1] * 18, 'rgba(34, 211, 238, 0.7)', 1.5, 5);
+            ctx.restore();
+          }
+        } else {
+          const r = activeList.length <= 256 ? 4.5 : activeList.length <= 1024 ? 3.2 : 2.2;
           ctx.save();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.arc(e.x, e.y, 8, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
-          drawArrow(ctx, e.x, e.y, e.x + e.lastMu[0] * 18, e.y + e.lastMu[1] * 18, 'rgba(34, 211, 238, 0.7)', 1.5, 5);
+          for (let idx = 1; idx < activeList.length; idx++) {
+            const e = activeList[idx];
+            ctx.moveTo(e.x + r, e.y);
+            ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.stroke();
           ctx.restore();
         }
       }
@@ -1954,9 +1983,11 @@
         stepAccumulator += dt * stepsPerSec;
         const maxPerFrame = Math.min(25, Math.floor(stepAccumulator));
         stepAccumulator -= maxPerFrame;
+        const frameStart = performance.now();
         for (let i = 0; i < maxPerFrame; i++) {
           if (!isRunning && !isTestMode) break;
           stepAllAgents(true);
+          if (i >= 0 && performance.now() - frameStart > 35) break;
         }
       }
 
@@ -2144,19 +2175,33 @@
       });
     });
 
+    const rngNumAgents = document.getElementById('rng-num-agents');
+    const valNumAgents = document.getElementById('val-num-agents');
+
+    function applyAgentCount(count) {
+      const clamped = Math.max(1, Math.min(5000, count));
+      document.querySelectorAll('.parallel-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.agents, 10) === clamped);
+      });
+      rngNumAgents.value = clamped;
+      valNumAgents.textContent = `${clamped}体`;
+      rebuildEnvs(clamped);
+      if (isRunning) {
+        document.getElementById('status-badge').textContent = `学習中 (PPO ×${config.numAgents})`;
+      }
+      computeAllObs();
+      updateStatsUI();
+      drawRoom();
+    }
+
     document.querySelectorAll('.parallel-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const count = parseInt(btn.dataset.agents, 10);
-        document.querySelectorAll('.parallel-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        rebuildEnvs(count);
-        if (isRunning) {
-          document.getElementById('status-badge').textContent = `学習中 (PPO ×${config.numAgents})`;
-        }
-        computeAllObs();
-        updateStatsUI();
-        drawRoom();
+        applyAgentCount(parseInt(btn.dataset.agents, 10));
       });
+    });
+
+    rngNumAgents.addEventListener('input', (e) => {
+      applyAgentCount(parseInt(e.target.value, 10));
     });
 
     document.getElementById('btn-fast-30').addEventListener('click', () => batchTrain(30));
