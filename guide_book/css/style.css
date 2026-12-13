@@ -560,6 +560,14 @@ a:hover {
   font-weight: normal;
 }
 
+.site-sidebar .sidebar-updated {
+  font-size: 0.74rem;
+  color: var(--sidebar-subtitle);
+  margin-top: 0.3rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
 .sidebar-nav-group {
   display: flex;
   flex-direction: column;

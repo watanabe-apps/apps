@@ -480,6 +480,26 @@
       cursor: pointer;
     }
 
+    .val-badge {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    input[type="range"].ctrl-slider {
+      width: 100%;
+      accent-color: #22d3ee;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .pill-toggle-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -523,68 +543,6 @@
       line-height: 1.55;
     }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.hidden { display: none; }
-
-    .modal-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 720px;
-      width: 100%;
-      max-height: 86vh;
-      overflow-y: auto;
-      padding: 20px 22px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.08rem;
-      color: var(--accent-amber);
-    }
-
-    .trap-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-
-    .trap-card h3 {
-      margin: 0 0 6px;
-      font-size: 0.88rem;
-      color: var(--accent-cyan);
-    }
-
-    .trap-card p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      line-height: 1.6;
-    }
   </style>
 </head>
 <body>
@@ -592,12 +550,11 @@
   <header class="topbar">
     <div class="brand">
       <h1>🧠 本物の強化学習体験ラボ（連続2D空間 × ニューラルネット PPO）</h1>
-      <span class="brand-badge">Actor-Critic (15→48→32) 実装・Qテーブルなし</span>
+      <span class="brand-badge">Actor-Critic (25→56→40) 実装・Qテーブルなし</span>
     </div>
     <div class="topbar-actions">
       <a href="reinforcement_learning.html" class="btn-link">← 迷路マス版シミュレータ</a>
       <button id="btn-sound" class="btn-top">🔊 音 ON</button>
-      <button id="btn-notes" class="btn-top btn-warn">⚠️ この設計の強化学習的ポイント</button>
     </div>
   </header>
 
@@ -623,7 +580,7 @@
       <div class="legend-row">
         <span class="legend-item"><span class="dot" style="background:#34d399;"></span> ゴール方向入力（AIへの情報）</span>
         <span class="legend-item"><span class="dot" style="background:#22d3ee;"></span> AIの意思ベクトル μ ＋ 探索範囲 σ（円）</span>
-        <span class="legend-item"><span class="dot" style="background:#fb7185;"></span> 落とし穴レーダー（8方向）</span>
+        <span class="legend-item"><span class="dot" style="background:#fb7185;"></span> 障害物・壁レーダー（ゴール基準16方向）</span>
         <span class="legend-item"><span class="dot" style="background:#94a3b8;"></span> 過去エピソードの軌跡</span>
       </div>
 
@@ -641,7 +598,7 @@
           <div class="mini-stat-val" id="live-value" style="color:var(--accent-cyan);">0.0</div>
         </div>
         <div class="mini-stat">
-          <div class="mini-stat-label">現在の歩数 / 最大240</div>
+          <div class="mini-stat-label">現在の歩数 / 最大280</div>
           <div class="mini-stat-val" id="live-steps">0</div>
         </div>
       </div>
@@ -718,8 +675,8 @@
             <div class="val" id="stat-avg-ret" style="color:var(--accent-cyan);">0.0</div>
           </div>
           <div class="stat-box">
-            <div class="lbl">探索ノイズ σ</div>
-            <div class="val" id="stat-std" style="color:var(--accent-amber);">1.15</div>
+            <div class="lbl">探索度 (ノイズ σ)</div>
+            <div class="val" id="stat-std" style="color:var(--accent-amber);">0.75</div>
           </div>
           <div class="stat-box">
             <div class="lbl">ゴール / 落下 累計</div>
@@ -734,118 +691,103 @@
 
       <div class="panel">
         <div class="section-title">
-          <span>🧪 条件実験（「なぜ必要か」を試す）</span>
+          <span>🎛️ 報酬・学習パラメータ調整</span>
+          <button id="btn-reset-params" class="btn-sm" style="padding:3px 8px; font-size:0.7rem;">標準に戻す</button>
         </div>
 
         <div class="setting-item">
-          <div class="setting-label">
-            <span>近づくほど強化の方式</span>
+          <div class="slider-grid">
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>接近報酬</span>
+                <span class="val-badge" id="val-shaping-scale">1.5</span>
+              </div>
+              <input type="range" id="rng-shaping-scale" class="ctrl-slider" min="0" max="5" step="0.1" value="1.5">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>時間減点 / 歩</span>
+                <span class="val-badge" id="val-time-penalty" style="color:var(--accent-amber);">-0.5</span>
+              </div>
+              <input type="range" id="rng-time-penalty" class="ctrl-slider" min="0" max="5" step="0.1" value="0.5">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>ゴール報酬</span>
+                <span class="val-badge" id="val-goal-reward" style="color:var(--accent-emerald);">+100</span>
+              </div>
+              <input type="range" id="rng-goal-reward" class="ctrl-slider" min="0" max="10000" step="50" value="100">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>落とし穴減点</span>
+                <span class="val-badge" id="val-pit-penalty" style="color:var(--accent-rose);">-120</span>
+              </div>
+              <input type="range" id="rng-pit-penalty" class="ctrl-slider" min="0" max="10000" step="20" value="120">
+            </div>
           </div>
-          <select id="sel-shaping" class="ctrl-select">
-            <option value="delta">前進量 Δ距離（推奨：近づいた分だけ＋）</option>
-            <option value="none">OFF（ゴールのみ＋100・疎な報酬）</option>
-            <option value="abs">絶対距離（NG例：近いほど毎歩＋ → 報酬ハック）</option>
-          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label" style="margin-bottom:4px;">
+            <span>現在の探索度 σ（ランダム性）</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="val-badge" id="val-cur-std" style="color:var(--accent-amber);">0.75</span>
+              <button id="btn-reexplore" class="btn-sm" style="padding:2px 7px; font-size:0.68rem;">🔥 再探索(0.9)</button>
+            </div>
+          </div>
+          <input type="range" id="rng-cur-std" class="ctrl-slider" min="0.05" max="1.25" step="0.01" value="0.75">
           <div class="setting-desc">
-            「絶対距離」にするとゴール前でウロウロ稼ぎ続ける現象、「OFF」だと広い部屋で学習が立ち上がらない現象が体験できます。
+            学習が進むと自動で下がります。変な方向へ固定された時は「再探索」またはスライダーで上げ直せます。
           </div>
         </div>
 
         <div class="setting-item">
-          <div class="setting-label">
-            <span>ゴールの感知センサー</span>
+          <div class="slider-grid">
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>割引率 γ</span>
+                <span class="val-badge" id="val-gamma">0.985</span>
+              </div>
+              <input type="range" id="rng-gamma" class="ctrl-slider" min="0.850" max="0.999" step="0.001" value="0.985">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>学習率</span>
+                <span class="val-badge" id="val-lr">0.0028</span>
+              </div>
+              <input type="range" id="rng-lr" class="ctrl-slider" min="0.0005" max="0.0100" step="0.0005" value="0.0028">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>最小ノイズ σ</span>
+                <span class="val-badge" id="val-min-std">0.18</span>
+              </div>
+              <input type="range" id="rng-min-std" class="ctrl-slider" min="0.05" max="0.80" step="0.01" value="0.18">
+            </div>
+            <div>
+              <div class="setting-label" style="margin-bottom:2px;">
+                <span>穴の感知距離</span>
+                <span class="val-badge" id="val-sense-radius">190px</span>
+              </div>
+              <input type="range" id="rng-sense-radius" class="ctrl-slider" min="60" max="300" step="5" value="190">
+            </div>
           </div>
-          <div class="pill-toggle-row">
-            <button id="opt-goal-dist-off" class="pill-opt selected">方向のみ（初期仕様）</button>
-            <button id="opt-goal-dist-on" class="pill-opt">方向＋距離（一直線向け）</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label" style="margin-bottom:2px;">
+            <span>探索ボーナス（好奇心・未踏開拓）</span>
+            <span class="val-badge" id="val-curiosity" style="color:var(--accent-cyan);">0.40</span>
           </div>
+          <input type="range" id="rng-curiosity" class="ctrl-slider" min="0" max="1" step="0.05" value="0.40">
           <div class="setting-desc">
-            「方向のみ」だと直線上は全部同じ入力に見えるため、Criticが距離を測れず緩やかな弧（迂回）になりやすい現象を確認できます。
+            ゴールできない間は未踏エリアを開拓し、U字トラップを回り込む探索を助けます（安定すると自動で弱まります）。
           </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="setting-label">
-            <span>落とし穴の感知センサー</span>
-          </div>
-          <div class="pill-toggle-row">
-            <button id="opt-pit-dist-on" class="pill-opt selected">向き＋距離（推奨）</button>
-            <button id="opt-pit-dist-off" class="pill-opt">向きのみ（距離なし）</button>
-          </div>
-          <div class="setting-desc">
-            「向きのみ」だと目の前の穴と遠くの穴の区別がつかず、穴を動かした時に破綻しやすくなります。
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="setting-label">
-            <span>時間減点（1歩ごとのコスト）</span>
-          </div>
-          <select id="sel-time-penalty" class="ctrl-select">
-            <option value="0.5" selected>標準（-0.5 / 歩）</option>
-            <option value="1.2">強（-1.2 / 歩：最短距離を急ぐ）</option>
-            <option value="0">なし（0 / 歩）</option>
-          </select>
-        </div>
-
-        <div class="setting-item">
-          <div class="setting-label">
-            <span>落とし穴の減点</span>
-          </div>
-          <select id="sel-pit-penalty" class="ctrl-select">
-            <option value="120">強（-120：しっかり避ける）</option>
-            <option value="20">弱（-20：迂回より落ちる方がマシになることも）</option>
-            <option value="0">なし（0：穴を学習しない）</option>
-          </select>
         </div>
       </div>
     </aside>
   </main>
-
-  <!-- 注意点解説モーダル -->
-  <div id="modal-notes" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>⚠️ この強化学習設計で起きる「明確な落とし穴」と実装上の工夫</h2>
-        <button id="btn-close-modal" class="btn-sm">✕ 閉じる</button>
-      </div>
-
-      <div class="trap-card">
-        <h3>1. 「近づくほど強化」を絶対距離にすると、ゴール前で居座る（報酬ハッキング）</h3>
-        <p>
-          もし「ゴールに近いほど毎ステップ＋点」を与えると、AIはゴールして終了するより「ゴールの1歩手前でウロウロして毎ステップ加点を稼ぎ続ける」行動を覚えてしまいます。実験スイッチで「絶対距離（NG例）」を選ぶと実際に観察できます。正しくは<strong>「前より近づいた分（Δ距離）」</strong>で加点する必要があります。
-        </p>
-      </div>
-
-      <div class="trap-card">
-        <h3>2. 落とし穴が「向きだけ（距離なし）」だと、遠くの穴と目の前の穴が区別できない</h3>
-        <p>
-          ゴールは最終的に辿り着く場所なので「向きだけ」でも概ね機能しますが、落とし穴は避ける対象です。距離（近さ）がないと、300px先の穴（あるいはゴールの奥にある穴）と目の前10pxの穴がニューラルネットには同じに見え、無関係な場所から回避行動をとったり回避が間に合わなくなったりします。本アプリでは<strong>8方向レーダー（向き＋近接度）</strong>を標準にしつつ、「向きのみ」との比較実験ができるようにしています。
-        </p>
-      </div>
-
-      <div class="trap-card">
-        <h3>3. 途中で穴を追加するとき：「入力枠の確保」と「探索ノイズ（σ）の残存」が必須</h3>
-        <p>
-          ニューラルネットは学習途中で入力ニューロン数を増やせないため、最初から落とし穴センサー用の入力枠を用意し、穴がない時は「0」を入れています。また、Phase 1で探索ノイズが完全に0になってしまうと、Phase 2で穴を置いた瞬間に迂回ルートを試せず穴に落ち続けます。そのため最小探索ノイズ（σ≧0.20）とエントロピー正則化を維持しています。
-        </p>
-      </div>
-
-      <div class="trap-card">
-        <h3>4. 広い部屋では「低い割引率 γ」だとゴール報酬が届かない</h3>
-        <p>
-          5×5マスの迷路なら数歩でゴールしますが、広い連続空間では50〜100歩かかります。割引率γ=0.85だと50歩先には0.85⁵⁰≒0.0003しか報酬が届きません。本実装では<strong>γ=0.985</strong>と<strong>GAE（多段階の優位度推定）＋PPO</strong>を使うことで、離れたゴールや迂回判断まで学習が届くようにしています。
-        </p>
-      </div>
-
-      <div class="trap-card">
-        <h3>5. 実は「近づくほど強化」を外すと、広い部屋では急に難しくなる（第3章との接続）</h3>
-        <p>
-          「近づくほど強化」は強化学習でいう<strong>密な報酬（Dense Reward / スモールステップ）</strong>にあたります。これをOFF（ゴール到達時のみ報酬）にすると、広い部屋で偶然ゴールする確率が下がり、学習がなかなか立ち上がらない体験ができます。
-        </p>
-      </div>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -979,20 +921,26 @@
     class ContinuousPPO {
       constructor(obsDim) {
         this.obsDim = obsDim;
-        this.actor = new MLP([obsDim, 48, 32, 2]);
-        this.critic = new MLP([obsDim, 48, 32, 1]);
-        this.logStd = new Float64Array([0.14, 0.14]); // std ≈ 1.15
-        this.gamma = 0.985;
-        this.lam = 0.995;
+        this.actor = new MLP([obsDim, 56, 40, 2]);
+        this.critic = new MLP([obsDim, 56, 40, 1]);
+        this.logStd = new Float64Array([Math.log(0.75), Math.log(0.75)]);
+        this.gamma = config.gamma;
+        this.lam = 0.98;
         this.clipEps = 0.2;
         this.entropyCoef = 0.002;
-        this.minStd = 0.18;
-        this.maxStd = 1.25;
+        this.minStd = config.minStd;
+        this.maxStd = 1.1;
         this.updateCount = 0;
       }
 
+      getActorObs(obs) {
+        const aObs = obs.slice();
+        aObs[24] = 0;
+        return aObs;
+      }
+
       getAction(obs, deterministic = false) {
-        const acts = this.actor.forward(obs);
+        const acts = this.actor.forward(this.getActorObs(obs));
         const rawMu = acts[acts.length - 1];
         const { m0, m1 } = squashDisk(rawMu[0], rawMu[1]);
         const mu = [m0, m1];
@@ -1045,22 +993,14 @@
         const N = batch.length;
         if (N === 0) return;
 
-        const hasPit = batch.some(b => b.tr.isPit);
-        if (hasPit) {
-          let sq = 0;
-          for (let i = 0; i < N; i++) sq += batch[i].adv * batch[i].adv;
-          const rms = Math.sqrt(sq / N) + 1e-8;
-          for (let i = 0; i < N; i++) batch[i].adv = Math.max(-3, Math.min(3, batch[i].adv / rms));
-        } else {
-          let mean = 0, std = 0;
-          for (let i = 0; i < N; i++) mean += batch[i].adv;
-          mean /= N;
-          for (let i = 0; i < N; i++) std += (batch[i].adv - mean) ** 2;
-          std = Math.sqrt(std / N) + 1e-8;
-          for (let i = 0; i < N; i++) batch[i].adv = (batch[i].adv - mean) / std;
-        }
+        let mean = 0, std = 0;
+        for (let i = 0; i < N; i++) mean += batch[i].adv;
+        mean /= N;
+        for (let i = 0; i < N; i++) std += (batch[i].adv - mean) ** 2;
+        std = Math.sqrt(std / N) + 1e-8;
+        for (let i = 0; i < N; i++) batch[i].adv = Math.max(-4, Math.min(4, (batch[i].adv - mean) / std));
 
-        const epochs = 6;
+        const epochs = 5;
         const mbSize = 128;
         const indices = Array.from({ length: N }, (_, i) => i);
 
@@ -1080,7 +1020,7 @@
             for (let ii = start; ii < end; ii++) {
               const { tr, adv, ret } = batch[indices[ii]];
 
-              const aActs = this.actor.forward(tr.obs);
+              const aActs = this.actor.forward(this.getActorObs(tr.obs));
               const rawMu = aActs[aActs.length - 1];
               const { m0, m1, j00, j01, j11 } = squashDisk(rawMu[0], rawMu[1]);
               const s0 = Math.exp(this.logStd[0]);
@@ -1109,10 +1049,10 @@
               this.critic.backward(cActs, new Float64Array([(val - ret) / mLen]), criticGrad.gW, criticGrad.gB);
             }
 
-            this.actor.stepAdam(actorGrad.gW, actorGrad.gB, 0.0028);
-            this.critic.stepAdam(criticGrad.gW, criticGrad.gB, 0.0042);
-            this.logStd[0] = Math.max(Math.log(this.minStd), Math.min(Math.log(this.maxStd), this.logStd[0] - 0.04 * gLogStd0));
-            this.logStd[1] = Math.max(Math.log(this.minStd), Math.min(Math.log(this.maxStd), this.logStd[1] - 0.04 * gLogStd1));
+            this.actor.stepAdam(actorGrad.gW, actorGrad.gB, config.actorLr);
+            this.critic.stepAdam(criticGrad.gW, criticGrad.gB, config.actorLr * 1.5);
+            this.logStd[0] = Math.max(Math.log(config.minStd), Math.min(Math.log(this.maxStd), this.logStd[0] - 0.035 * gLogStd0));
+            this.logStd[1] = Math.max(Math.log(config.minStd), Math.min(Math.log(this.maxStd), this.logStd[1] - 0.035 * gLogStd1));
           }
         }
 
@@ -1125,19 +1065,28 @@
     // =========================================================================
     const ROOM_W = 800;
     const ROOM_H = 500;
-    const CHAR_R = 14;
-    const GOAL_R = 24;
-    const PIT_R = 32;
-    const STEP_SPEED = 11;
-    const SENSE_RADIUS = 175;
-    const MAX_STEPS = 240;
+    const CHAR_R = 12;
+    const GOAL_R = 15;
+    const PIT_R = 28;
+    const STEP_SPEED = 8;
+    const MAX_STEPS = 280;
+
+    const OBS_DIM = 25;
+    const CURIOSITY_GW = 20;
+    const CURIOSITY_GH = 12;
+    const visitCounts = new Float64Array(CURIOSITY_GW * CURIOSITY_GH);
+    let emaGoalRate = 0;
 
     const config = {
-      shapingMode: 'delta',    // 'delta' | 'none' | 'abs'
-      goalDistanceKnown: false,// false (direction only) | true (direction + distance)
-      pitDistanceKnown: true,  // true (8-dir radar w/ proximity) | false (direction only)
-      timePenalty: 0.5,        // 0 | 0.5 | 1.2
-      pitPenalty: 120,         // displayed score; scaled by 0.1 internally
+      shapingScale: 1.5,       // 0 .. 5.0
+      goalReward: 100,         // 0 .. 10000
+      timePenalty: 0.5,        // 0 .. 5.0
+      pitPenalty: 120,         // 0 .. 10000
+      gamma: 0.985,            // 0.85 .. 0.999
+      actorLr: 0.0028,         // 0.0005 .. 0.010
+      minStd: 0.18,            // 0.05 .. 0.80
+      senseRadius: 190,        // 60 .. 300
+      curiosity: 0.40,         // 0 .. 1.0
       randomizeStartGoal: false,
       numAgents: 16            // 1 | 8 | 16 | 32
     };
@@ -1150,6 +1099,9 @@
     };
 
     function createAgentEnv(id) {
+      const dx = envState.goalX - envState.startX;
+      const dy = envState.goalY - envState.startY;
+      const d = Math.hypot(dx, dy) || 1;
       return {
         id,
         startX: envState.startX,
@@ -1158,14 +1110,21 @@
         goalY: envState.goalY,
         x: envState.startX,
         y: envState.startY,
+        prevAx: 0,
+        prevAy: 0,
+        ux: dx / d,
+        uy: dy / d,
+        lastGoalAng: Math.atan2(dy, dx),
         steps: 0,
-        prevGoalDist: Math.hypot(envState.goalX - envState.startX, envState.goalY - envState.startY),
+        prevGoalDist: d,
         epReturn: 0,
         lastStepShaping: 0,
         lastStepTime: 0,
         lastMu: [0, 0],
         lastValue: 0,
-        lastRayProxs: new Float64Array(8),
+        lastRayProxs: new Float64Array(16),
+        lastRayIsPit: new Uint8Array(16),
+        epVisited: new Set(),
         trail: [{ x: envState.startX, y: envState.startY }],
         traj: []
       };
@@ -1173,11 +1132,15 @@
 
     let envs = [];
     let parallelTick = 0;
+    let readyTrajs = [];
+    let readySteps = 0;
 
     function rebuildEnvs(count) {
       config.numAgents = count;
       envs = Array.from({ length: count }, (_, i) => createAgentEnv(i));
       parallelTick = 0;
+      readyTrajs = [];
+      readySteps = 0;
       for (const e of envs) resetSingleEnv(e, false);
     }
 
@@ -1210,17 +1173,47 @@
       }
       e.x = e.startX;
       e.y = e.startY;
+      e.prevAx = 0;
+      e.prevAy = 0;
+      const dxR = e.goalX - e.x, dyR = e.goalY - e.y;
+      const dR = Math.hypot(dxR, dyR) || 1;
+      e.ux = dxR / dR;
+      e.uy = dyR / dR;
+      e.lastGoalAng = Math.atan2(dyR, dxR);
       e.steps = 0;
       e.epReturn = 0;
       e.lastStepShaping = 0;
       e.lastStepTime = 0;
-      e.prevGoalDist = Math.hypot(e.goalX - e.x, e.goalY - e.y);
+      e.prevGoalDist = dR;
+      e.epVisited.clear();
       e.trail = [{ x: e.x, y: e.y }];
       return computeObsFor(e);
     }
 
+    function resetExplorationState(keepSomeGoalRate = false) {
+      visitCounts.fill(0);
+      for (const e of envs) e.epVisited.clear();
+      emaGoalRate = keepSomeGoalRate ? Math.min(emaGoalRate, 0.15) : 0;
+    }
+
+    function rayWallDist(x, y, rx, ry) {
+      let t = 1000;
+      if (rx > 1e-6) t = Math.min(t, (ROOM_W - CHAR_R - x) / rx);
+      else if (rx < -1e-6) t = Math.min(t, (CHAR_R - x) / rx);
+      if (ry > 1e-6) t = Math.min(t, (ROOM_H - CHAR_R - y) / ry);
+      else if (ry < -1e-6) t = Math.min(t, (CHAR_R - y) / ry);
+      return Math.max(0, t);
+    }
+
+    function goalFrameToWorld(e, fwd, lat) {
+      const ux = e.ux ?? 1, uy = e.uy ?? 0;
+      return [fwd * ux - lat * uy, fwd * uy + lat * ux];
+    }
+
     function resetAllEnvs(recordGhost = false) {
       parallelTick = 0;
+      readyTrajs = [];
+      readySteps = 0;
       for (const e of envs) {
         e.traj = [];
         resetSingleEnv(e, recordGhost);
@@ -1231,60 +1224,58 @@
       const dxG = e.goalX - e.x;
       const dyG = e.goalY - e.y;
       const dG = Math.hypot(dxG, dyG) || 1;
-      const obs = new Float64Array(15);
-      obs[0] = dxG / dG;
-      obs[1] = dyG / dG;
+      const ux = dxG / dG, uy = dyG / dG;
+      const pxVec = -uy, pyVec = ux;
+      const gAng = Math.atan2(dyG, dxG);
+      e.ux = ux;
+      e.uy = uy;
+      e.lastGoalAng = gAng;
 
-      const rayProxs = new Float64Array(8);
-      if (config.pitDistanceKnown) {
-        for (let k = 0; k < 8; k++) {
-          const ang = (k * Math.PI) / 4;
-          const rx = Math.cos(ang), ry = Math.sin(ang);
-          let maxProx = 0;
-          for (const p of envState.pits) {
-            const px = p.x - e.x;
-            const py = p.y - e.y;
-            const proj = px * rx + py * ry;
-            if (proj <= 0) continue;
-            const perpSq = (px * px + py * py) - proj * proj;
-            const hitR = PIT_R + CHAR_R + 6;
-            if (perpSq <= hitR * hitR) {
-              const hitDist = Math.max(0, proj - Math.sqrt(Math.max(0, hitR * hitR - perpSq)));
-              if (hitDist < SENSE_RADIUS) {
-                const prox = 1.0 - hitDist / SENSE_RADIUS;
-                if (prox > maxProx) maxProx = prox;
-              }
-            }
-          }
-          obs[2 + k] = maxProx;
-          rayProxs[k] = maxProx;
-        }
-      } else {
-        if (envState.pits.length > 0) {
-          let bestD = Infinity, bestP = null;
-          for (const p of envState.pits) {
-            const d = Math.hypot(p.x - e.x, p.y - e.y);
-            if (d < bestD) { bestD = d; bestP = p; }
-          }
-          if (bestP) {
-            const ang = Math.atan2(bestP.y - e.y, bestP.x - e.x);
-            for (let k = 0; k < 8; k++) {
-              const rAng = (k * Math.PI) / 4;
-              const align = Math.max(0, Math.cos(ang - rAng));
-              obs[2 + k] = align > 0.7 ? align : 0;
-              rayProxs[k] = obs[2 + k];
+      const obs = new Float64Array(OBS_DIM);
+      const rayProxs = new Float64Array(16);
+      const rayIsPit = new Uint8Array(16);
+      for (let k = 0; k < 16; k++) {
+        const ang = gAng + (k * Math.PI) / 8;
+        const rx = Math.cos(ang), ry = Math.sin(ang);
+        const wallDist = rayWallDist(e.x, e.y, rx, ry);
+        let minClear = wallDist;
+        let hitPit = false;
+        for (const p of envState.pits) {
+          const px = p.x - e.x;
+          const py = p.y - e.y;
+          const proj = px * rx + py * ry;
+          if (proj <= 0) continue;
+          const perpSq = (px * px + py * py) - proj * proj;
+          const hitR = PIT_R + CHAR_R + 6;
+          if (perpSq <= hitR * hitR) {
+            const hitDist = Math.max(0, proj - Math.sqrt(Math.max(0, hitR * hitR - perpSq)));
+            if (hitDist < minClear) {
+              minClear = hitDist;
+              hitPit = true;
             }
           }
         }
+        const prox = 1.0 - Math.min(1, minClear / config.senseRadius);
+        obs[k] = prox;
+        rayProxs[k] = prox;
+        rayIsPit[k] = hitPit ? 1 : 0;
       }
       e.lastRayProxs = rayProxs;
+      e.lastRayIsPit = rayIsPit;
 
-      const wallMargin = 45;
-      obs[10] = Math.max(0, 1 - (e.x - CHAR_R) / wallMargin);
-      obs[11] = Math.max(0, 1 - (ROOM_W - CHAR_R - e.x) / wallMargin);
-      obs[12] = Math.max(0, 1 - (e.y - CHAR_R) / wallMargin);
-      obs[13] = Math.max(0, 1 - (ROOM_H - CHAR_R - e.y) / wallMargin);
-      obs[14] = config.goalDistanceKnown ? Math.min(1, dG / 800) : 0;
+      const wallMargin = 90;
+      obs[16] = Math.max(0, 1 - (e.x - CHAR_R) / wallMargin);
+      obs[17] = Math.max(0, 1 - (ROOM_W - CHAR_R - e.x) / wallMargin);
+      obs[18] = Math.max(0, 1 - (e.y - CHAR_R) / wallMargin);
+      obs[19] = Math.max(0, 1 - (ROOM_H - CHAR_R - e.y) / wallMargin);
+      // ゴール基準の直前移動方向 (回り込みの一貫性保持)
+      obs[20] = e.prevAx * ux + e.prevAy * uy;
+      obs[21] = e.prevAx * pxVec + e.prevAy * pyVec;
+      // 部屋内の現在位置
+      obs[22] = (e.x / ROOM_W) * 2 - 1;
+      obs[23] = (e.y / ROOM_H) * 2 - 1;
+      // Criticはゴール距離を観測可能（非対称Actor-Critic）
+      obs[24] = Math.min(1, dG / 800);
       return obs;
     }
 
@@ -1294,24 +1285,21 @@
 
     function stepEnvFor(e, action) {
       e.steps++;
-      let ax = action[0], ay = action[1];
+      let [ax, ay] = goalFrameToWorld(e, action[0], action[1]);
       const mag = Math.hypot(ax, ay);
       if (mag > 1) { ax /= mag; ay /= mag; }
 
       e.x = Math.max(CHAR_R, Math.min(ROOM_W - CHAR_R, e.x + ax * STEP_SPEED));
       e.y = Math.max(CHAR_R, Math.min(ROOM_H - CHAR_R, e.y + ay * STEP_SPEED));
+      e.prevAx = ax;
+      e.prevAy = ay;
       e.trail.push({ x: e.x, y: e.y });
 
       const goalDist = Math.hypot(e.goalX - e.x, e.goalY - e.y);
       const deltaDist = e.prevGoalDist - goalDist;
       e.prevGoalDist = goalDist;
 
-      let shapingDisplay = 0;
-      if (config.shapingMode === 'delta') {
-        shapingDisplay = 1.5 * (deltaDist / STEP_SPEED);
-      } else if (config.shapingMode === 'abs') {
-        shapingDisplay = 2.5 * (1 - goalDist / 500);
-      }
+      const shapingDisplay = config.shapingScale * (deltaDist / STEP_SPEED);
       const timeDisplay = -config.timePenalty;
       let stepDisplayReward = shapingDisplay + timeDisplay;
 
@@ -1331,7 +1319,7 @@
       }
 
       if (!done && goalDist < GOAL_R + CHAR_R) {
-        stepDisplayReward += 100;
+        stepDisplayReward += config.goalReward;
         done = true;
         outcome = 'goal';
       }
@@ -1341,12 +1329,25 @@
         outcome = 'timeout';
       }
 
+      let curiosityBonusScaled = 0;
+      if (config.curiosity > 0 && !isTestMode) {
+        const cx = Math.min(CURIOSITY_GW - 1, Math.floor((e.x / ROOM_W) * CURIOSITY_GW));
+        const cy = Math.min(CURIOSITY_GH - 1, Math.floor((e.y / ROOM_H) * CURIOSITY_GH));
+        const key = cy * CURIOSITY_GW + cx;
+        if (!e.epVisited.has(key)) {
+          e.epVisited.add(key);
+          visitCounts[key] += 1;
+          const competenceGate = Math.exp(-emaGoalRate * 4.0);
+          curiosityBonusScaled = (config.curiosity * competenceGate) / Math.sqrt(visitCounts[key] * 0.06 + 1);
+        }
+      }
+
       e.epReturn += stepDisplayReward;
       const terminated = (outcome === 'goal' || outcome === 'pit');
       const truncated = (outcome === 'timeout');
       return {
         obs: computeObsFor(e),
-        rewardScaled: stepDisplayReward * 0.1,
+        rewardScaled: stepDisplayReward * getRewardScale() + curiosityBonusScaled,
         rewardDisplay: stepDisplayReward,
         done,
         terminated,
@@ -1355,10 +1356,14 @@
       };
     }
 
+    function getRewardScale() {
+      return 10 / Math.max(100, config.goalReward, config.pitPenalty);
+    }
+
     // =========================================================================
     // 3. トレーニング制御・統計・音響・描画
     // =========================================================================
-    let agent = new ContinuousPPO(15);
+    let agent = new ContinuousPPO(OBS_DIM);
     let isRunning = false;
     let isTestMode = false;
     let speed = 1;
@@ -1408,6 +1413,7 @@
 
     function recordEpisodeStats(outcome, epReturn) {
       totalEpisodes++;
+      emaGoalRate = emaGoalRate * 0.96 + (outcome === 'goal' ? 0.04 : 0);
       if (outcome === 'goal') totalGoals++;
       else if (outcome === 'pit') totalPits++;
 
@@ -1422,8 +1428,10 @@
       if (chartHistory.length > 160) chartHistory.shift();
     }
 
-    function flushParallelUpdate() {
-      const trajs = [];
+    function flushAllActiveAndReady() {
+      const trajs = readyTrajs.slice();
+      readyTrajs = [];
+      readySteps = 0;
       for (const e of envs) {
         if (e.traj.length > 0) {
           const last = e.traj[e.traj.length - 1];
@@ -1440,15 +1448,28 @@
       parallelTick = 0;
     }
 
-    function shouldFlushParallel(singleRes) {
+    function processParallelUpdate(singleRes) {
       if (envs.length === 1) {
         const buf = envs[0].traj;
-        return buf.length >= 192 || (singleRes && singleRes.done && ((singleRes.outcome === 'pit' && buf.length >= 48) || buf.length >= 110));
+        if (buf.length >= 192 || (singleRes && singleRes.done && ((singleRes.outcome === 'pit' && buf.length >= 48) || buf.length >= 110))) {
+          flushAllActiveAndReady();
+        }
+        return;
       }
-      if (agent.updateCount < 4) return parallelTick >= 20;
-      const anyPit = envs.some(e => e.traj.some(tr => tr.isPit));
-      const horizon = anyPit ? 28 : 64;
-      return parallelTick >= horizon;
+
+      if ((agent.updateCount < 3 && parallelTick >= 20) || (readySteps === 0 && parallelTick >= 160)) {
+        flushAllActiveAndReady();
+        return;
+      }
+
+      const targetSteps = 480;
+      if (readySteps >= targetSteps) {
+        const trajs = readyTrajs;
+        readyTrajs = [];
+        readySteps = 0;
+        parallelTick = 0;
+        agent.updateFromTrajectories(trajs);
+      }
     }
 
     function stepAllAgents(visual = true) {
@@ -1456,14 +1477,14 @@
         const e = envs[0];
         const obs = computeObsFor(e);
         const { action, mu, value } = agent.getAction(obs, true);
-        e.lastMu = mu;
-        e.lastValue = value * 10;
+        e.lastMu = goalFrameToWorld(e, mu[0], mu[1]);
+        e.lastValue = value / getRewardScale();
         const res = stepEnvFor(e, action);
         if (res.done) {
           if (visual && speed <= 3) {
             if (res.outcome === 'goal') {
               playGoalSound();
-              floatingEffects.push({ x: e.x, y: e.y - 16, text: '+100 GOAL!', color: '#34d399', life: 45 });
+              floatingEffects.push({ x: e.x, y: e.y - 16, text: `+${config.goalReward} GOAL!`, color: '#34d399', life: 45 });
             } else if (res.outcome === 'pit') {
               playPitSound();
               floatingEffects.push({ x: e.x, y: e.y - 16, text: `-${config.pitPenalty} 落下!`, color: '#fb7185', life: 45 });
@@ -1484,8 +1505,8 @@
       for (const e of envs) {
         const obs = computeObsFor(e);
         const { action, mu, logProb, value } = agent.getAction(obs, false);
-        e.lastMu = mu;
-        e.lastValue = value * 10;
+        e.lastMu = goalFrameToWorld(e, mu[0], mu[1]);
+        e.lastValue = value / getRewardScale();
 
         const res = stepEnvFor(e, action);
         if (e.id === 0) singleRes = res;
@@ -1509,7 +1530,7 @@
           if (visual && speed <= 3 && (envs.length === 1 || floatingEffects.length < 6)) {
             if (res.outcome === 'goal') {
               if (!anyGoalVisual) { playGoalSound(); anyGoalVisual = true; }
-              floatingEffects.push({ x: e.x, y: e.y - 14, text: '+100', color: '#34d399', life: 34 });
+              floatingEffects.push({ x: e.x, y: e.y - 14, text: `+${config.goalReward}`, color: '#34d399', life: 34 });
             } else if (res.outcome === 'pit') {
               if (!anyPitVisual) { playPitSound(); anyPitVisual = true; }
               floatingEffects.push({ x: e.x, y: e.y - 14, text: `-${config.pitPenalty}`, color: '#fb7185', life: 34 });
@@ -1520,13 +1541,16 @@
           if (envs.length === 1 && visual && speed <= 3) {
             endPauseFrames = (speed === 1) ? 16 : 5;
           }
+          if (envs.length > 1) {
+            readyTrajs.push(e.traj);
+            readySteps += e.traj.length;
+            e.traj = [];
+          }
           resetSingleEnv(e, true, res.outcome);
         }
       }
 
-      if (shouldFlushParallel(singleRes)) {
-        flushParallelUpdate();
-      }
+      processParallelUpdate(singleRes);
     }
 
     function batchTrain(numEpisodes) {
@@ -1543,8 +1567,8 @@
         for (const e of envs) {
           const obs = computeObsFor(e);
           const { action, mu, logProb, value } = agent.getAction(obs, false);
-          e.lastMu = mu;
-          e.lastValue = value * 10;
+          e.lastMu = goalFrameToWorld(e, mu[0], mu[1]);
+          e.lastValue = value / getRewardScale();
           const res = stepEnvFor(e, action);
           if (e.id === 0) singleRes = res;
 
@@ -1557,13 +1581,16 @@
           if (res.done) {
             completed++;
             recordEpisodeStats(res.outcome, e.epReturn);
+            if (envs.length > 1) {
+              readyTrajs.push(e.traj);
+              readySteps += e.traj.length;
+              e.traj = [];
+            }
             resetSingleEnv(e, completed > numEpisodes - 8, res.outcome);
           }
         }
 
-        if (shouldFlushParallel(singleRes)) {
-          flushParallelUpdate();
-        }
+        processParallelUpdate(singleRes);
       }
       playTone(660, 'sine', 0.12, 0.05);
       updateStatsUI();
@@ -1694,7 +1721,7 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        ctx.font = '20px sans-serif';
+        ctx.font = '18px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('🕳️', p.x, p.y);
@@ -1703,12 +1730,12 @@
 
       // GOAL マーカー
       ctx.save();
-      const gGrad = ctx.createRadialGradient(envState.goalX, envState.goalY, 4, envState.goalX, envState.goalY, GOAL_R + 10);
+      const gGrad = ctx.createRadialGradient(envState.goalX, envState.goalY, 3, envState.goalX, envState.goalY, GOAL_R + 8);
       gGrad.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
       gGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
       ctx.fillStyle = gGrad;
       ctx.beginPath();
-      ctx.arc(envState.goalX, envState.goalY, GOAL_R + 10, 0, Math.PI * 2);
+      ctx.arc(envState.goalX, envState.goalY, GOAL_R + 8, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
@@ -1718,7 +1745,7 @@
       ctx.arc(envState.goalX, envState.goalY, GOAL_R, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      ctx.font = '24px sans-serif';
+      ctx.font = '19px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('🏆', envState.goalX, envState.goalY + 1);
@@ -1740,17 +1767,21 @@
         }
       }
 
-      // 主役キャラクター(#0)の8方向落とし穴レーダー・方向・本体描画
+      // 主役キャラクター(#0)のゴール基準16方向障害物・壁レーダー・方向・本体描画
       const lead = envs[0];
       const x = lead.x, y = lead.y;
-      for (let k = 0; k < 8; k++) {
+      const gAngLead = lead.lastGoalAng ?? 0;
+      for (let k = 0; k < 16; k++) {
         const prox = lead.lastRayProxs[k];
         if (prox <= 0.02) continue;
-        const ang = (k * Math.PI) / 4;
-        const rayLen = config.pitDistanceKnown ? SENSE_RADIUS * (1 - prox * 0.4) : 90;
+        const ang = gAngLead + (k * Math.PI) / 8;
+        const rayLen = config.senseRadius * (1 - prox);
+        const isPitRay = lead.lastRayIsPit && lead.lastRayIsPit[k];
         ctx.save();
-        ctx.strokeStyle = `rgba(251, 113, 133, ${0.25 + prox * 0.7})`;
-        ctx.lineWidth = 1.5 + prox * 2.5;
+        ctx.strokeStyle = isPitRay
+          ? `rgba(251, 113, 133, ${0.25 + prox * 0.7})`
+          : `rgba(148, 163, 184, ${0.15 + prox * 0.45})`;
+        ctx.lineWidth = isPitRay ? (1.4 + prox * 2.2) : 1.1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -1791,7 +1822,7 @@
       ctx.arc(x, y, CHAR_R, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      ctx.font = '16px sans-serif';
+      ctx.font = '14px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('🤖', x, y + 1);
@@ -1856,13 +1887,16 @@
       });
       cctx.stroke();
 
-      // 平均報酬線 (cyan, -120..+150 を正規化)
+      // 平均報酬線 (cyan, スケール動的調整)
+      const minBound = -Math.max(120, config.pitPenalty + 20);
+      const maxBound = Math.max(160, config.goalReward + 80);
+      const span = Math.max(100, maxBound - minBound);
       cctx.strokeStyle = '#22d3ee';
       cctx.lineWidth = 1.6;
       cctx.beginPath();
       chartHistory.forEach((pt, i) => {
         const px = ((pt.ep - minEp) / epSpan) * (W - 12) + 6;
-        const normRet = Math.max(0, Math.min(1, (pt.avgRet + 120) / 270));
+        const normRet = Math.max(0, Math.min(1, (pt.avgRet - minBound) / span));
         const py = H - 8 - normRet * (H - 18);
         if (i === 0) cctx.moveTo(px, py);
         else cctx.lineTo(px, py);
@@ -1900,6 +1934,10 @@
       document.getElementById('stat-pit-rate').textContent = `${pRate}%`;
       document.getElementById('stat-avg-ret').textContent = avgRet.toFixed(1);
       document.getElementById('stat-std').textContent = avgStd.toFixed(2);
+      const rngCurStdEl = document.getElementById('rng-cur-std');
+      const valCurStdEl = document.getElementById('val-cur-std');
+      if (rngCurStdEl) rngCurStdEl.value = avgStd.toFixed(2);
+      if (valCurStdEl) valCurStdEl.textContent = avgStd.toFixed(2);
       document.getElementById('stat-totals').textContent = `${totalGoals} / ${totalPits}`;
     }
 
@@ -1973,7 +2011,7 @@
 
     function resetBrain() {
       stopAll();
-      agent = new ContinuousPPO(15);
+      agent = new ContinuousPPO(OBS_DIM);
       totalEpisodes = 0;
       totalGoals = 0;
       totalPits = 0;
@@ -1982,6 +2020,7 @@
       chartHistory.length = 0;
       pitChangeMarkers.length = 0;
       envState.ghostTrails = [];
+      resetExplorationState(false);
       resetAllEnvs(false);
       computeAllObs();
       updateStatsUI();
@@ -2058,7 +2097,14 @@
         // 既存の穴をクリックで削除
         envState.pits.splice(dragTarget.index, 1);
         pitChangeMarkers.push(totalEpisodes);
+        resetExplorationState(true);
         playTone(420, 'sine', 0.08, 0.05);
+      } else if ((dragTarget.type === 'start' || dragTarget.type === 'goal') && dragTarget.moved) {
+        agent.bumpExploration(0.65);
+        resetExplorationState(true);
+      } else if (dragTarget.type === 'pit' && dragTarget.moved) {
+        agent.bumpExploration(0.55);
+        resetExplorationState(true);
       } else if (dragTarget.type === 'new-pit' && !dragTarget.moved) {
         const cx = Math.max(34, Math.min(ROOM_W - 34, dragTarget.sx));
         const cy = Math.max(34, Math.min(ROOM_H - 34, dragTarget.sy));
@@ -2067,6 +2113,7 @@
           envState.pits.push({ x: cx, y: cy });
           pitChangeMarkers.push(totalEpisodes);
           agent.bumpExploration(0.6);
+          resetExplorationState(true);
           playTone(210, 'triangle', 0.1, 0.06);
         }
       }
@@ -2123,6 +2170,7 @@
       envState.pits.push({ x: mx, y: my });
       pitChangeMarkers.push(totalEpisodes);
       agent.bumpExploration(0.6);
+      resetExplorationState(true);
       playTone(210, 'triangle', 0.1, 0.06);
       computeAllObs();
       drawRoom();
@@ -2132,9 +2180,10 @@
     document.getElementById('btn-place-wall-pits').addEventListener('click', () => {
       const mx = (envState.startX + envState.goalX) / 2;
       const my = (envState.startY + envState.goalY) / 2;
-      envState.pits.push({ x: mx, y: my - 34 }, { x: mx, y: my + 34 });
+      envState.pits.push({ x: mx, y: my - 30 }, { x: mx, y: my + 30 });
       pitChangeMarkers.push(totalEpisodes);
       agent.bumpExploration(0.6);
+      resetExplorationState(true);
       playTone(190, 'triangle', 0.12, 0.06);
       computeAllObs();
       drawRoom();
@@ -2144,6 +2193,7 @@
     document.getElementById('btn-clear-pits').addEventListener('click', () => {
       envState.pits = [];
       pitChangeMarkers.push(totalEpisodes);
+      resetExplorationState(true);
       playTone(460, 'sine', 0.08, 0.05);
       computeAllObs();
       drawRoom();
@@ -2155,60 +2205,129 @@
       config.randomizeStartGoal = !config.randomizeStartGoal;
       btnRandomSG.textContent = `🎲 毎回ランダム配置: ${config.randomizeStartGoal ? 'ON' : 'OFF'}`;
       btnRandomSG.classList.toggle('active', config.randomizeStartGoal);
+      if (config.randomizeStartGoal) {
+        agent.bumpExploration(0.75);
+        updateStatsUI();
+      }
     });
 
-    document.getElementById('sel-shaping').addEventListener('change', (e) => {
-      config.shapingMode = e.target.value;
+    const rngShapingScale = document.getElementById('rng-shaping-scale');
+    const rngTimePenalty = document.getElementById('rng-time-penalty');
+    const rngGoalReward = document.getElementById('rng-goal-reward');
+    const rngPitPenalty = document.getElementById('rng-pit-penalty');
+    const rngGamma = document.getElementById('rng-gamma');
+    const rngLr = document.getElementById('rng-lr');
+    const rngMinStd = document.getElementById('rng-min-std');
+    const rngCurStd = document.getElementById('rng-cur-std');
+    const rngSenseRadius = document.getElementById('rng-sense-radius');
+    const rngCuriosity = document.getElementById('rng-curiosity');
+
+    rngCurStd.addEventListener('input', (e) => {
+      const s = Math.max(config.minStd, Math.min(1.25, parseFloat(e.target.value)));
+      const logS = Math.log(s);
+      agent.logStd[0] = logS;
+      agent.logStd[1] = logS;
+      updateStatsUI();
+      drawRoom();
     });
 
-    const optGoalDistOff = document.getElementById('opt-goal-dist-off');
-    const optGoalDistOn = document.getElementById('opt-goal-dist-on');
-    optGoalDistOff.addEventListener('click', () => {
-      config.goalDistanceKnown = false;
-      optGoalDistOff.className = 'pill-opt selected';
-      optGoalDistOn.className = 'pill-opt';
-      computeAllObs(); drawRoom();
-    });
-    optGoalDistOn.addEventListener('click', () => {
-      config.goalDistanceKnown = true;
-      optGoalDistOff.className = 'pill-opt';
-      optGoalDistOn.className = 'pill-opt selected';
-      computeAllObs(); drawRoom();
+    document.getElementById('btn-reexplore').addEventListener('click', () => {
+      const logS = Math.log(0.90);
+      agent.logStd[0] = logS;
+      agent.logStd[1] = logS;
+      playTone(520, 'sine', 0.09, 0.05);
+      updateStatsUI();
+      drawRoom();
     });
 
-    const optPitDistOn = document.getElementById('opt-pit-dist-on');
-    const optPitDistOff = document.getElementById('opt-pit-dist-off');
-    optPitDistOn.addEventListener('click', () => {
-      config.pitDistanceKnown = true;
-      optPitDistOn.className = 'pill-opt selected';
-      optPitDistOff.className = 'pill-opt';
-      computeAllObs(); drawRoom();
-    });
-    optPitDistOff.addEventListener('click', () => {
-      config.pitDistanceKnown = false;
-      optPitDistOn.className = 'pill-opt';
-      optPitDistOff.className = 'pill-opt selected-warn';
-      computeAllObs(); drawRoom();
-    });
+    function syncParamLabels() {
+      document.getElementById('val-shaping-scale').textContent = config.shapingScale.toFixed(1);
+      document.getElementById('val-time-penalty').textContent = config.timePenalty === 0 ? '0.0' : `-${config.timePenalty.toFixed(1)}`;
+      document.getElementById('val-goal-reward').textContent = `+${config.goalReward}`;
+      document.getElementById('val-pit-penalty').textContent = config.pitPenalty === 0 ? '0' : `-${config.pitPenalty}`;
+      document.getElementById('val-gamma').textContent = config.gamma.toFixed(3);
+      document.getElementById('val-lr').textContent = config.actorLr.toFixed(4);
+      document.getElementById('val-min-std').textContent = config.minStd.toFixed(2);
+      document.getElementById('val-sense-radius').textContent = `${config.senseRadius}px`;
+      document.getElementById('val-curiosity').textContent = config.curiosity.toFixed(2);
+    }
 
-    document.getElementById('sel-time-penalty').addEventListener('change', (e) => {
+    rngShapingScale.addEventListener('input', (e) => {
+      config.shapingScale = parseFloat(e.target.value);
+      syncParamLabels();
+    });
+    rngTimePenalty.addEventListener('input', (e) => {
       config.timePenalty = parseFloat(e.target.value);
+      syncParamLabels();
+    });
+    rngGoalReward.addEventListener('input', (e) => {
+      config.goalReward = parseInt(e.target.value, 10);
+      syncParamLabels();
+    });
+    rngPitPenalty.addEventListener('input', (e) => {
+      config.pitPenalty = parseInt(e.target.value, 10);
+      syncParamLabels();
+    });
+    rngGamma.addEventListener('input', (e) => {
+      config.gamma = parseFloat(e.target.value);
+      agent.gamma = config.gamma;
+      syncParamLabels();
+    });
+    rngLr.addEventListener('input', (e) => {
+      config.actorLr = parseFloat(e.target.value);
+      syncParamLabels();
+    });
+    rngMinStd.addEventListener('input', (e) => {
+      config.minStd = parseFloat(e.target.value);
+      agent.minStd = config.minStd;
+      syncParamLabels();
+    });
+    rngSenseRadius.addEventListener('input', (e) => {
+      config.senseRadius = parseInt(e.target.value, 10);
+      syncParamLabels();
+      computeAllObs();
+      drawRoom();
+    });
+    rngCuriosity.addEventListener('input', (e) => {
+      config.curiosity = parseFloat(e.target.value);
+      syncParamLabels();
     });
 
-    document.getElementById('sel-pit-penalty').addEventListener('change', (e) => {
-      config.pitPenalty = parseInt(e.target.value, 10);
+    document.getElementById('btn-reset-params').addEventListener('click', () => {
+      config.shapingScale = 1.5;
+      config.timePenalty = 0.5;
+      config.goalReward = 100;
+      config.pitPenalty = 120;
+      config.gamma = 0.985;
+      config.actorLr = 0.0028;
+      config.minStd = 0.18;
+      config.senseRadius = 190;
+      config.curiosity = 0.40;
+
+      agent.gamma = config.gamma;
+      agent.minStd = config.minStd;
+
+      rngShapingScale.value = 1.5;
+      rngTimePenalty.value = 0.5;
+      rngGoalReward.value = 100;
+      rngPitPenalty.value = 120;
+      rngGamma.value = 0.985;
+      rngLr.value = 0.0028;
+      rngMinStd.value = 0.18;
+      rngSenseRadius.value = 190;
+      rngCuriosity.value = 0.40;
+      syncParamLabels();
+      computeAllObs();
+      drawRoom();
     });
+
+    syncParamLabels();
 
     const btnSound = document.getElementById('btn-sound');
     btnSound.addEventListener('click', () => {
       soundOn = !soundOn;
       btnSound.textContent = soundOn ? '🔊 音 ON' : '🔇 音 OFF';
     });
-
-    const modalNotes = document.getElementById('modal-notes');
-    document.getElementById('btn-notes').addEventListener('click', () => modalNotes.classList.remove('hidden'));
-    document.getElementById('btn-close-modal').addEventListener('click', () => modalNotes.classList.add('hidden'));
-    modalNotes.addEventListener('click', (e) => { if (e.target === modalNotes) modalNotes.classList.add('hidden'); });
 
     // 初期化
     rebuildEnvs(config.numAgents);
