@@ -1,0 +1,3991 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4T10JYJ9XC"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-4T10JYJ9XC');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="apple-touch-icon" href="img.png">
+    <link rel="icon" href="img.png">
+    <title>神経衰弱</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
+    <script src="../common/vocab.js"></script>
+    <script src="../common/history.js"></script>
+    <style>
+        :root {
+            --vh: 1vh;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --p1-color: #2563eb;
+            --p1-soft: #eff6ff;
+            --p1-border: #93c5fd;
+            --p2-color: #ea580c;
+            --p2-soft: #fff7ed;
+            --p2-border: #fdba74;
+            --p3-color: #16a34a;
+            --p3-soft: #f0fdf4;
+            --p3-border: #86efac;
+            --p4-color: #9333ea;
+            --p4-soft: #faf5ff;
+            --p4-border: #d8b4fe;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg-main: #f8fafc;
+            --font-family: "UD Digi Kyokasho N-R", "UD Digi Kyokasho NK-R", "UD Digi Kyokasho NP-R", "UDデジタル教科書体 N-R", "Klee One", "Hiragino Maru Gothic ProN", sans-serif;
+            --num-font: "UD Digi Kyokasho N-R", "UDデジタル教科書体 N-R", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input[type="text"], input[type="search"], textarea {
+            -webkit-user-select: text;
+            user-select: text;
+            touch-action: auto;
+        }
+
+        img, svg {
+            -webkit-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: calc(var(--vh, 1vh) * 100);
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--bg-main);
+            color: #0f172a;
+            font-family: var(--font-family);
+            position: fixed;
+            inset: 0;
+        }
+
+        .screen {
+            display: none;
+            position: absolute;
+            inset: 0;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-main);
+        }
+        .screen.active { display: flex; }
+
+        .btn {
+            font-family: var(--font-family);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+        /* ====================================================
+           1. ホーム画面
+        ==================================================== */
+        #home-screen {
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: #ffffff;
+            gap: 32px;
+        }
+
+        .home-title {
+            font-size: clamp(2rem, 5.5vw, 3rem);
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.04em;
+            text-align: center;
+        }
+
+        .home-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .play-buttons-row {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            align-items: center;
+        }
+        .play-buttons-row.two-mode {
+            flex-direction: row;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-start {
+            width: 100%;
+            max-width: 280px;
+            padding: 18px 28px;
+            font-size: 1.45rem;
+            border-radius: 20px;
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24);
+        }
+        .play-buttons-row.two-mode .btn-start {
+            flex: 1;
+            min-width: 165px;
+            max-width: 200px;
+            padding: 18px 14px;
+            font-size: 1.22rem;
+        }
+        .btn-start.p2-start {
+            background: #ea580c;
+            box-shadow: 0 6px 18px rgba(234, 88, 12, 0.24);
+        }
+
+        .btn-setting-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 11px 30px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* ====================================================
+           2. プレイ画面
+        ==================================================== */
+        #play-screen {
+            background: #f8fafc;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            transition: background-color 0.25s ease;
+        }
+        #play-screen.turn-p1 {
+            background: #eff6ff;
+        }
+        #play-screen.turn-p2 {
+            background: #fff7ed;
+        }
+        #play-screen.turn-p3 {
+            background: #f0fdf4;
+        }
+        #play-screen.turn-p4 {
+            background: #faf5ff;
+        }
+
+        .floating-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+            pointer-events: none;
+            z-index: 20;
+        }
+        .floating-hud > * {
+            pointer-events: auto;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.94);
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        .btn-undo {
+            background: rgba(254, 243, 199, 0.96);
+            color: #92400e;
+            border: 1.5px solid #fcd34d;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+        .btn-undo.hidden { display: none; }
+
+        /* 中央の○/✕・カウントダウン専用エリア（カードに重ならない） */
+        .header-center {
+            display: flex;
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            min-width: 46px;
+            min-height: 44px;
+            pointer-events: none;
+        }
+
+        .fb-badge {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            font-weight: 900;
+            line-height: 1;
+            animation: fbPop 0.16s ease-out;
+        }
+        @keyframes fbPop {
+            from { transform: scale(0.7); opacity: 0.5; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .fb-badge.show-o {
+            display: inline-flex;
+            background: #dcfce7;
+            color: #16a34a;
+            border: 2.5px solid #22c55e;
+        }
+        .fb-badge.show-x {
+            display: inline-flex;
+            background: #fee2e2;
+            color: #dc2626;
+            border: 2.5px solid #ef4444;
+        }
+        .fb-badge.show-preview {
+            display: inline-flex;
+            background: #eff6ff;
+            color: #2563eb;
+            border: 2.5px solid #3b82f6;
+            font-family: var(--num-font);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .solo-counters {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .solo-counter {
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            font-family: var(--num-font);
+            white-space: nowrap;
+        }
+        .count-badge-o {
+            background: #dcfce7;
+            border: 1.5px solid #86efac;
+            color: #15803d;
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            font-family: var(--num-font);
+            white-space: nowrap;
+        }
+        .count-badge-x {
+            background: #fee2e2;
+            border: 1.5px solid #fca5a5;
+            color: #dc2626;
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            font-family: var(--num-font);
+            white-space: nowrap;
+        }
+        .player-score-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .player-miss-mini {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #dc2626;
+            font-family: var(--num-font);
+        }
+
+        .player-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .player-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px 5px 6px;
+            border-radius: 999px;
+            border: 2.5px solid #cbd5e1;
+            background: #f1f5f9;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+            filter: grayscale(100%);
+            opacity: 0.42;
+            transform: scale(0.92);
+        }
+        .player-badge.active {
+            filter: none;
+            opacity: 1;
+            transform: scale(1.08);
+            border-width: 3.5px;
+        }
+        .player-badge.p1.active {
+            border-color: var(--p1-color);
+            background: var(--p1-soft);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+        }
+        .player-badge.p2.active {
+            border-color: var(--p2-color);
+            background: var(--p2-soft);
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+        }
+        .player-badge.p3.active {
+            border-color: var(--p3-color);
+            background: var(--p3-soft);
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+        }
+        .player-badge.p4.active {
+            border-color: var(--p4-color);
+            background: var(--p4-soft);
+            box-shadow: 0 4px 14px rgba(147, 51, 234, 0.28);
+        }
+        .player-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .player-badge.p1.active .player-avatar { border-color: var(--p1-color); }
+        .player-badge.p2.active .player-avatar { border-color: var(--p2-color); }
+        .player-badge.p3.active .player-avatar { border-color: var(--p3-color); }
+        .player-badge.p4.active .player-avatar { border-color: var(--p4-color); }
+        .player-avatar img.avatar-vocab {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 2px;
+            background: #ffffff;
+        }
+        .player-avatar img.avatar-custom {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+        .player-name {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #334155;
+            max-width: 68px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .player-score {
+            font-size: 1.12rem;
+            font-weight: 800;
+            font-family: var(--num-font);
+            color: #0f172a;
+        }
+
+        /* 盤面エリア */
+        .board-wrap {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .card-grid {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            place-content: center;
+        }
+
+        /* カード単体 */
+        .card {
+            position: relative;
+            perspective: 900px;
+            cursor: pointer;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .card.matched {
+            opacity: 0;
+            transform: scale(0.86);
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: var(--card-radius, 14px);
+        }
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--card-radius, 14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+        }
+
+        .card-back {
+            transform: rotateY(0deg);
+            background: linear-gradient(145deg, #3b82f6 0%, #2563eb 100%);
+            border: 3px solid #ffffff;
+            outline: 1.5px solid #93c5fd;
+        }
+        .card-back::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: calc(var(--card-radius, 14px) - 5px);
+            border: 1.5px dashed rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+        }
+        .card-back-mark {
+            width: 38%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.94);
+            font-weight: 800;
+            font-size: clamp(12px, 40%, 34px);
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            background: #ffffff;
+            border: 3px solid #cbd5e1;
+            padding: 6%;
+            flex-direction: column;
+        }
+        .card.is-match .card-front {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 6px 14px rgba(22, 163, 74, 0.22);
+        }
+        .card.is-match.match-p1 .card-front {
+            border-color: var(--p1-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+        }
+        .card.is-match.match-p2 .card-front {
+            border-color: var(--p2-color);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.28);
+        }
+        .card.is-match.match-p3 .card-front {
+            border-color: var(--p3-color);
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.28);
+        }
+        .card.is-match.match-p4 .card-front {
+            border-color: var(--p4-color);
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.28);
+        }
+        .card.is-miss .card-front {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+        }
+
+        .card-illust-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .card-word-text {
+            width: 100%;
+            text-align: center;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-num-text {
+            font-family: var(--num-font);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .card-dots-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ====================================================
+           3. クリア画面（オーバーレイ）
+        ==================================================== */
+        #clear-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 150;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        #clear-modal.active { display: flex; }
+
+        .clear-card {
+            background: #ffffff;
+            border-radius: 26px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .clear-badge { font-size: 3rem; line-height: 1; }
+        .clear-title { font-size: 1.85rem; font-weight: 800; color: #0f172a; }
+
+        .clear-solo-counts {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .clear-count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            font-family: var(--num-font);
+        }
+        .clear-count-pill.o {
+            background: #dcfce7;
+            color: #15803d;
+            border: 2px solid #86efac;
+        }
+        .clear-count-pill.x {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 2px solid #fca5a5;
+        }
+        .clear-vs-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+        .clear-vs-box {
+            padding: 12px 8px;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+        .clear-vs-box.winner {
+            filter: none;
+            opacity: 1;
+            border-width: 3px;
+            transform: scale(1.03);
+        }
+        .clear-vs-box.p1.winner { border-color: var(--p1-color); background: var(--p1-soft); }
+        .clear-vs-box.p2.winner { border-color: var(--p2-color); background: var(--p2-soft); }
+        .clear-vs-box.p3.winner { border-color: var(--p3-color); background: var(--p3-soft); }
+        .clear-vs-box.p4.winner { border-color: var(--p4-color); background: var(--p4-soft); }
+        .clear-vs-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+        .clear-vs-avatar img.avatar-vocab { width: 100%; height: 100%; object-fit: contain; padding: 2px; background: #fff; }
+        .clear-vs-avatar img.avatar-custom { width: 100%; height: 100%; object-fit: cover; }
+        .clear-vs-name { font-size: 0.9rem; font-weight: 700; color: #334155; }
+        .clear-vs-count { font-size: 1.4rem; font-weight: 800; font-family: var(--num-font); }
+
+        .clear-actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 4px;
+        }
+        .clear-actions .btn {
+            flex: 1;
+            padding: 14px 12px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+        }
+        .btn-replay { background: #2563eb; color: #fff; }
+        .btn-home { background: #e2e8f0; color: #334155; }
+
+        /* ====================================================
+           4. 設定画面（左右分割＋サンプルビュー）
+        ==================================================== */
+        #setting-screen {
+            background: #f2f2f7;
+        }
+        .sub-header {
+            flex-shrink: 0;
+            height: 58px;
+            background: #ffffff;
+            border-bottom: 1px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+        .sub-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .btn-done {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 0.98rem;
+        }
+
+        .setting-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 16px;
+            padding: 14px;
+        }
+        .setting-controls {
+            flex: 1.15;
+            min-width: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            padding-bottom: calc(28px + env(safe-area-inset-bottom));
+        }
+        .setting-preview {
+            flex: 0.85;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .preview-caption {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #64748b;
+        }
+        .mini-view {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+        .mini-view.turn-p1 { background: #eff6ff; }
+        .mini-header {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px 0;
+            font-size: 10px;
+            font-weight: 800;
+            gap: 4px;
+        }
+        .mini-header-left { display: flex; align-items: center; gap: 4px; justify-self: start; }
+        .mini-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 2px 6px;
+            color: #334155;
+        }
+        .mini-pill-undo {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 5px;
+            padding: 2px 5px;
+            color: #92400e;
+        }
+        .mini-header-right { display: flex; align-items: center; gap: 4px; justify-self: end; }
+        .mini-score-pill {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 5px;
+            padding: 2px 6px;
+            font-family: var(--num-font);
+        }
+        .mini-vs-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 5px 2px 2px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            font-size: 9px;
+            filter: grayscale(100%);
+            opacity: 0.45;
+        }
+        .mini-vs-chip.active {
+            filter: none;
+            opacity: 1;
+        }
+        .mini-vs-chip.p1.active { border-color: var(--p1-color); background: var(--p1-soft); }
+        .mini-vs-chip.p2.active { border-color: var(--p2-color); background: var(--p2-soft); }
+        .mini-vs-chip.p3.active { border-color: var(--p3-color); background: var(--p3-soft); }
+        .mini-vs-chip.p4.active { border-color: var(--p4-color); background: var(--p4-soft); }
+        .mini-vs-av {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+        .mini-vs-av img.avatar-vocab { width: 100%; height: 100%; object-fit: contain; }
+        .mini-vs-av img.avatar-custom { width: 100%; height: 100%; object-fit: cover; }
+
+        .mini-board {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+        .mini-grid {
+            display: grid;
+            place-items: center;
+            place-content: center;
+        }
+        .mini-card {
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mini-card.back {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            border: 1.5px solid #ffffff;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 800;
+        }
+        .mini-card.front {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            padding: 6%;
+        }
+
+        @media (max-width: 820px) {
+            .setting-body {
+                flex-direction: column;
+                overflow-y: auto;
+                touch-action: pan-y;
+            }
+            .setting-controls {
+                overflow: visible;
+                flex: none;
+                padding-bottom: 8px;
+            }
+            .setting-preview {
+                flex: none;
+                height: 38vh;
+                min-height: 220px;
+            }
+        }
+
+        .ios-section-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #64748b;
+            margin: 14px 8px 6px;
+            letter-spacing: 0.03em;
+        }
+        .ios-section-title:first-child { margin-top: 2px; }
+
+        .ios-list {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        .ios-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 15px;
+            border-bottom: 0.5px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+        .ios-row:last-child { border-bottom: none; }
+        .row-label-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .row-label {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .row-desc {
+            font-size: 0.78rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .row-desc.warn {
+            color: #d97706;
+            font-weight: 700;
+        }
+        .row-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .seg {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+        }
+        .seg-btn {
+            border: none;
+            background: transparent;
+            font-family: var(--font-family);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .seg-btn.selected {
+            background: #ffffff;
+            color: #2563eb;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+
+        .stepper-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-step {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1.5px solid #bfdbfe;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .range {
+            width: 115px;
+            accent-color: #2563eb;
+            touch-action: none;
+        }
+        .range-val {
+            font-family: var(--num-font);
+            font-weight: 800;
+            color: #2563eb;
+            min-width: 88px;
+            text-align: right;
+            font-size: 0.92rem;
+        }
+
+        .ios-switch {
+            position: relative;
+            width: 52px;
+            height: 31px;
+            flex-shrink: 0;
+        }
+        .ios-switch input { opacity: 0; width: 0; height: 0; }
+        .ios-slider {
+            position: absolute;
+            inset: 0;
+            background: #cbd5e1;
+            border-radius: 31px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ios-slider::before {
+            content: "";
+            position: absolute;
+            width: 27px;
+            height: 27px;
+            left: 2px;
+            top: 2px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: 0.2s;
+        }
+        .ios-switch input:checked + .ios-slider { background: #22c55e; }
+        .ios-switch input:checked + .ios-slider::before { transform: translateX(21px); }
+
+        .player-setup-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .setup-avatar-preview {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2.5px solid #cbd5e1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+        .setup-avatar-preview.p1 { border-color: var(--p1-color); }
+        .setup-avatar-preview.p2 { border-color: var(--p2-color); }
+        .setup-avatar-preview.p3 { border-color: var(--p3-color); }
+        .setup-avatar-preview.p4 { border-color: var(--p4-color); }
+        .setup-avatar-preview img.avatar-vocab { width: 100%; height: 100%; object-fit: contain; padding: 2px; background: #fff; }
+        .setup-avatar-preview img.avatar-custom { width: 100%; height: 100%; object-fit: cover; }
+        .player-name-input {
+            width: 96px;
+            padding: 6px 9px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        .btn-pick-icon {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.85rem;
+        }
+
+        /* 追加イラスト管理 */
+        .custom-add-btn {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+        }
+        .custom-illust-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .custom-empty {
+            padding: 12px 14px;
+            font-size: 0.84rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .custom-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border-top: 0.5px solid #e5e7eb;
+        }
+        .custom-thumb {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .custom-name-input {
+            flex: 1;
+            min-width: 80px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-family: var(--font-family);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        .custom-del-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+        }
+
+        /* ====================================================
+           6. 履歴画面
+        ==================================================== */
+        #history-screen {
+            background: #f2f2f7;
+        }
+        .btn-danger-outline {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1.5px solid #fca5a5;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+        .history-scroll {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            padding: 14px 16px calc(32px + env(safe-area-inset-bottom));
+        }
+        .history-inner {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .history-summary-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            font-family: var(--num-font);
+            color: #0f172a;
+        }
+        .stat-value.accent { color: #16a34a; }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .h-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .h-date-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .h-date {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #64748b;
+            font-family: var(--num-font);
+        }
+        .h-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .h-badge.clear { background: #eff6ff; color: #2563eb; }
+        .h-badge.perfect { background: #dcfce7; color: #15803d; }
+        .h-detail {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .h-score {
+            text-align: right;
+            font-family: var(--num-font);
+        }
+        .h-score-main {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .h-score-sub {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .history-empty {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 32px 16px;
+            text-align: center;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        @media (max-width: 520px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ====================================================
+           5. アイコン選択モーダル（「ひと」カテゴリー＋画像取り込み）
+        ==================================================== */
+        #icon-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #icon-modal.active { display: flex; }
+
+        .icon-modal-card {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 85dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+        }
+        .icon-modal-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .icon-modal-title { font-size: 1.05rem; font-weight: 800; }
+        .icon-modal-actions {
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-upload-icon {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        .btn-reset-icon {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        .icon-picker-grid {
+            padding: 14px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+            gap: 10px;
+        }
+        .icon-choice {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 4px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            cursor: pointer;
+        }
+        .icon-choice.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        .icon-choice img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .icon-choice span {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #334155;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* 確認ダイアログ */
+        #confirm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 250;
+            align-items: center;
+            justify-content: center;
+        }
+        #confirm-modal.active { display: flex; }
+        .alert-box {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 290px;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+        .alert-title { padding: 18px 16px 6px; font-size: 1.05rem; font-weight: 800; }
+        .alert-msg { padding: 0 16px 16px; font-size: 0.88rem; color: #475569; }
+        .alert-btns { display: flex; border-top: 0.5px solid #cbd5e1; }
+        .alert-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: var(--font-family);
+            color: #2563eb;
+        }
+        .alert-btn + .alert-btn { border-left: 0.5px solid #cbd5e1; color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .floating-hud { padding: max(6px, env(safe-area-inset-top)) 8px 0; gap: 6px; }
+            .btn-header, .btn-undo { padding: 7px 10px; font-size: 0.82rem; }
+            .player-name { display: none; }
+            .player-badges { gap: 6px; }
+            .player-badge { padding: 3px 9px 3px 4px; gap: 5px; }
+            .player-avatar { width: 46px; height: 46px; }
+            .board-wrap { padding: 8px; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- 1. ホーム画面 -->
+    <div id="home-screen" class="screen active">
+        <h1 class="home-title">しんけいすいじゃく</h1>
+
+        <div class="home-menu">
+            <div class="play-buttons-row" id="home-play-buttons">
+                <button class="btn btn-start" id="btn-start-solo">スタート</button>
+                <button class="btn btn-start p2-start" id="btn-start-versus" style="display:none;">対戦モード</button>
+            </div>
+
+            <div class="btn-setting-wrap">
+                <button class="btn btn-secondary" id="btn-setting">設定</button>
+                <span class="hint">※トリプルタップ</span>
+            </div>
+            <div class="btn-setting-wrap">
+                <button class="btn btn-secondary" id="btn-history">履歴</button>
+                <span class="hint">※トリプルタップ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. プレイ画面 -->
+    <div id="play-screen" class="screen">
+        <div class="floating-hud" id="floating-hud">
+            <div class="header-left">
+                <button class="btn btn-header" id="btn-play-back">もどる</button>
+                <button class="btn btn-undo hidden" id="btn-undo">↩ もとに戻す</button>
+            </div>
+
+            <div class="header-center">
+                <span class="fb-badge" id="fb-badge" aria-live="polite"></span>
+            </div>
+
+            <div class="header-right">
+                <div class="solo-counters" id="solo-counters">
+                    <div class="solo-counter" id="solo-counter">0 / 6</div>
+                    <div class="count-badge-o" id="solo-count-o" style="display:none;">○ 0</div>
+                    <div class="count-badge-x" id="solo-count-x" style="display:none;">✕ 0</div>
+                </div>
+                <div class="player-badges" id="versus-badges" style="display:none;"></div>
+            </div>
+        </div>
+
+        <main class="board-wrap" id="board-wrap">
+            <div class="card-grid" id="card-grid"></div>
+        </main>
+    </div>
+
+    <!-- 3. クリア画面 -->
+    <div id="clear-modal" role="dialog" aria-modal="true">
+        <div class="clear-card">
+            <div class="clear-badge" id="clear-badge">🎉</div>
+            <div class="clear-title" id="clear-title">クリア！</div>
+            <div class="clear-solo-counts" id="clear-solo-counts" style="display:none;"></div>
+            <div class="clear-vs-scores" id="clear-vs-scores" style="display:none;"></div>
+            <div class="clear-actions">
+                <button class="btn btn-home" id="btn-clear-home">ホームへ</button>
+                <button class="btn btn-replay" id="btn-clear-replay">もういちど</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 設定画面（左右分割＋サンプルビュー） -->
+    <div id="setting-screen" class="screen">
+        <div class="sub-header">
+            <span style="width:64px;"></span>
+            <span class="sub-title">設定</span>
+            <button class="btn btn-done" id="btn-setting-done">完了</button>
+        </div>
+
+        <div class="setting-body">
+            <div class="setting-controls">
+                <div class="ios-section-title">ゲーム内容</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">ペアの種類</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="seg" id="opt-pair-mode">
+                                <button type="button" class="seg-btn" data-value="same_illust">同じイラスト</button>
+                                <button type="button" class="seg-btn" data-value="illust_hiragana">イラスト ↔ ひらがな</button>
+                                <button type="button" class="seg-btn" data-value="same_hiragana">ひらがなのみ</button>
+                                <button type="button" class="seg-btn" data-value="dots_number">ドット ↔ 数字</button>
+                                <button type="button" class="seg-btn" data-value="same_number">数字のみ</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-category">
+                        <div class="row-label-wrap">
+                            <span class="row-label">イラストの種類</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="seg" id="opt-category">
+                                <button type="button" class="seg-btn" data-value="basic">おまかせ</button>
+                                <button type="button" class="seg-btn" data-value="all">すべて</button>
+                                <button type="button" class="seg-btn" data-value="doubutsu">いきもの</button>
+                                <button type="button" class="seg-btn" data-value="tabemono">たべもの</button>
+                                <button type="button" class="seg-btn" data-value="norimono">のりもの</button>
+                                <button type="button" class="seg-btn" data-value="midikanamono">みぢかなもの</button>
+                                <button type="button" class="seg-btn" data-value="hito">ひと</button>
+                                <button type="button" class="seg-btn" data-value="custom">追加イラスト</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-number-pick" style="display:none;">
+                        <div class="row-label-wrap">
+                            <span class="row-label">数字の範囲（1〜30）</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="seg" id="opt-number-pick">
+                                <button type="button" class="seg-btn" data-value="seq">1から順に</button>
+                                <button type="button" class="seg-btn" data-value="rand">1〜30からランダム</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">同じカードの数</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="seg" id="opt-same-count">
+                                <button type="button" class="seg-btn" data-value="2">2枚</button>
+                                <button type="button" class="seg-btn" data-value="4">4枚</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">ペア数</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="stepper-wrap">
+                                <button type="button" class="btn-step" id="btn-pairs-minus">－</button>
+                                <input type="range" class="range" id="opt-pairs" min="2" max="30" step="1">
+                                <button type="button" class="btn-step" id="btn-pairs-plus">＋</button>
+                                <span class="range-val" id="val-pairs"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title" id="custom-illust-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>追加イラスト</span>
+                    <span id="custom-illust-count" style="color:#2563eb;">0件</span>
+                </div>
+                <div class="ios-list" id="custom-illust-section">
+                    <div class="ios-row">
+                        <input type="file" id="opt-custom-files" accept="image/*" multiple style="display:none;">
+                        <button type="button" class="btn custom-add-btn" id="btn-add-custom-illust">＋ イラストを追加</button>
+                        <span class="row-desc" id="custom-limit-hint" style="display:none; color:#d97706; font-weight:700;">※2つ以上追加してください</span>
+                    </div>
+                    <div id="custom-illust-list" class="custom-illust-list"></div>
+                </div>
+
+                <div class="ios-section-title">あそびかた・サポート</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">開始時のプレビュー</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="stepper-wrap">
+                                <button type="button" class="btn-step" id="btn-preview-minus">－</button>
+                                <input type="range" class="range" id="opt-preview-sec" min="0" max="10" step="1">
+                                <button type="button" class="btn-step" id="btn-preview-plus">＋</button>
+                                <span class="range-val" id="val-preview-sec"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">外れたカードを戻す時間</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="stepper-wrap">
+                                <button type="button" class="btn-step" id="btn-delay-minus">－</button>
+                                <input type="range" class="range" id="opt-miss-delay" min="0.5" max="3.0" step="0.5">
+                                <button type="button" class="btn-step" id="btn-delay-plus">＋</button>
+                                <span class="range-val" id="val-miss-delay"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">音声読み上げ</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-tts"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">効果音</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-sfx"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">もどるボタンを表示</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-back-btn"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">◯×数を表示</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-marubatsu-count"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">「もとに戻す」ボタンを表示</span>
+                            <span class="row-desc">順番を間違えたり、誤ってめくったりしたときに大人が操作して1つ前の状態に戻すためのボタンです。</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-undo-btn"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title">対戦モード</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">ホームに「対戦モード」を表示</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-two-player"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">対戦人数</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="seg" id="opt-player-count">
+                                <button type="button" class="seg-btn" data-value="2">2人</button>
+                                <button type="button" class="seg-btn" data-value="3">3人</button>
+                                <button type="button" class="seg-btn" data-value="4">4人</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row">
+                        <div class="row-label-wrap">
+                            <span class="row-label">そろえたら続けてめくる</span>
+                        </div>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-keep-turn"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-player-p1">
+                        <div class="row-label-wrap">
+                            <span class="row-label" style="color:var(--p1-color);">プレイヤー1（あお）</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="player-setup-control">
+                                <div class="setup-avatar-preview p1" id="setup-avatar-p1"></div>
+                                <input type="text" class="player-name-input" id="opt-name-p1" maxlength="10" placeholder="1P">
+                                <button type="button" class="btn btn-pick-icon" id="btn-pick-p1">アイコン変更</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-player-p2">
+                        <div class="row-label-wrap">
+                            <span class="row-label" style="color:var(--p2-color);">プレイヤー2（オレンジ）</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="player-setup-control">
+                                <div class="setup-avatar-preview p2" id="setup-avatar-p2"></div>
+                                <input type="text" class="player-name-input" id="opt-name-p2" maxlength="10" placeholder="2P">
+                                <button type="button" class="btn btn-pick-icon" id="btn-pick-p2">アイコン変更</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-player-p3" style="display:none;">
+                        <div class="row-label-wrap">
+                            <span class="row-label" style="color:var(--p3-color);">プレイヤー3（みどり）</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="player-setup-control">
+                                <div class="setup-avatar-preview p3" id="setup-avatar-p3"></div>
+                                <input type="text" class="player-name-input" id="opt-name-p3" maxlength="10" placeholder="3P">
+                                <button type="button" class="btn btn-pick-icon" id="btn-pick-p3">アイコン変更</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ios-row" id="row-player-p4" style="display:none;">
+                        <div class="row-label-wrap">
+                            <span class="row-label" style="color:var(--p4-color);">プレイヤー4（むらさき）</span>
+                        </div>
+                        <div class="row-control">
+                            <div class="player-setup-control">
+                                <div class="setup-avatar-preview p4" id="setup-avatar-p4"></div>
+                                <input type="text" class="player-name-input" id="opt-name-p4" maxlength="10" placeholder="4P">
+                                <button type="button" class="btn btn-pick-icon" id="btn-pick-p4">アイコン変更</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- サンプルビュー -->
+            <div class="setting-preview" id="setting-preview">
+                <span class="preview-caption">サンプルビュー</span>
+                <div class="mini-view" id="mini-view"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. アイコン選択モーダル -->
+    <div id="icon-modal" role="dialog" aria-modal="true">
+        <div class="icon-modal-card">
+            <div class="icon-modal-header">
+                <span class="icon-modal-title" id="icon-modal-title">アイコンを選ぶ</span>
+                <button type="button" class="btn btn-header" id="btn-icon-close">閉じる</button>
+            </div>
+            <div class="icon-modal-actions">
+                <input type="file" id="icon-file-input" accept="image/*" style="display:none;">
+                <button type="button" class="btn btn-upload-icon" id="btn-icon-upload">📷 画像を取り込む</button>
+                <button type="button" class="btn btn-reset-icon" id="btn-icon-reset">初期アイコンに戻す</button>
+            </div>
+            <div class="icon-picker-grid" id="icon-picker-grid"></div>
+        </div>
+    </div>
+
+    <!-- 6. 履歴画面 -->
+    <div id="history-screen" class="screen">
+        <div class="sub-header">
+            <button type="button" class="btn btn-header" id="btn-history-back">もどる</button>
+            <span class="sub-title">プレイ履歴</span>
+            <button type="button" class="btn btn-danger-outline" id="btn-history-clear">履歴を消去</button>
+        </div>
+        <div class="history-scroll">
+            <div class="history-inner">
+                <div id="history-summary"></div>
+                <div class="history-list" id="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 確認モーダル -->
+    <div id="confirm-modal" role="dialog" aria-modal="true">
+        <div class="alert-box">
+            <div class="alert-title" id="alert-title">確認</div>
+            <div class="alert-msg" id="alert-msg"></div>
+            <div class="alert-btns">
+                <button type="button" class="alert-btn" id="alert-cancel">いいえ</button>
+                <button type="button" class="alert-btn" id="alert-ok">はい</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ==========================================
+        // 0. iOS Safari ビューポート & 誤操作防止
+        // ==========================================
+        const setFillHeight = () => {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        };
+        window.addEventListener('resize', () => {
+            setFillHeight();
+            if (document.getElementById('play-screen').classList.contains('active')) {
+                layoutBoard();
+            } else if (document.getElementById('setting-screen').classList.contains('active')) {
+                renderSettingPreview();
+            }
+        });
+        setFillHeight();
+
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) e.preventDefault();
+            lastTouchEnd = now;
+        }, false);
+
+        // ==========================================
+        // 1. 状態・設定管理
+        // ==========================================
+        const STORAGE_KEY = 'shinkei_suijaku_settings_v1';
+        const CUSTOM_DB_NAME = 'shinkei_suijaku_custom_db';
+        const CUSTOM_STORE_NAME = 'media';
+        const CUSTOM_ILLUST_LS_FALLBACK_KEY = 'shinkei_suijaku_custom_illusts_v1';
+        const CUSTOM_AVATAR_LS_FALLBACK_KEY = 'shinkei_suijaku_custom_avatars_v1';
+
+        const DEFAULT_SETTINGS = {
+            pairMode: 'same_illust',
+            category: 'basic',
+            numberPick: 'seq',
+            sameCardCount: 2,
+            pairs: 6,
+            previewSeconds: 0,
+            missDelay: 1.0,
+            ttsEnabled: false,
+            sfxEnabled: true,
+            showBackButton: true,
+            showMarubatsuCount: true,
+            showUndoButton: false,
+            showTwoPlayer: false,
+            playerCount: 2,
+            keepTurnOnMatch: true,
+            p1: { name: '1P', iconType: 'default', iconValue: 'p1' },
+            p2: { name: '2P', iconType: 'default', iconValue: 'p2' },
+            p3: { name: '3P', iconType: 'default', iconValue: 'p3' },
+            p4: { name: '4P', iconType: 'default', iconValue: 'p4' }
+        };
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_SETTINGS);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...DEFAULT_SETTINGS,
+                    ...parsed,
+                    sameCardCount: Number(parsed.sameCardCount) === 4 ? 4 : 2,
+                    playerCount: Math.max(2, Math.min(4, Number(parsed.playerCount) || 2)),
+                    p1: { ...DEFAULT_SETTINGS.p1, ...(parsed.p1 || {}) },
+                    p2: { ...DEFAULT_SETTINGS.p2, ...(parsed.p2 || {}) },
+                    p3: { ...DEFAULT_SETTINGS.p3, ...(parsed.p3 || {}) },
+                    p4: { ...DEFAULT_SETTINGS.p4, ...(parsed.p4 || {}) }
+                };
+            } catch (e) {
+                return structuredClone(DEFAULT_SETTINGS);
+            }
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+            } catch (e) {
+                console.warn('Settings save failed:', e);
+            }
+        }
+
+        let settings = loadSettings();
+
+        let customIllusts = [];
+        let customAvatars = {};
+        let customMediaLoaded = false;
+
+        function openCustomDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+                const req = window.indexedDB.open(CUSTOM_DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(CUSTOM_STORE_NAME)) {
+                        db.createObjectStore(CUSTOM_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('IDB open failed'));
+            });
+        }
+
+        async function readFromCustomDB(key) {
+            const db = await openCustomDB();
+            try {
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(CUSTOM_STORE_NAME, 'readonly');
+                    const getReq = tx.objectStore(CUSTOM_STORE_NAME).get(key);
+                    getReq.onsuccess = () => resolve(getReq.result);
+                    getReq.onerror = () => resolve(undefined);
+                });
+            } finally {
+                db.close();
+            }
+        }
+
+        async function writeToCustomDB(key, value) {
+            const db = await openCustomDB();
+            try {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(CUSTOM_STORE_NAME, 'readwrite');
+                    tx.objectStore(CUSTOM_STORE_NAME).put(value, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } finally {
+                db.close();
+            }
+        }
+
+        async function saveCustomIllusts() {
+            try {
+                await writeToCustomDB('illusts', customIllusts);
+                return true;
+            } catch (e) {}
+            try {
+                localStorage.setItem(CUSTOM_ILLUST_LS_FALLBACK_KEY, JSON.stringify(customIllusts));
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function saveCustomAvatars() {
+            try {
+                await writeToCustomDB('avatars', customAvatars);
+                return true;
+            } catch (e) {}
+            try {
+                localStorage.setItem(CUSTOM_AVATAR_LS_FALLBACK_KEY, JSON.stringify(customAvatars));
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function loadCustomMedia() {
+            let loadedIllusts;
+            let loadedAvatars;
+            let idbAvailable = true;
+
+            try {
+                loadedIllusts = await readFromCustomDB('illusts');
+                loadedAvatars = await readFromCustomDB('avatars');
+            } catch (e) {
+                idbAvailable = false;
+            }
+
+            // localStorage（旧保存先・フォールバック）からの読み込みと移行
+            let lsIllusts = [];
+            try {
+                const rawI = localStorage.getItem(CUSTOM_ILLUST_LS_FALLBACK_KEY);
+                const parsedI = rawI ? JSON.parse(rawI) : [];
+                if (Array.isArray(parsedI)) lsIllusts = parsedI;
+            } catch (e) {}
+
+            let lsAvatars = {};
+            try {
+                const rawA = localStorage.getItem(CUSTOM_AVATAR_LS_FALLBACK_KEY);
+                const parsedA = rawA ? JSON.parse(rawA) : {};
+                if (parsedA && typeof parsedA === 'object' && !Array.isArray(parsedA)) lsAvatars = parsedA;
+            } catch (e) {}
+
+            // 旧設定内にdataURLで入っていたアイコンも抽出して移行
+            let migratedSettingsAvatar = false;
+            const legacyAvatarsFromSettings = {};
+            ['p1', 'p2', 'p3', 'p4'].forEach((k) => {
+                const p = settings[k];
+                if (p && p.iconType === 'custom' && typeof p.iconValue === 'string' && p.iconValue.startsWith('data:')) {
+                    legacyAvatarsFromSettings[k] = p.iconValue;
+                    p.iconValue = k;
+                    migratedSettingsAvatar = true;
+                }
+            });
+
+            if (Array.isArray(loadedIllusts)) {
+                customIllusts = loadedIllusts.filter(x => x && typeof x.src === 'string' && x.src.length > 0);
+            } else {
+                customIllusts = lsIllusts.filter(x => x && typeof x.src === 'string' && x.src.length > 0);
+                if (idbAvailable && customIllusts.length > 0) {
+                    try {
+                        await writeToCustomDB('illusts', customIllusts);
+                        localStorage.removeItem(CUSTOM_ILLUST_LS_FALLBACK_KEY);
+                    } catch (e) {}
+                }
+            }
+
+            const baseAvatars = (loadedAvatars && typeof loadedAvatars === 'object' && !Array.isArray(loadedAvatars))
+                ? { ...loadedAvatars }
+                : { ...lsAvatars };
+            customAvatars = { ...baseAvatars, ...legacyAvatarsFromSettings };
+
+            if (idbAvailable && (migratedSettingsAvatar || (!loadedAvatars && Object.keys(customAvatars).length > 0))) {
+                try {
+                    await writeToCustomDB('avatars', customAvatars);
+                    localStorage.removeItem(CUSTOM_AVATAR_LS_FALLBACK_KEY);
+                } catch (e) {}
+            }
+            if (migratedSettingsAvatar) {
+                saveSettings();
+            }
+
+            customMediaLoaded = true;
+            if (document.getElementById('setting-screen').classList.contains('active')) {
+                syncSettingsUI();
+            }
+        }
+
+        const customMediaReadyPromise = loadCustomMedia();
+
+        // ==========================================
+        // 2. 語彙データ・アセット解決
+        // ==========================================
+        const VOCAB_RAW = (window.APP_VOCAB && Array.isArray(window.APP_VOCAB.list)) ? window.APP_VOCAB.list : [];
+
+        function getThumbSrc(vocabItem) {
+            if (!vocabItem || !vocabItem.file) return '';
+            return '../common/thumbs/' + vocabItem.file.replace(/\.png$/i, '.jpg');
+        }
+
+        function getFullImgSrc(vocabItem) {
+            if (!vocabItem || !vocabItem.file) return '';
+            return '../common/images/' + vocabItem.file;
+        }
+
+        const BASIC_CATEGORIES = new Set(['doubutsu', 'tabemono', 'norimono', 'midikanamono']);
+
+        function getVocabPool(categoryKey) {
+            if (categoryKey === 'custom') {
+                return customIllusts.map(c => ({
+                    id: c.id,
+                    name: (c.name || '').trim() || 'イラスト',
+                    tts_text: (c.name || '').trim() || 'イラスト',
+                    customSrc: c.src
+                }));
+            }
+            let filtered;
+            if (categoryKey === 'all') {
+                filtered = VOCAB_RAW;
+            } else if (categoryKey === 'basic') {
+                filtered = VOCAB_RAW.filter(w => BASIC_CATEGORIES.has(w.category));
+            } else {
+                filtered = VOCAB_RAW.filter(w => w.category === categoryKey);
+            }
+            const seenNames = new Set();
+            const unique = [];
+            for (const item of filtered) {
+                if (!seenNames.has(item.name)) {
+                    seenNames.add(item.name);
+                    unique.push(item);
+                }
+            }
+            return unique;
+        }
+
+        const HITO_ITEMS = VOCAB_RAW.filter(w => w.category === 'hito');
+
+        const DEFAULT_AVATAR_SVG = {
+            p1: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#dbeafe"/><circle cx="32" cy="24" r="11" fill="#2563eb"/><path d="M14 54c0-10 8-17 18-17s18 7 18 17" fill="#2563eb"/></svg>`,
+            p2: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#ffedd5"/><circle cx="32" cy="24" r="11" fill="#ea580c"/><path d="M14 54c0-10 8-17 18-17s18 7 18 17" fill="#ea580c"/></svg>`,
+            p3: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#dcfce7"/><circle cx="32" cy="24" r="11" fill="#16a34a"/><path d="M14 54c0-10 8-17 18-17s18 7 18 17" fill="#16a34a"/></svg>`,
+            p4: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#f3e8ff"/><circle cx="32" cy="24" r="11" fill="#9333ea"/><path d="M14 54c0-10 8-17 18-17s18 7 18 17" fill="#9333ea"/></svg>`
+        };
+
+        function renderAvatarInto(containerEl, playerCfg, fallbackKey) {
+            containerEl.innerHTML = '';
+            if (playerCfg && playerCfg.iconType === 'vocab') {
+                const item = window.APP_VOCAB && window.APP_VOCAB.findById ? window.APP_VOCAB.findById(playerCfg.iconValue) : null;
+                if (item) {
+                    const img = document.createElement('img');
+                    img.className = 'avatar-vocab';
+                    img.src = getThumbSrc(item);
+                    img.alt = item.name;
+                    img.onerror = () => { img.src = getFullImgSrc(item); };
+                    containerEl.appendChild(img);
+                    return;
+                }
+            } else if (playerCfg && playerCfg.iconType === 'custom') {
+                const src = customAvatars[fallbackKey] || (typeof playerCfg.iconValue === 'string' && playerCfg.iconValue.startsWith('data:') ? playerCfg.iconValue : '');
+                if (src) {
+                    const img = document.createElement('img');
+                    img.className = 'avatar-custom';
+                    img.src = src;
+                    img.alt = playerCfg.name || fallbackKey;
+                    containerEl.appendChild(img);
+                    return;
+                }
+            }
+            containerEl.innerHTML = DEFAULT_AVATAR_SVG[fallbackKey] || DEFAULT_AVATAR_SVG.p1;
+        }
+
+        // ==========================================
+        // 3. 効果音・音声読み上げ（iOS消音モード対策＆WAVフォールバック付き）
+        // ==========================================
+        let audioCtx = null;
+        let audioUnlocked = false;
+        let iosSessionKicked = false;
+        let iosSessionKickAudio = null;
+        let sfxBuffers = null;
+        let sfxBuffersRate = 0;
+        let htmlFallbackPool = null;
+
+        function ensurePlaybackAudioSession() {
+            try {
+                if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                    navigator.audioSession.type = 'playback';
+                }
+            } catch (e) {}
+        }
+
+        function buildWavDataUri(samples, sampleRate = 22050) {
+            const numSamples = samples.length;
+            const bytes = new Uint8Array(44 + numSamples * 2);
+            const view = new DataView(bytes.buffer);
+            const writeStr = (off, str) => {
+                for (let i = 0; i < str.length; i++) bytes[off + i] = str.charCodeAt(i);
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+            for (let i = 0; i < numSamples; i++) {
+                const clamped = Math.max(-0.98, Math.min(0.98, samples[i]));
+                view.setInt16(44 + i * 2, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
+            }
+            let binary = '';
+            const chunk = 0x2000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+
+        function addSynthTone(buf, sr, startSec, durSec, freqStart, freqEnd, gain, harmonics = [1], decayFloor = 0.001) {
+            const startIdx = Math.max(0, Math.floor(startSec * sr));
+            const len = Math.floor(durSec * sr);
+            const fadeSamples = Math.max(1, Math.floor(0.005 * sr));
+            for (let i = 0; i < len && (startIdx + i) < buf.length; i++) {
+                const t = i / sr;
+                const p = i / Math.max(1, len);
+                const freq = freqStart + (freqEnd - freqStart) * p;
+                const env = (i < fadeSamples ? i / fadeSamples : 1) * Math.pow(decayFloor, p);
+                let sample = 0;
+                for (let h = 0; h < harmonics.length; h++) {
+                    if (harmonics[h]) sample += harmonics[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
+                }
+                buf[startIdx + i] += sample * gain * env;
+            }
+        }
+
+        function buildSfxSamples(sr) {
+            const flipBuf = new Float32Array(Math.floor(0.09 * sr));
+            addSynthTone(flipBuf, sr, 0.00, 0.08, 520, 620, 0.28, [1, 0.2]);
+
+            const matchBuf = new Float32Array(Math.floor(0.62 * sr));
+            addSynthTone(matchBuf, sr, 0.06, 0.20, 659.25, 659.25, 0.40, [1, 0.28]);
+            addSynthTone(matchBuf, sr, 0.18, 0.42, 880.00, 880.00, 0.44, [1, 0.28]);
+
+            // ブブー：2枚目めくり音(0.08s)の直後から鳴り、小型スピーカーでも明瞭な倍音と持続を持たせる
+            const missBuf = new Float32Array(Math.floor(0.56 * sr));
+            addSynthTone(missBuf, sr, 0.07, 0.14, 175, 165, 0.34, [1, 0.65, 0.45, 0.28, 0.15], 0.04);
+            addSynthTone(missBuf, sr, 0.24, 0.28, 150, 138, 0.36, [1, 0.65, 0.45, 0.28, 0.15], 0.03);
+
+            const clearBuf = new Float32Array(Math.floor(0.90 * sr));
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                addSynthTone(clearBuf, sr, i * 0.10, 0.45, f, f, 0.36, [1, 0.24, 0.12]);
+            });
+
+            return {
+                flip: flipBuf,
+                match: matchBuf,
+                miss: missBuf,
+                clear: clearBuf
+            };
+        }
+
+        function ensureSfxBuffers(ctx) {
+            if (!ctx) return null;
+            const sr = Math.min(48000, Math.max(22050, Math.round(ctx.sampleRate || 44100)));
+            if (sfxBuffers && sfxBuffersRate === sr) return sfxBuffers;
+            const raw = buildSfxSamples(sr);
+            const built = {};
+            Object.keys(raw).forEach((key) => {
+                const samples = raw[key];
+                const ab = ctx.createBuffer(1, samples.length, sr);
+                ab.getChannelData(0).set(samples);
+                built[key] = ab;
+            });
+            sfxBuffers = built;
+            sfxBuffersRate = sr;
+            return sfxBuffers;
+        }
+
+        function kickIosPlaybackSession() {
+            if (iosSessionKicked) return;
+            try {
+                ensurePlaybackAudioSession();
+                if (typeof Audio === 'undefined') return;
+                if (!iosSessionKickAudio) {
+                    const silentUri = buildWavDataUri(new Float32Array(Math.floor(0.04 * 22050)), 22050);
+                    iosSessionKickAudio = new Audio(silentUri);
+                    iosSessionKickAudio.preload = 'auto';
+                    iosSessionKickAudio.setAttribute('playsinline', '');
+                    iosSessionKickAudio.playsInline = true;
+                }
+                iosSessionKickAudio.muted = false;
+                iosSessionKickAudio.volume = 1;
+                try { iosSessionKickAudio.currentTime = 0; } catch (e) {}
+                const p = iosSessionKickAudio.play();
+                iosSessionKicked = true;
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => { iosSessionKicked = false; });
+                }
+            } catch (e) {
+                iosSessionKicked = false;
+            }
+        }
+
+        function unlockSilentBuffer() {
+            if (!audioCtx || audioUnlocked || audioCtx.state !== 'running') return;
+            try {
+                const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate || 44100);
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(audioCtx.destination);
+                src.start(0);
+                audioUnlocked = true;
+            } catch (e) {}
+        }
+
+        function initAudio(shouldKickIosSession = false) {
+            ensurePlaybackAudioSession();
+            if (shouldKickIosSession) kickIosPlaybackSession();
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return null;
+                    try {
+                        audioCtx = new AC({ latencyHint: 'interactive' });
+                    } catch (e) {
+                        audioCtx = new AC();
+                    }
+                    audioCtx.onstatechange = () => {
+                        if (audioCtx && audioCtx.state === 'interrupted') {
+                            audioUnlocked = false;
+                            iosSessionKicked = false;
+                        }
+                    };
+                }
+                ensureSfxBuffers(audioCtx);
+                if (audioCtx.state === 'running') {
+                    unlockSilentBuffer();
+                    return Promise.resolve();
+                }
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    return audioCtx.resume().then(() => {
+                        unlockSilentBuffer();
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev => {
+            window.addEventListener(ev, () => {
+                const inPlay = document.getElementById('play-screen')?.classList.contains('active');
+                initAudio(!!(inPlay && !iosSessionKicked));
+            }, { passive: true, capture: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                initAudio(false);
+            }
+        });
+
+        function playWebAudioBuffer(type) {
+            if (!audioCtx || audioCtx.state !== 'running') return false;
+            try {
+                const bufs = ensureSfxBuffers(audioCtx);
+                const buf = bufs && bufs[type];
+                if (!buf) return false;
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(audioCtx.destination);
+                src.start(0);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function playHtmlAudioFallback(type) {
+            try {
+                if (typeof Audio === 'undefined') return;
+                if (!htmlFallbackPool) {
+                    const sr = 22050;
+                    const raw = buildSfxSamples(sr);
+                    htmlFallbackPool = {};
+                    Object.keys(raw).forEach((key) => {
+                        htmlFallbackPool[key] = buildWavDataUri(raw[key], sr);
+                    });
+                }
+                const uri = htmlFallbackPool[type];
+                if (!uri) return;
+                const a = new Audio(uri);
+                a.playsInline = true;
+                a.volume = 1;
+                const p = a.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (e) {}
+        }
+
+        function playSfx(type) {
+            if (!settings.sfxEnabled) return;
+            ensurePlaybackAudioSession();
+            const ready = initAudio(true);
+
+            if (audioCtx && audioCtx.state === 'running') {
+                if (playWebAudioBuffer(type)) return;
+            }
+
+            if (ready && typeof ready.then === 'function') {
+                ready.then(() => {
+                    if (!playWebAudioBuffer(type)) {
+                        playHtmlAudioFallback(type);
+                    }
+                }).catch(() => {
+                    playHtmlAudioFallback(type);
+                });
+                return;
+            }
+
+            playHtmlAudioFallback(type);
+        }
+
+        function playSfxFlip() { playSfx('flip'); }
+        function playSfxMatch() { playSfx('match'); }
+        function playSfxMiss() { playSfx('miss'); }
+        function playSfxClear() { playSfx('clear'); }
+
+        const NUM_READINGS = [
+            '', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう',
+            'じゅういち', 'じゅうに', 'じゅうさん', 'じゅうよん', 'じゅうご',
+            'じゅうろく', 'じゅうなな', 'じゅうはち', 'じゅうきゅう', 'にじゅう',
+            'にじゅういち', 'にじゅうに', 'にじゅうさん', 'にじゅうよん', 'にじゅうご',
+            'にじゅうろく', 'にじゅうなな', 'にじゅうはち', 'にじゅうきゅう', 'さんじゅう'
+        ];
+
+        function speakText(text) {
+            if (!settings.ttsEnabled || !text || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(String(text));
+                u.lang = 'ja-JP';
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. ドットSVG生成（1〜30：10のまとまりごとに色分け）
+        // ==========================================
+        function createDotsSvg(n) {
+            const cols = 5;
+            const r = 10.5;
+            const dx = 28;
+            const dy = 28;
+            const padX = 18;
+
+            const svgWidth = padX * 2 + (cols - 1) * dx;
+            let svgHeight;
+            let content = '';
+
+            if (n <= 5) {
+                const rowWidth = (n - 1) * dx;
+                const startX = (svgWidth - rowWidth) / 2;
+                svgHeight = 84;
+                const cy = svgHeight / 2;
+                for (let i = 0; i < n; i++) {
+                    content += `<circle cx="${startX + i * dx}" cy="${cy}" r="${r + 1.5}" fill="#2563eb"/>`;
+                }
+            } else if (n <= 10) {
+                svgHeight = 112;
+                const boxY = 14;
+                const boxH = 84;
+                content += `<rect x="6" y="${boxY}" width="${svgWidth - 12}" height="${boxH}" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>`;
+                const startY = boxY + 26;
+                for (let i = 0; i < n; i++) {
+                    const col = i % 5;
+                    const row = Math.floor(i / 5);
+                    content += `<circle cx="${padX + col * dx}" cy="${startY + row * dy}" r="${r}" fill="#2563eb"/>`;
+                }
+            } else if (n <= 20) {
+                const secondCount = n - 10;
+                svgHeight = 176;
+                content += `<rect x="6" y="8" width="${svgWidth - 12}" height="74" rx="11" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>`;
+                for (let i = 0; i < 10; i++) {
+                    const col = i % 5;
+                    const row = Math.floor(i / 5);
+                    content += `<circle cx="${padX + col * dx}" cy="${29 + row * 28}" r="9.5" fill="#2563eb"/>`;
+                }
+                content += `<rect x="6" y="92" width="${svgWidth - 12}" height="74" rx="11" fill="#fff7ed" stroke="#fed7aa" stroke-width="2"/>`;
+                for (let i = 0; i < secondCount; i++) {
+                    const col = i % 5;
+                    const row = Math.floor(i / 5);
+                    content += `<circle cx="${padX + col * dx}" cy="${113 + row * 28}" r="9.5" fill="#ea580c"/>`;
+                }
+            } else {
+                // 21〜30：青(10)＋オレンジ(10)＋みどり(1〜10)
+                const thirdCount = n - 20;
+                svgHeight = 216;
+                const groups = [
+                    { y: 6, count: 10, fill: '#2563eb', bg: '#eff6ff', stroke: '#bfdbfe' },
+                    { y: 76, count: 10, fill: '#ea580c', bg: '#fff7ed', stroke: '#fed7aa' },
+                    { y: 146, count: thirdCount, fill: '#16a34a', bg: '#f0fdf4', stroke: '#bbf7d0' }
+                ];
+                groups.forEach((g) => {
+                    content += `<rect x="6" y="${g.y}" width="${svgWidth - 12}" height="64" rx="10" fill="${g.bg}" stroke="${g.stroke}" stroke-width="2"/>`;
+                    for (let i = 0; i < g.count; i++) {
+                        const col = i % 5;
+                        const row = Math.floor(i / 5);
+                        content += `<circle cx="${padX + col * dx}" cy="${g.y + 20 + row * 24}" r="8.5" fill="${g.fill}"/>`;
+                    }
+                });
+            }
+
+            return `<svg class="card-dots-svg" viewBox="0 0 ${svgWidth} ${svgHeight}" aria-label="${n}">${content}</svg>`;
+        }
+
+        // ==========================================
+        // 5. ゲーム状態＆ロジック
+        // ==========================================
+        let game = null;
+        let undoStack = [];
+        let pendingTimer = null;
+        let previewInterval = null;
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function isNumberPairMode(mode = settings.pairMode) {
+            return mode === 'dots_number' || mode === 'same_number';
+        }
+
+        function getEffectivePairCount() {
+            let count = settings.pairs;
+            const mul = settings.sameCardCount === 4 ? 2 : 1;
+            if (isNumberPairMode()) {
+                count = Math.min(count, 30);
+            } else {
+                const pool = getVocabPool(settings.category);
+                if (pool.length > 0) count = Math.min(count, pool.length * mul);
+            }
+            return Math.max(2, count);
+        }
+
+        function buildDeck() {
+            const pairCount = getEffectivePairCount();
+            const cards = [];
+            const isFour = settings.sameCardCount === 4;
+            const fullFourGroups = isFour ? Math.floor(pairCount / 2) : 0;
+            const remainderTwoPairs = isFour ? (pairCount % 2) : pairCount;
+            const neededTypes = fullFourGroups + remainderTwoPairs;
+
+            if (isNumberPairMode()) {
+                let nums;
+                if (settings.numberPick === 'seq') {
+                    nums = Array.from({ length: neededTypes }, (_, i) => i + 1);
+                } else {
+                    const all30 = Array.from({ length: 30 }, (_, i) => i + 1);
+                    nums = shuffle(all30).slice(0, neededTypes);
+                }
+                nums.forEach((n, idx) => {
+                    const pairId = 'num_' + n;
+                    const speak = NUM_READINGS[n] || String(n);
+                    const copies = (isFour && idx < fullFourGroups) ? 2 : 1;
+                    for (let k = 0; k < copies; k++) {
+                        if (settings.pairMode === 'same_number') {
+                            cards.push({ uid: `${pairId}_numA_${k}`, pairId, kind: 'number', value: n, speak });
+                            cards.push({ uid: `${pairId}_numB_${k}`, pairId, kind: 'number', value: n, speak });
+                        } else {
+                            cards.push({ uid: `${pairId}_dots_${k}`, pairId, kind: 'dots', value: n, speak });
+                            cards.push({ uid: `${pairId}_num_${k}`, pairId, kind: 'number', value: n, speak });
+                        }
+                    }
+                });
+            } else {
+                const pool = getVocabPool(settings.category);
+                const chosen = shuffle(pool).slice(0, neededTypes);
+                chosen.forEach((item, idx) => {
+                    const pairId = 'voc_' + item.id;
+                    const speak = item.tts_text || item.name;
+                    const copies = (isFour && idx < fullFourGroups) ? 2 : 1;
+                    for (let k = 0; k < copies; k++) {
+                        if (settings.pairMode === 'illust_hiragana') {
+                            cards.push({ uid: `${pairId}_img_${k}`, pairId, kind: 'illust', item, speak });
+                            cards.push({ uid: `${pairId}_txt_${k}`, pairId, kind: 'hiragana', item, speak });
+                        } else if (settings.pairMode === 'same_hiragana') {
+                            cards.push({ uid: `${pairId}_txtA_${k}`, pairId, kind: 'hiragana', item, speak });
+                            cards.push({ uid: `${pairId}_txtB_${k}`, pairId, kind: 'hiragana', item, speak });
+                        } else {
+                            cards.push({ uid: `${pairId}_a_${k}`, pairId, kind: 'illust', item, speak });
+                            cards.push({ uid: `${pairId}_b_${k}`, pairId, kind: 'illust', item, speak });
+                        }
+                    }
+                });
+            }
+
+            return shuffle(cards);
+        }
+
+        function clearPendingTimer() {
+            if (pendingTimer !== null) {
+                clearTimeout(pendingTimer);
+                pendingTimer = null;
+            }
+            if (previewInterval !== null) {
+                clearInterval(previewInterval);
+                previewInterval = null;
+            }
+        }
+
+        async function startGame(isVersus) {
+            if (!customMediaLoaded) {
+                await customMediaReadyPromise;
+            }
+            const minCustom = settings.sameCardCount === 4 ? 1 : 2;
+            if (!isNumberPairMode() && settings.category === 'custom' && customIllusts.length < minCustom) {
+                askConfirm('追加イラストがたりません', `設定画面で「追加イラスト」を${minCustom}つ以上登録してください。設定をひらきますか？`, () => {
+                    syncSettingsUI();
+                    showScreen('setting-screen');
+                    requestAnimationFrame(renderSettingPreview);
+                });
+                return;
+            }
+
+            clearPendingTimer();
+            const deck = buildDeck();
+            const totalPairs = deck.length / 2;
+            const previewSec = Math.max(0, Math.min(10, Number(settings.previewSeconds) || 0));
+
+            const playerCount = isVersus ? Math.max(2, Math.min(4, Number(settings.playerCount) || 2)) : 1;
+            const scores = {};
+            const missesByPlayer = {};
+            for (let p = 1; p <= Math.max(2, playerCount); p++) {
+                scores[p] = 0;
+                missesByPlayer[p] = 0;
+            }
+
+            game = {
+                isVersus: !!isVersus,
+                playerCount,
+                totalPairs,
+                cards: deck.map((c, idx) => ({
+                    ...c,
+                    index: idx,
+                    flipped: previewSec > 0,
+                    matched: false,
+                    matchOwner: null
+                })),
+                openIndices: [],
+                isLocked: previewSec > 0,
+                isPreviewing: previewSec > 0,
+                previewRemaining: previewSec,
+                currentPlayer: 1,
+                scores,
+                missesByPlayer,
+                moves: 0,
+                misses: 0,
+                startTime: Date.now(),
+                feedback: null
+            };
+            undoStack = [];
+
+            document.getElementById('btn-play-back').style.display = settings.showBackButton ? 'inline-flex' : 'none';
+            showScreen('play-screen');
+            renderPlayHeader();
+            renderBoard();
+            layoutBoard();
+            updateUndoButton();
+
+            if (previewSec > 0) {
+                previewInterval = setInterval(() => {
+                    if (!game || !game.isPreviewing) {
+                        clearInterval(previewInterval);
+                        previewInterval = null;
+                        return;
+                    }
+                    game.previewRemaining--;
+                    if (game.previewRemaining <= 0) {
+                        clearInterval(previewInterval);
+                        previewInterval = null;
+                        game.isPreviewing = false;
+                        game.isLocked = false;
+                        game.startTime = Date.now();
+                        game.cards.forEach(c => { c.flipped = false; });
+                        syncAllCardDOM();
+                        renderPlayHeader();
+                        updateUndoButton();
+                    } else {
+                        renderPlayHeader();
+                    }
+                }, 1000);
+            }
+        }
+
+        function cloneGameSnapshot() {
+            return {
+                cardsState: game.cards.map(c => ({
+                    flipped: c.flipped,
+                    matched: c.matched,
+                    matchOwner: c.matchOwner
+                })),
+                openIndices: game.openIndices.slice(),
+                currentPlayer: game.currentPlayer,
+                scores: { ...game.scores },
+                missesByPlayer: { ...game.missesByPlayer },
+                moves: game.moves,
+                misses: game.misses
+            };
+        }
+
+        function pushUndoSnapshot() {
+            undoStack.push(cloneGameSnapshot());
+            if (undoStack.length > 80) undoStack.shift();
+            updateUndoButton();
+        }
+
+        function performUndo() {
+            if (!game || undoStack.length === 0) return;
+            clearPendingTimer();
+
+            const snap = undoStack.pop();
+            snap.cardsState.forEach((st, idx) => {
+                game.cards[idx].flipped = st.flipped;
+                game.cards[idx].matched = st.matched;
+                game.cards[idx].matchOwner = st.matchOwner;
+            });
+            game.openIndices = snap.openIndices.slice();
+            game.currentPlayer = snap.currentPlayer;
+            game.scores = { ...snap.scores };
+            game.missesByPlayer = { ...(snap.missesByPlayer || { 1: 0, 2: 0 }) };
+            game.moves = snap.moves;
+            game.misses = snap.misses;
+            game.isLocked = false;
+            game.feedback = null;
+
+            syncAllCardDOM();
+            renderPlayHeader();
+            updateUndoButton();
+        }
+
+        function updateUndoButton() {
+            const btn = document.getElementById('btn-undo');
+            const show = settings.showUndoButton && game !== null;
+            btn.classList.toggle('hidden', !show);
+            if (show) {
+                btn.disabled = undoStack.length === 0 || game.isPreviewing;
+            }
+        }
+
+        function onCardTap(index) {
+            if (!game || game.isLocked) return;
+            const card = game.cards[index];
+            if (!card || card.flipped || card.matched) return;
+
+            pushUndoSnapshot();
+
+            card.flipped = true;
+            game.openIndices.push(index);
+
+            playSfxFlip();
+            speakText(card.speak);
+            updateCardDOM(index);
+
+            if (game.openIndices.length === 2) {
+                game.isLocked = true;
+                game.moves++;
+                const [i1, i2] = game.openIndices;
+                const c1 = game.cards[i1];
+                const c2 = game.cards[i2];
+
+                const isSameKindAllowed = (
+                    settings.pairMode === 'same_illust' ||
+                    settings.pairMode === 'same_hiragana' ||
+                    settings.pairMode === 'same_number'
+                );
+                const isMatchedPair = (c1.pairId === c2.pairId) && (isSameKindAllowed || c1.kind !== c2.kind);
+
+                if (isMatchedPair) {
+                    game.feedback = 'o';
+                    playSfxMatch();
+                    setCardOutcomeClass(i1, 'is-match', game.isVersus ? `match-p${game.currentPlayer}` : '');
+                    setCardOutcomeClass(i2, 'is-match', game.isVersus ? `match-p${game.currentPlayer}` : '');
+                    renderPlayHeader();
+
+                    pendingTimer = setTimeout(() => {
+                        pendingTimer = null;
+                        c1.matched = true;
+                        c2.matched = true;
+                        c1.matchOwner = game.currentPlayer;
+                        c2.matchOwner = game.currentPlayer;
+                        game.scores[game.currentPlayer]++;
+                        game.openIndices = [];
+                        game.feedback = null;
+
+                        if (game.isVersus && !settings.keepTurnOnMatch) {
+                            game.currentPlayer = (game.currentPlayer % game.playerCount) + 1;
+                        }
+                        game.isLocked = false;
+
+                        clearCardOutcomeClass(i1);
+                        clearCardOutcomeClass(i2);
+                        updateCardDOM(i1);
+                        updateCardDOM(i2);
+                        renderPlayHeader();
+
+                        const totalMatched = Object.values(game.scores).reduce((a, b) => a + b, 0);
+                        if (totalMatched >= game.totalPairs) {
+                            finishGame();
+                        }
+                    }, 620);
+                } else {
+                    game.misses++;
+                    game.missesByPlayer[game.currentPlayer]++;
+                    game.feedback = 'x';
+                    playSfxMiss();
+                    setCardOutcomeClass(i1, 'is-miss', '');
+                    setCardOutcomeClass(i2, 'is-miss', '');
+                    renderPlayHeader();
+
+                    const delayMs = Math.round(settings.missDelay * 1000);
+                    pendingTimer = setTimeout(() => {
+                        pendingTimer = null;
+                        c1.flipped = false;
+                        c2.flipped = false;
+                        game.openIndices = [];
+                        game.feedback = null;
+                        if (game.isVersus) {
+                            game.currentPlayer = (game.currentPlayer % game.playerCount) + 1;
+                        }
+                        game.isLocked = false;
+
+                        clearCardOutcomeClass(i1);
+                        clearCardOutcomeClass(i2);
+                        updateCardDOM(i1);
+                        updateCardDOM(i2);
+                        renderPlayHeader();
+                    }, delayMs);
+                }
+            }
+        }
+
+        function finishGame() {
+            playSfxClear();
+
+            if (window.AppHistory && typeof window.AppHistory.save === 'function') {
+                const modeNames = {
+                    same_illust: '同じイラスト',
+                    illust_hiragana: 'イラスト↔ひらがな',
+                    same_hiragana: 'ひらがなのみ',
+                    dots_number: 'ドット↔数字',
+                    same_number: '数字のみ'
+                };
+                const playersSummary = [];
+                if (game.isVersus) {
+                    for (let p = 1; p <= game.playerCount; p++) {
+                        const cfg = settings[`p${p}`];
+                        playersSummary.push({
+                            name: (cfg && cfg.name) ? cfg.name : `${p}P`,
+                            score: game.scores[p] || 0,
+                            miss: game.missesByPlayer[p] || 0
+                        });
+                    }
+                }
+                try {
+                    window.AppHistory.save('shinkei_suijaku', {
+                        result: {
+                            total: game.totalPairs,
+                            correct: game.totalPairs,
+                            miss: game.misses,
+                            durationSec: Math.round((Date.now() - game.startTime) / 1000)
+                        },
+                        settings: {
+                            '対戦': game.isVersus ? `${game.playerCount}人` : '1人',
+                            '種類': modeNames[settings.pairMode] || settings.pairMode,
+                            'ペア数': game.totalPairs,
+                            'プレビュー': settings.previewSeconds > 0 ? `${settings.previewSeconds}秒` : 'なし'
+                        },
+                        extra: {
+                            isVersus: game.isVersus,
+                            players: playersSummary
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            const modal = document.getElementById('clear-modal');
+            const badgeEl = document.getElementById('clear-badge');
+            const titleEl = document.getElementById('clear-title');
+            const soloCountsEl = document.getElementById('clear-solo-counts');
+            const vsEl = document.getElementById('clear-vs-scores');
+
+            if (!game.isVersus) {
+                badgeEl.textContent = '🎉';
+                titleEl.textContent = 'クリア！';
+                vsEl.style.display = 'none';
+                if (settings.showMarubatsuCount) {
+                    soloCountsEl.style.display = 'flex';
+                    soloCountsEl.innerHTML = `<span class="clear-count-pill o">○ ${game.totalPairs}</span><span class="clear-count-pill x">✕ ${game.misses}</span>`;
+                } else {
+                    soloCountsEl.style.display = 'none';
+                }
+            } else {
+                soloCountsEl.style.display = 'none';
+                let maxScore = -1;
+                for (let p = 1; p <= game.playerCount; p++) {
+                    if ((game.scores[p] || 0) > maxScore) maxScore = game.scores[p] || 0;
+                }
+                const winners = [];
+                for (let p = 1; p <= game.playerCount; p++) {
+                    if ((game.scores[p] || 0) === maxScore) winners.push(p);
+                }
+
+                const isAllDraw = winners.length === game.playerCount;
+                badgeEl.textContent = isAllDraw ? '🤝' : '🏆';
+                if (isAllDraw) {
+                    titleEl.textContent = 'ひきわけ！';
+                } else {
+                    const winNames = winners.map(p => (settings[`p${p}`]?.name) || `${p}P`).join('・');
+                    titleEl.textContent = `${winNames} の かち！`;
+                }
+
+                vsEl.style.display = 'grid';
+                vsEl.innerHTML = '';
+
+                for (let p = 1; p <= game.playerCount; p++) {
+                    const cfg = settings[`p${p}`] || { name: `${p}P`, iconType: 'default', iconValue: `p${p}` };
+                    const isWinner = (game.scores[p] || 0) === maxScore;
+                    const box = document.createElement('div');
+                    box.className = `clear-vs-box p${p}` + (isWinner ? ' winner' : '');
+
+                    const av = document.createElement('div');
+                    av.className = 'clear-vs-avatar';
+                    renderAvatarInto(av, cfg, `p${p}`);
+
+                    const nm = document.createElement('div');
+                    nm.className = 'clear-vs-name';
+                    nm.textContent = cfg.name || `${p}P`;
+
+                    const sc = document.createElement('div');
+                    sc.className = 'clear-vs-count';
+                    const pScore = game.scores[p] || 0;
+                    const pMiss = game.missesByPlayer[p] || 0;
+                    sc.textContent = settings.showMarubatsuCount ? `○${pScore}  ✕${pMiss}` : `${pScore}`;
+
+                    box.append(av, nm, sc);
+                    vsEl.appendChild(box);
+                }
+            }
+
+            modal.classList.add('active');
+        }
+
+        // ==========================================
+        // 6. 盤面描画＆最適グリッドレイアウト計算
+        // ==========================================
+        let cardEls = [];
+
+        function createCardFrontContent(card) {
+            if (card.kind === 'illust') {
+                const img = document.createElement('img');
+                img.className = 'card-illust-img';
+                if (card.item.customSrc) {
+                    img.src = card.item.customSrc;
+                } else {
+                    img.src = getThumbSrc(card.item);
+                    img.onerror = () => {
+                        if (img.dataset.fallbackDone) return;
+                        img.dataset.fallbackDone = '1';
+                        img.src = getFullImgSrc(card.item);
+                    };
+                }
+                img.alt = card.item.name;
+                img.loading = 'eager';
+                return img;
+            }
+            if (card.kind === 'hiragana') {
+                const span = document.createElement('div');
+                span.className = 'card-word-text';
+                span.textContent = card.item.name;
+                span.dataset.len = String(card.item.name.length);
+                return span;
+            }
+            if (card.kind === 'number') {
+                const span = document.createElement('div');
+                span.className = 'card-num-text';
+                span.textContent = String(card.value);
+                return span;
+            }
+            if (card.kind === 'dots') {
+                const wrap = document.createElement('div');
+                wrap.style.width = '100%';
+                wrap.style.height = '100%';
+                wrap.style.display = 'flex';
+                wrap.style.alignItems = 'center';
+                wrap.style.justifyContent = 'center';
+                wrap.innerHTML = createDotsSvg(card.value);
+                return wrap;
+            }
+            return document.createTextNode('');
+        }
+
+        function computeBestGrid(n, availW, availH, gap) {
+            const targetAspect = 0.78;
+            let best = null;
+            for (let cols = 1; cols <= n; cols++) {
+                const rows = Math.ceil(n / cols);
+                const maxCellW = (availW - gap * (cols - 1)) / cols;
+                const maxCellH = (availH - gap * (rows - 1)) / rows;
+                if (maxCellW <= 6 || maxCellH <= 6) continue;
+
+                let cardW = Math.min(maxCellW, maxCellH * targetAspect);
+                let cardH = cardW / targetAspect;
+                if (cardH > maxCellH) {
+                    cardH = maxCellH;
+                    cardW = cardH * targetAspect;
+                }
+
+                const emptySlots = cols * rows - n;
+                const penalty = emptySlots > Math.floor(cols / 2) ? 0.92 : 1.0;
+                const score = cardW * cardH * penalty;
+
+                if (!best || score > best.score) {
+                    best = { cols, rows, cardW, cardH, score };
+                }
+            }
+            return best;
+        }
+
+        function applyTypographyScale(el, cardW) {
+            const numEl = el.querySelector('.card-num-text');
+            if (numEl) {
+                const digits = numEl.textContent.length;
+                const scale = digits >= 2 ? 0.44 : 0.54;
+                numEl.style.fontSize = `${Math.max(8, Math.round(cardW * scale))}px`;
+            }
+
+            const wordEl = el.querySelector('.card-word-text');
+            if (wordEl) {
+                const len = Number(wordEl.dataset.len || 3);
+                let fontPx;
+                if (len <= 2) fontPx = cardW * 0.34;
+                else if (len <= 3) fontPx = cardW * 0.27;
+                else if (len <= 4) fontPx = cardW * 0.22;
+                else if (len <= 6) fontPx = cardW * 0.18;
+                else fontPx = cardW * 0.15;
+                wordEl.style.fontSize = `${Math.max(7, Math.round(fontPx))}px`;
+            }
+        }
+
+        function renderBoard() {
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = '';
+            cardEls = [];
+
+            game.cards.forEach((card, idx) => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.dataset.index = String(idx);
+
+                const inner = document.createElement('div');
+                inner.className = 'card-inner';
+
+                const back = document.createElement('div');
+                back.className = 'card-face card-back';
+                const mark = document.createElement('div');
+                mark.className = 'card-back-mark';
+                mark.textContent = '？';
+                back.appendChild(mark);
+
+                const front = document.createElement('div');
+                front.className = 'card-face card-front';
+                front.appendChild(createCardFrontContent(card));
+
+                inner.append(back, front);
+                el.appendChild(inner);
+
+                el.addEventListener('click', () => onCardTap(idx));
+                grid.appendChild(el);
+                cardEls.push(el);
+            });
+
+            syncAllCardDOM();
+        }
+
+        function updateCardDOM(idx) {
+            const el = cardEls[idx];
+            const card = game.cards[idx];
+            if (!el || !card) return;
+            el.classList.toggle('flipped', card.flipped);
+            el.classList.toggle('matched', card.matched);
+        }
+
+        function syncAllCardDOM() {
+            game.cards.forEach((_, idx) => {
+                clearCardOutcomeClass(idx);
+                updateCardDOM(idx);
+            });
+        }
+
+        function setCardOutcomeClass(idx, cls, extraCls) {
+            const el = cardEls[idx];
+            if (!el) return;
+            el.classList.add(cls);
+            if (extraCls) el.classList.add(extraCls);
+        }
+
+        function clearCardOutcomeClass(idx) {
+            const el = cardEls[idx];
+            if (!el) return;
+            el.classList.remove('is-match', 'is-miss', 'match-p1', 'match-p2');
+        }
+
+        function layoutBoard() {
+            if (!game) return;
+            const wrap = document.getElementById('board-wrap');
+            const hud = document.getElementById('floating-hud');
+            const grid = document.getElementById('card-grid');
+            const n = game.cards.length;
+            if (n === 0) return;
+
+            // 上部の浮遊オブジェクト（もどる・もとに戻す・○×・プレイヤーアイコン）の高さ分だけ余白を確保し、カード重なりゼロに
+            const hudH = hud ? hud.offsetHeight : 0;
+            const topPad = Math.max(12, hudH + 8);
+            wrap.style.paddingTop = `${topPad}px`;
+
+            const style = getComputedStyle(wrap);
+            const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+            const padY = topPad + parseFloat(style.paddingBottom);
+            const availW = Math.max(200, wrap.clientWidth - padX);
+            const availH = Math.max(200, wrap.clientHeight - padY);
+
+            const gap = n >= 40 ? 6 : (n >= 24 ? 8 : 12);
+            const best = computeBestGrid(n, availW, availH, gap);
+            if (!best) return;
+
+            const w = Math.floor(best.cardW);
+            const h = Math.floor(best.cardH);
+            const radius = Math.max(6, Math.min(18, Math.round(w * 0.12)));
+
+            grid.style.gridTemplateColumns = `repeat(${best.cols}, ${w}px)`;
+            grid.style.gridTemplateRows = `repeat(${best.rows}, ${h}px)`;
+            grid.style.gap = `${gap}px`;
+            grid.style.setProperty('--card-radius', `${radius}px`);
+
+            cardEls.forEach((el) => {
+                el.style.width = `${w}px`;
+                el.style.height = `${h}px`;
+                applyTypographyScale(el, w);
+            });
+        }
+
+        function renderPlayHeader() {
+            if (!game) return;
+            const playScreen = document.getElementById('play-screen');
+            const fbBadge = document.getElementById('fb-badge');
+            const soloCounters = document.getElementById('solo-counters');
+            const soloCounter = document.getElementById('solo-counter');
+            const soloCountO = document.getElementById('solo-count-o');
+            const soloCountX = document.getElementById('solo-count-x');
+            const versusBadges = document.getElementById('versus-badges');
+
+            const matchedTotal = Object.values(game.scores).reduce((a, b) => a + b, 0);
+
+            playScreen.classList.remove('turn-p1', 'turn-p2', 'turn-p3', 'turn-p4');
+            fbBadge.classList.remove('show-o', 'show-x', 'show-preview');
+            fbBadge.textContent = '';
+
+            if (game.isPreviewing) {
+                fbBadge.classList.add('show-preview');
+                fbBadge.textContent = String(game.previewRemaining);
+            } else if (game.feedback === 'o') {
+                fbBadge.classList.add('show-o');
+                fbBadge.textContent = '○';
+            } else if (game.feedback === 'x') {
+                fbBadge.classList.add('show-x');
+                fbBadge.textContent = '✕';
+            }
+
+            if (game.isVersus) {
+                playScreen.classList.add(`turn-p${game.currentPlayer}`);
+                soloCounters.style.display = 'none';
+                versusBadges.style.display = 'flex';
+                versusBadges.innerHTML = '';
+                for (let p = 1; p <= game.playerCount; p++) {
+                    const cfg = settings[`p${p}`] || { name: `${p}P`, iconType: 'default', iconValue: `p${p}` };
+                    const badge = document.createElement('div');
+                    badge.className = `player-badge p${p}` + (game.currentPlayer === p ? ' active' : '');
+
+                    const av = document.createElement('div');
+                    av.className = 'player-avatar';
+                    renderAvatarInto(av, cfg, `p${p}`);
+
+                    const info = document.createElement('div');
+                    info.className = 'player-info';
+
+                    const nm = document.createElement('span');
+                    nm.className = 'player-name';
+                    nm.textContent = cfg.name || `${p}P`;
+
+                    const sRow = document.createElement('div');
+                    sRow.className = 'player-score-row';
+                    const sc = document.createElement('span');
+                    sc.className = 'player-score';
+                    sc.textContent = settings.showMarubatsuCount ? `○${game.scores[p] || 0}` : `${game.scores[p] || 0}`;
+                    sRow.appendChild(sc);
+
+                    if (settings.showMarubatsuCount) {
+                        const ms = document.createElement('span');
+                        ms.className = 'player-miss-mini';
+                        ms.textContent = `✕${game.missesByPlayer[p] || 0}`;
+                        sRow.appendChild(ms);
+                    }
+
+                    info.append(nm, sRow);
+                    badge.append(av, info);
+                    versusBadges.appendChild(badge);
+                }
+            } else {
+                soloCounters.style.display = 'flex';
+                versusBadges.style.display = 'none';
+                if (settings.showMarubatsuCount) {
+                    soloCounter.style.display = 'none';
+                    soloCountO.style.display = 'block';
+                    soloCountX.style.display = 'block';
+                    soloCountO.textContent = `○ ${matchedTotal} / ${game.totalPairs}`;
+                    soloCountX.textContent = `✕ ${game.misses}`;
+                } else {
+                    soloCounter.style.display = 'block';
+                    soloCountO.style.display = 'none';
+                    soloCountX.style.display = 'none';
+                    soloCounter.textContent = `${matchedTotal} / ${game.totalPairs}`;
+                }
+            }
+        }
+
+        // ==========================================
+        // 7. 設定サンプルビュー描画
+        // ==========================================
+        function renderSettingPreview() {
+            const pane = document.getElementById('setting-preview');
+            const view = document.getElementById('mini-view');
+            if (!pane || !view) return;
+
+            const aspect = Math.max(0.55, Math.min(1.6, window.innerWidth / Math.max(1, window.innerHeight)));
+            const availW = Math.max(140, pane.clientWidth - 12);
+            const availH = Math.max(120, pane.clientHeight - 32);
+            let w = availW;
+            let h = w / aspect;
+            if (h > availH) {
+                h = availH;
+                w = h * aspect;
+            }
+            const vw = Math.floor(w);
+            const vh = Math.floor(h);
+            view.style.width = `${vw}px`;
+            view.style.height = `${vh}px`;
+            view.classList.toggle('turn-p1', settings.showTwoPlayer);
+            view.innerHTML = '';
+
+            // ミニヘッダー
+            const header = document.createElement('div');
+            header.className = 'mini-header';
+
+            const hLeft = document.createElement('div');
+            hLeft.className = 'mini-header-left';
+            if (settings.showBackButton) {
+                const backChip = document.createElement('span');
+                backChip.className = 'mini-pill';
+                backChip.textContent = 'もどる';
+                hLeft.appendChild(backChip);
+            }
+            if (settings.showUndoButton) {
+                const undoChip = document.createElement('span');
+                undoChip.className = 'mini-pill-undo';
+                undoChip.textContent = '↩';
+                hLeft.appendChild(undoChip);
+            }
+
+            const hCenter = document.createElement('div');
+            hCenter.style.justifySelf = 'center';
+            if (settings.previewSeconds > 0) {
+                const pv = document.createElement('span');
+                pv.className = 'mini-pill';
+                pv.style.background = '#eff6ff';
+                pv.style.borderColor = '#3b82f6';
+                pv.style.color = '#2563eb';
+                pv.textContent = `${settings.previewSeconds}`;
+                hCenter.appendChild(pv);
+            }
+
+            const hRight = document.createElement('div');
+            hRight.className = 'mini-header-right';
+            const effPairs = getEffectivePairCount();
+            if (settings.showTwoPlayer) {
+                for (let p = 1; p <= settings.playerCount; p++) {
+                    const cfg = settings[`p${p}`] || { name: `${p}P`, iconType: 'default', iconValue: `p${p}` };
+                    const chip = document.createElement('div');
+                    chip.className = `mini-vs-chip p${p}` + (p === 1 ? ' active' : '');
+                    const av = document.createElement('div');
+                    av.className = 'mini-vs-av';
+                    renderAvatarInto(av, cfg, `p${p}`);
+                    const sc = document.createElement('span');
+                    sc.textContent = settings.showMarubatsuCount ? '○0 ✕0' : '0';
+                    chip.append(av, sc);
+                    hRight.appendChild(chip);
+                }
+            } else {
+                if (settings.showMarubatsuCount) {
+                    const cntO = document.createElement('span');
+                    cntO.className = 'mini-score-pill';
+                    cntO.style.background = '#dcfce7';
+                    cntO.style.borderColor = '#86efac';
+                    cntO.style.color = '#15803d';
+                    cntO.textContent = `○ 0/${effPairs}`;
+                    const cntX = document.createElement('span');
+                    cntX.className = 'mini-score-pill';
+                    cntX.style.background = '#fee2e2';
+                    cntX.style.borderColor = '#fca5a5';
+                    cntX.style.color = '#dc2626';
+                    cntX.textContent = '✕ 0';
+                    hRight.append(cntO, cntX);
+                } else {
+                    const cnt = document.createElement('span');
+                    cnt.className = 'mini-score-pill';
+                    cnt.textContent = `0 / ${effPairs}`;
+                    hRight.appendChild(cnt);
+                }
+            }
+
+            header.append(hLeft, hCenter, hRight);
+            view.appendChild(header);
+
+            // ミニ盤面
+            const board = document.createElement('div');
+            board.className = 'mini-board';
+            const grid = document.createElement('div');
+            grid.className = 'mini-grid';
+
+            const totalCards = effPairs * 2;
+            const boardW = Math.max(80, vw - 16);
+            const boardH = Math.max(60, vh - 38);
+            const gap = totalCards >= 40 ? 3 : (totalCards >= 20 ? 4 : 6);
+            const best = computeBestGrid(totalCards, boardW, boardH, gap);
+            if (!best) {
+                view.appendChild(board);
+                return;
+            }
+
+            const cw = Math.max(10, Math.floor(best.cardW));
+            const ch = Math.max(13, Math.floor(best.cardH));
+            const radius = Math.max(3, Math.min(10, Math.round(cw * 0.12)));
+
+            grid.style.gridTemplateColumns = `repeat(${best.cols}, ${cw}px)`;
+            grid.style.gridTemplateRows = `repeat(${best.rows}, ${ch}px)`;
+            grid.style.gap = `${gap}px`;
+
+            // 表向きのサンプルカードを配置（2枚 or 4枚）
+            const sampleMap = new Map();
+            let sampleCardA, sampleCardB;
+
+            if (isNumberPairMode()) {
+                const effTypes = settings.sameCardCount === 4 ? Math.ceil(effPairs / 2) : effPairs;
+                const sampleNum = settings.numberPick === 'rand' ? 24 : Math.max(1, effTypes);
+                sampleCardA = { kind: settings.pairMode === 'same_number' ? 'number' : 'dots', value: sampleNum };
+                sampleCardB = { kind: 'number', value: sampleNum };
+            } else {
+                const pool = getVocabPool(settings.category);
+                const sampleItem = (settings.category === 'custom') ? (pool[0] || null) : (pool[0] || VOCAB_RAW[0]);
+                if (settings.pairMode === 'illust_hiragana' && sampleItem) {
+                    sampleCardA = { kind: 'illust', item: sampleItem };
+                    sampleCardB = { kind: 'hiragana', item: sampleItem };
+                } else if (settings.pairMode === 'same_hiragana' && sampleItem) {
+                    sampleCardA = { kind: 'hiragana', item: sampleItem };
+                    sampleCardB = { kind: 'hiragana', item: sampleItem };
+                } else {
+                    sampleCardA = { kind: 'illust', item: sampleItem };
+                    sampleCardB = { kind: 'illust', item: sampleItem };
+                }
+            }
+
+            sampleMap.set(0, sampleCardA);
+            sampleMap.set(Math.min(totalCards - 1, Math.max(1, Math.floor(totalCards / 2))), sampleCardB);
+            if (settings.sameCardCount === 4 && totalCards >= 4) {
+                const idx3 = Math.min(totalCards - 1, 1);
+                const idx4 = Math.min(totalCards - 1, Math.max(2, totalCards - 1));
+                if (!sampleMap.has(idx3)) sampleMap.set(idx3, sampleCardA);
+                if (!sampleMap.has(idx4)) sampleMap.set(idx4, sampleCardB);
+            }
+
+            for (let i = 0; i < totalCards; i++) {
+                const mc = document.createElement('div');
+                mc.style.width = `${cw}px`;
+                mc.style.height = `${ch}px`;
+                mc.style.borderRadius = `${radius}px`;
+
+                if (sampleMap.has(i)) {
+                    const cardData = sampleMap.get(i);
+                    if (cardData && (cardData.item || cardData.kind === 'dots' || cardData.kind === 'number')) {
+                        mc.className = 'mini-card front';
+                        mc.appendChild(createCardFrontContent(cardData));
+                        applyTypographyScale(mc, cw);
+                    } else {
+                        mc.className = 'mini-card back';
+                        mc.style.fontSize = `${Math.max(7, Math.round(cw * 0.34))}px`;
+                        mc.textContent = '？';
+                    }
+                } else {
+                    mc.className = 'mini-card back';
+                    mc.style.fontSize = `${Math.max(7, Math.round(cw * 0.34))}px`;
+                    mc.textContent = '？';
+                }
+                grid.appendChild(mc);
+            }
+
+            board.appendChild(grid);
+            view.appendChild(board);
+        }
+
+        // ==========================================
+        // 8. 画面遷移・確認ダイアログ・トリプルタップ設定
+        // ==========================================
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function refreshHomeUI() {
+            const row = document.getElementById('home-play-buttons');
+            const btnSolo = document.getElementById('btn-start-solo');
+            const btnVersus = document.getElementById('btn-start-versus');
+
+            if (settings.showTwoPlayer) {
+                row.classList.add('two-mode');
+                btnSolo.textContent = 'ひとりであそぶ';
+                btnVersus.style.display = 'inline-flex';
+            } else {
+                row.classList.remove('two-mode');
+                btnSolo.textContent = 'スタート';
+                btnVersus.style.display = 'none';
+            }
+        }
+
+        let confirmCallback = null;
+        function askConfirm(title, msg, onOk) {
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-msg').textContent = msg;
+            confirmCallback = onOk;
+            document.getElementById('confirm-modal').classList.add('active');
+        }
+        document.getElementById('alert-cancel').addEventListener('click', () => {
+            confirmCallback = null;
+            document.getElementById('confirm-modal').classList.remove('active');
+        });
+        document.getElementById('alert-ok').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+            if (confirmCallback) {
+                const cb = confirmCallback;
+                confirmCallback = null;
+                cb();
+            }
+        });
+
+        let settingTapCount = 0;
+        let settingTapTimer = null;
+        document.getElementById('btn-setting').addEventListener('click', () => {
+            settingTapCount++;
+            clearTimeout(settingTapTimer);
+            settingTapTimer = setTimeout(() => { settingTapCount = 0; }, 550);
+            if (settingTapCount >= 3) {
+                settingTapCount = 0;
+                syncSettingsUI();
+                showScreen('setting-screen');
+                requestAnimationFrame(renderSettingPreview);
+            }
+        });
+
+        let historyTapCount = 0;
+        let historyTapTimer = null;
+        document.getElementById('btn-history').addEventListener('click', () => {
+            historyTapCount++;
+            clearTimeout(historyTapTimer);
+            historyTapTimer = setTimeout(() => { historyTapCount = 0; }, 550);
+            if (historyTapCount >= 3) {
+                historyTapCount = 0;
+                renderHistoryScreen();
+                showScreen('history-screen');
+            }
+        });
+
+        document.getElementById('btn-history-back').addEventListener('click', () => {
+            showScreen('home-screen');
+        });
+        document.getElementById('btn-history-clear').addEventListener('click', () => {
+            askConfirm('履歴を消去', '保存されているプレイ履歴をすべて消去しますか？', () => {
+                if (window.AppHistory && typeof window.AppHistory.clear === 'function') {
+                    window.AppHistory.clear('shinkei_suijaku');
+                }
+                renderHistoryScreen();
+            });
+        });
+
+        function renderHistoryScreen() {
+            const summaryEl = document.getElementById('history-summary');
+            const listEl = document.getElementById('history-list');
+            summaryEl.innerHTML = '';
+            listEl.innerHTML = '';
+
+            const recs = (window.AppHistory && typeof window.AppHistory.load === 'function')
+                ? window.AppHistory.load('shinkei_suijaku')
+                : [];
+
+            if (recs.length === 0) {
+                listEl.innerHTML = '<div class="history-empty">まだ履歴がありません</div>';
+                return;
+            }
+
+            let totalPairs = 0;
+            let totalMiss = 0;
+            let perfectCount = 0;
+            recs.forEach(r => {
+                const pairs = r.result?.total ?? 0;
+                const miss = r.result?.miss ?? 0;
+                totalPairs += pairs;
+                totalMiss += miss;
+                if (miss === 0 && pairs > 0) perfectCount++;
+            });
+            const avgMiss = (totalMiss / recs.length).toFixed(1);
+
+            summaryEl.innerHTML = `
+                <div class="history-summary-card">
+                    <div class="summary-grid">
+                        <div class="stat-box"><div class="stat-label">累計プレイ</div><div class="stat-value">${recs.length}回</div></div>
+                        <div class="stat-box"><div class="stat-label">そろえたペア</div><div class="stat-value">${totalPairs}</div></div>
+                        <div class="stat-box"><div class="stat-label">平均✕数</div><div class="stat-value">${avgMiss}</div></div>
+                        <div class="stat-box"><div class="stat-label">ノーミス</div><div class="stat-value accent">${perfectCount}回</div></div>
+                    </div>
+                </div>`;
+
+            recs.forEach(r => {
+                const dateStr = (r.ts && window.AppHistory) ? window.AppHistory.formatDate(r.ts) : '';
+                const pairs = r.result?.total ?? 0;
+                const miss = r.result?.miss ?? 0;
+                const dur = r.result?.durationSec ?? 0;
+                const s = r.settings || {};
+                const ex = r.extra || {};
+
+                const badgeHtml = miss === 0 && pairs > 0
+                    ? `<span class="h-badge perfect">💮 ノーミス</span>`
+                    : `<span class="h-badge clear">クリア</span>`;
+
+                const detailParts = [s['対戦'], s['種類'], `${pairs}ペア`];
+                if (s['プレビュー'] && s['プレビュー'] !== 'なし') {
+                    detailParts.push(`プレビュー${s['プレビュー']}`);
+                }
+
+                let scoreMainHtml;
+                if (ex.isVersus && Array.isArray(ex.players) && ex.players.length > 0) {
+                    scoreMainHtml = ex.players.map(pl => `${pl.name} ○${pl.score} ✕${pl.miss}`).join(' / ');
+                } else if (ex.isVersus) {
+                    scoreMainHtml = `${ex.p1Name || '1P'} ○${ex.p1Score ?? 0} ✕${ex.p1Miss ?? 0} / ${ex.p2Name || '2P'} ○${ex.p2Score ?? 0} ✕${ex.p2Miss ?? 0}`;
+                } else {
+                    scoreMainHtml = `○ ${pairs}　✕ ${miss}`;
+                }
+
+                const itemEl = document.createElement('div');
+                itemEl.className = 'history-item';
+                itemEl.innerHTML = `
+                    <div class="h-meta">
+                        <div class="h-date-row"><span class="h-date">${dateStr}</span>${badgeHtml}</div>
+                        <div class="h-detail">${detailParts.filter(Boolean).join(' / ')}</div>
+                    </div>
+                    <div class="h-score">
+                        <div class="h-score-main">${scoreMainHtml}</div>
+                        <div class="h-score-sub">${dur}秒</div>
+                    </div>`;
+                listEl.appendChild(itemEl);
+            });
+        }
+
+        document.getElementById('btn-start-solo').addEventListener('click', () => {
+            initAudio(true);
+            startGame(false);
+        });
+        document.getElementById('btn-start-versus').addEventListener('click', () => {
+            initAudio(true);
+            startGame(true);
+        });
+
+        document.getElementById('btn-play-back').addEventListener('click', () => {
+            const matchedSum = game ? Object.values(game.scores).reduce((a, b) => a + b, 0) : 0;
+            if (game && (game.moves > 0) && (matchedSum < game.totalPairs)) {
+                askConfirm('ホームにもどる', 'いまのゲームをやめて ホームにもどりますか？', () => {
+                    clearPendingTimer();
+                    game = null;
+                    refreshHomeUI();
+                    showScreen('home-screen');
+                });
+            } else {
+                clearPendingTimer();
+                game = null;
+                refreshHomeUI();
+                showScreen('home-screen');
+            }
+        });
+
+        document.getElementById('btn-undo').addEventListener('click', performUndo);
+
+        document.getElementById('btn-clear-home').addEventListener('click', () => {
+            document.getElementById('clear-modal').classList.remove('active');
+            game = null;
+            refreshHomeUI();
+            showScreen('home-screen');
+        });
+        document.getElementById('btn-clear-replay').addEventListener('click', () => {
+            const wasVersus = game ? game.isVersus : false;
+            document.getElementById('clear-modal').classList.remove('active');
+            startGame(wasVersus);
+        });
+
+        // ==========================================
+        // 9. 設定画面のバインド & アイコン選択
+        // ==========================================
+        function setSegmentedValue(containerId, val) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.querySelectorAll('.seg-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.value === String(val));
+            });
+        }
+
+        function bindSegmented(containerId, onSelect) {
+            const el = document.getElementById(containerId);
+            el.addEventListener('click', (e) => {
+                const btn = e.target.closest('.seg-btn');
+                if (!btn) return;
+                onSelect(btn.dataset.value);
+                syncSettingsUI();
+                saveSettings();
+            });
+        }
+
+        function getMaxPairsForCurrentSettings() {
+            return 30;
+        }
+
+        function syncSettingsUI() {
+            setSegmentedValue('opt-pair-mode', settings.pairMode);
+            setSegmentedValue('opt-category', settings.category);
+            setSegmentedValue('opt-number-pick', settings.numberPick);
+            setSegmentedValue('opt-same-count', settings.sameCardCount);
+
+            const isNumMode = isNumberPairMode();
+            document.getElementById('row-category').style.display = isNumMode ? 'none' : 'flex';
+            document.getElementById('row-number-pick').style.display = isNumMode ? 'flex' : 'none';
+            document.getElementById('custom-illust-header').style.display = isNumMode ? 'none' : 'flex';
+            document.getElementById('custom-illust-section').style.display = isNumMode ? 'none' : 'block';
+
+            const maxPairs = getMaxPairsForCurrentSettings();
+            const pairsInput = document.getElementById('opt-pairs');
+            pairsInput.max = String(maxPairs);
+            if (settings.pairs > maxPairs) settings.pairs = maxPairs;
+            pairsInput.value = String(settings.pairs);
+            document.getElementById('val-pairs').textContent = `${settings.pairs}ペア (${settings.pairs * 2}枚)`;
+
+            document.getElementById('opt-preview-sec').value = String(settings.previewSeconds);
+            document.getElementById('val-preview-sec').textContent = settings.previewSeconds > 0 ? `${settings.previewSeconds} 秒` : 'なし';
+
+            document.getElementById('opt-miss-delay').value = String(settings.missDelay);
+            document.getElementById('val-miss-delay').textContent = `${settings.missDelay.toFixed(1)} 秒`;
+
+            renderCustomIllustList();
+
+            document.getElementById('opt-tts').checked = settings.ttsEnabled;
+            document.getElementById('opt-sfx').checked = settings.sfxEnabled;
+            document.getElementById('opt-back-btn').checked = settings.showBackButton;
+            document.getElementById('opt-marubatsu-count').checked = settings.showMarubatsuCount;
+            document.getElementById('opt-undo-btn').checked = settings.showUndoButton;
+            document.getElementById('opt-two-player').checked = settings.showTwoPlayer;
+            setSegmentedValue('opt-player-count', settings.playerCount);
+            document.getElementById('opt-keep-turn').checked = settings.keepTurnOnMatch;
+
+            [1, 2, 3, 4].forEach((p) => {
+                const row = document.getElementById(`row-player-p${p}`);
+                if (row) row.style.display = p <= settings.playerCount ? 'flex' : 'none';
+                const inp = document.getElementById(`opt-name-p${p}`);
+                if (inp) inp.value = settings[`p${p}`].name;
+                const av = document.getElementById(`setup-avatar-p${p}`);
+                if (av) renderAvatarInto(av, settings[`p${p}`], `p${p}`);
+            });
+
+            if (document.getElementById('setting-screen').classList.contains('active')) {
+                renderSettingPreview();
+            }
+        }
+
+        bindSegmented('opt-pair-mode', (val) => {
+            settings.pairMode = val;
+            const max = getMaxPairsForCurrentSettings();
+            if (settings.pairs > max) settings.pairs = max;
+        });
+        bindSegmented('opt-category', (val) => { settings.category = val; });
+        bindSegmented('opt-number-pick', (val) => { settings.numberPick = val; });
+        bindSegmented('opt-same-count', (val) => {
+            settings.sameCardCount = Number(val) === 4 ? 4 : 2;
+            const max = getMaxPairsForCurrentSettings();
+            if (settings.pairs > max) settings.pairs = max;
+        });
+        bindSegmented('opt-player-count', (val) => { settings.playerCount = Number(val) || 2; });
+
+        const optPairs = document.getElementById('opt-pairs');
+        optPairs.addEventListener('input', () => {
+            settings.pairs = Number(optPairs.value);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-pairs-minus').addEventListener('click', () => {
+            settings.pairs = Math.max(2, settings.pairs - 1);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-pairs-plus').addEventListener('click', () => {
+            const max = getMaxPairsForCurrentSettings();
+            settings.pairs = Math.min(max, settings.pairs + 1);
+            syncSettingsUI();
+            saveSettings();
+        });
+
+        const optDelay = document.getElementById('opt-miss-delay');
+        optDelay.addEventListener('input', () => {
+            settings.missDelay = Number(optDelay.value);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-delay-minus').addEventListener('click', () => {
+            settings.missDelay = Math.max(0.5, Math.round((settings.missDelay - 0.5) * 10) / 10);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-delay-plus').addEventListener('click', () => {
+            settings.missDelay = Math.min(3.0, Math.round((settings.missDelay + 0.5) * 10) / 10);
+            syncSettingsUI();
+            saveSettings();
+        });
+
+        const optPreviewSec = document.getElementById('opt-preview-sec');
+        optPreviewSec.addEventListener('input', () => {
+            settings.previewSeconds = Number(optPreviewSec.value);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-preview-minus').addEventListener('click', () => {
+            settings.previewSeconds = Math.max(0, settings.previewSeconds - 1);
+            syncSettingsUI();
+            saveSettings();
+        });
+        document.getElementById('btn-preview-plus').addEventListener('click', () => {
+            settings.previewSeconds = Math.min(10, settings.previewSeconds + 1);
+            syncSettingsUI();
+            saveSettings();
+        });
+
+        // ==========================================
+        // 9.5 追加イラスト管理
+        // ==========================================
+        function compressCustomIllustFile(file) {
+            return new Promise((resolve, reject) => {
+                const rawName = file.name ? (file.name.includes('.') ? file.name.slice(0, file.name.lastIndexOf('.')) : file.name) : 'イラスト';
+                const cleanName = rawName.normalize('NFC').trim() || 'イラスト';
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('read failed'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('invalid image'));
+                    img.onload = () => {
+                        const maxDim = 320;
+                        let w = img.naturalWidth || img.width || 200;
+                        let h = img.naturalHeight || img.height || 200;
+                        const scale = Math.min(1, maxDim / Math.max(w, h));
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                        const c = document.createElement('canvas');
+                        c.width = w;
+                        c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let hasAlpha = false;
+                        try {
+                            const data = ctx.getImageData(0, 0, w, h).data;
+                            for (let i = 3; i < data.length; i += 16) {
+                                if (data[i] < 250) { hasAlpha = true; break; }
+                            }
+                        } catch (e) { hasAlpha = true; }
+                        const src = hasAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85);
+                        resolve({
+                            id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                            name: cleanName,
+                            src
+                        });
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderCustomIllustList() {
+            const countEl = document.getElementById('custom-illust-count');
+            const listEl = document.getElementById('custom-illust-list');
+            const hintEl = document.getElementById('custom-limit-hint');
+            const minCustom = settings.sameCardCount === 4 ? 1 : 2;
+            countEl.textContent = `${customIllusts.length}件`;
+            hintEl.textContent = `※${minCustom}つ以上追加してください`;
+            hintEl.style.display = (settings.category === 'custom' && customIllusts.length < minCustom) ? 'inline' : 'none';
+
+            listEl.innerHTML = '';
+            if (customIllusts.length === 0) {
+                listEl.innerHTML = '<div class="custom-empty">追加されたイラストはありません</div>';
+                return;
+            }
+
+            customIllusts.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'custom-card';
+
+                const img = document.createElement('img');
+                img.className = 'custom-thumb';
+                img.src = item.src;
+                img.alt = item.name || 'イラスト';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'custom-name-input';
+                input.value = item.name || '';
+                input.maxLength = 20;
+                input.placeholder = 'なまえ';
+                input.addEventListener('input', (e) => {
+                    customIllusts[idx].name = e.target.value.trim() || 'イラスト';
+                    saveCustomIllusts();
+                    renderSettingPreview();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn custom-del-btn';
+                delBtn.textContent = '削除';
+                delBtn.addEventListener('click', () => {
+                    customIllusts.splice(idx, 1);
+                    saveCustomIllusts();
+                    syncSettingsUI();
+                });
+
+                row.append(img, input, delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        const customFilesInput = document.getElementById('opt-custom-files');
+        document.getElementById('btn-add-custom-illust').addEventListener('click', () => {
+            customFilesInput.value = '';
+            customFilesInput.click();
+        });
+        customFilesInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            for (const f of files) {
+                try {
+                    const item = await compressCustomIllustFile(f);
+                    customIllusts.push(item);
+                } catch (err) {}
+            }
+            if (!await saveCustomIllusts()) {
+                askConfirm('保存できません', '保存領域の上限に達しました。不要なイラストを削除してください。', () => {});
+            }
+            syncSettingsUI();
+        });
+
+        document.getElementById('opt-tts').addEventListener('change', (e) => {
+            settings.ttsEnabled = e.target.checked;
+            saveSettings();
+        });
+        document.getElementById('opt-sfx').addEventListener('change', (e) => {
+            settings.sfxEnabled = e.target.checked;
+            saveSettings();
+        });
+        document.getElementById('opt-back-btn').addEventListener('change', (e) => {
+            settings.showBackButton = e.target.checked;
+            saveSettings();
+            renderSettingPreview();
+        });
+        document.getElementById('opt-marubatsu-count').addEventListener('change', (e) => {
+            settings.showMarubatsuCount = e.target.checked;
+            saveSettings();
+            renderSettingPreview();
+        });
+        document.getElementById('opt-undo-btn').addEventListener('change', (e) => {
+            settings.showUndoButton = e.target.checked;
+            saveSettings();
+            renderSettingPreview();
+        });
+        document.getElementById('opt-two-player').addEventListener('change', (e) => {
+            settings.showTwoPlayer = e.target.checked;
+            saveSettings();
+            renderSettingPreview();
+        });
+        document.getElementById('opt-keep-turn').addEventListener('change', (e) => {
+            settings.keepTurnOnMatch = e.target.checked;
+            saveSettings();
+        });
+
+        [1, 2, 3, 4].forEach((p) => {
+            document.getElementById(`opt-name-p${p}`).addEventListener('input', (e) => {
+                settings[`p${p}`].name = e.target.value.trim() || `${p}P`;
+                saveSettings();
+                renderSettingPreview();
+            });
+            document.getElementById(`btn-pick-p${p}`).addEventListener('click', () => openIconPicker(`p${p}`));
+        });
+
+        document.getElementById('btn-setting-done').addEventListener('click', () => {
+            saveSettings();
+            refreshHomeUI();
+            showScreen('home-screen');
+        });
+
+        let editingPlayerKey = 'p1';
+
+        function openIconPicker(playerKey) {
+            editingPlayerKey = playerKey;
+            const cfg = settings[playerKey];
+            const num = playerKey.replace('p', '');
+            document.getElementById('icon-modal-title').textContent = `プレイヤー${num} のアイコンを選ぶ`;
+
+            const grid = document.getElementById('icon-picker-grid');
+            grid.innerHTML = '';
+
+            HITO_ITEMS.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'icon-choice';
+                if (cfg.iconType === 'vocab' && cfg.iconValue === item.id) {
+                    btn.classList.add('selected');
+                }
+                const img = document.createElement('img');
+                img.src = getThumbSrc(item);
+                img.alt = item.name;
+                img.onerror = () => { img.src = getFullImgSrc(item); };
+                const span = document.createElement('span');
+                span.textContent = item.name;
+                btn.append(img, span);
+
+                btn.addEventListener('click', () => {
+                    settings[editingPlayerKey].iconType = 'vocab';
+                    settings[editingPlayerKey].iconValue = item.id;
+                    saveSettings();
+                    syncSettingsUI();
+                    closeIconPicker();
+                });
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('icon-modal').classList.add('active');
+        }
+
+        function closeIconPicker() {
+            document.getElementById('icon-modal').classList.remove('active');
+        }
+
+        document.getElementById('btn-icon-close').addEventListener('click', closeIconPicker);
+        document.getElementById('icon-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'icon-modal') closeIconPicker();
+        });
+
+        document.getElementById('btn-icon-reset').addEventListener('click', () => {
+            delete customAvatars[editingPlayerKey];
+            saveCustomAvatars();
+            settings[editingPlayerKey].iconType = 'default';
+            settings[editingPlayerKey].iconValue = editingPlayerKey;
+            saveSettings();
+            syncSettingsUI();
+            closeIconPicker();
+        });
+
+        const iconFileInput = document.getElementById('icon-file-input');
+        document.getElementById('btn-icon-upload').addEventListener('click', () => {
+            iconFileInput.value = '';
+            iconFileInput.click();
+        });
+
+        iconFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = async () => {
+                    const size = 160;
+                    const c = document.createElement('canvas');
+                    c.width = size;
+                    c.height = size;
+                    const ctx = c.getContext('2d');
+                    const w = img.naturalWidth || img.width;
+                    const h = img.naturalHeight || img.height;
+                    const minSide = Math.min(w, h);
+                    const sx = (w - minSide) / 2;
+                    const sy = (h - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = c.toDataURL('image/jpeg', 0.85);
+                    customAvatars[editingPlayerKey] = dataUrl;
+                    const saved = await saveCustomAvatars();
+                    if (!saved) {
+                        askConfirm('保存できません', '画像の保存に失敗しました。', () => {});
+                        return;
+                    }
+                    settings[editingPlayerKey].iconType = 'custom';
+                    settings[editingPlayerKey].iconValue = editingPlayerKey;
+                    saveSettings();
+                    syncSettingsUI();
+                    closeIconPicker();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        refreshHomeUI();
+    })();
+    </script>
+</body>
+</html>
