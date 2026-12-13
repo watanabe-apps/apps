@@ -1,0 +1,4243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4T10JYJ9XC"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-4T10JYJ9XC');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="apple-touch-icon" href="img.png">
+    <link rel="icon" href="img.png">
+    <title>かずをかぞえよう</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
+    <script src="../common/vocab.js"></script>
+    <script src="../common/history.js"></script>
+    <script src="numbers_audio.js"></script>
+    <style>
+        :root {
+            --vh: 1vh;
+            --primary: #007aff;
+            --primary-soft: #eff6ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --font-family: "UD Digi Kyokasho N-R", "UD Digi Kyokasho NK-R", "UD Digi Kyokasho NP-R", "UDデジタル教科書体 N-R", "Klee One", "Hiragino Maru Gothic ProN", sans-serif;
+            --num-font: "UD Digi Kyokasho N-R", "UDデジタル教科書体 N-R", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type="text"], textarea {
+            -webkit-user-select: text;
+            user-select: text;
+            touch-action: auto;
+        }
+
+        img, svg {
+            -webkit-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: var(--font-family);
+            position: fixed;
+            inset: 0;
+        }
+
+        .screen {
+            display: none;
+            position: absolute;
+            inset: 0;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .screen.active { display: flex; }
+
+        .btn {
+            font-family: var(--font-family);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* ====================================================
+           1. ホーム画面
+        ==================================================== */
+        #home-screen {
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            padding: 24px;
+            background: #ffffff;
+        }
+        .home-title {
+            font-size: clamp(2.4rem, 7.5vw, 4.4rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #0f172a;
+            text-align: center;
+        }
+        .home-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .btn-start {
+            width: 100%;
+            font-size: clamp(1.9rem, 5vw, 2.3rem);
+            padding: 16px 0;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 24px;
+            box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28);
+        }
+        .btn-secondary {
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 11px 0;
+            background: #fff;
+            color: #334155;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #8e8e93;
+            margin-top: 4px;
+        }
+
+        /* ====================================================
+           2. プレイ画面
+        ==================================================== */
+        #play-screen {
+            background: #ffffff;
+        }
+        .float-back {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            left: max(12px, env(safe-area-inset-left));
+            z-index: 60;
+            font-size: 1rem;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #475569;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .float-progress {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            right: max(14px, env(safe-area-inset-right));
+            z-index: 60;
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: var(--num-font);
+            color: #475569;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        #play-stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* 盤面ルート */
+        .board-root {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        /* お題＋回答枠グループ（中央揃え） */
+        .prompt-bar {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            z-index: 30;
+            pointer-events: none;
+        }
+        .prompt-pair {
+            --slot-tx: 0%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .prompt-pair.move-centered {
+            --slot-tx: -50%;
+            transform: translateX(var(--slot-tx));
+        }
+        .prompt-pair.active-slot {
+            border-color: var(--primary);
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+        }
+        .prompt-pair.solved-slot {
+            border-color: #10b981;
+            background: #ecfdf5;
+            cursor: default;
+        }
+        .prompt-pair:not(.solved-slot):active .answer-box {
+            transform: scale(0.95);
+        }
+        .prompt-pair.shake-slot {
+            animation: slotShake 0.4s ease;
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        @keyframes slotShake {
+            0%, 100% { transform: translateX(var(--slot-tx)); }
+            25%, 75% { transform: translateX(calc(var(--slot-tx) - 7px)); }
+            50% { transform: translateX(calc(var(--slot-tx) + 7px)); }
+        }
+
+        .prompt-subject {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            pointer-events: none;
+        }
+        .prompt-img-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .prompt-img-box img,
+        .prompt-img-box svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+        .prompt-label {
+            font-family: var(--font-family);
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .answer-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 3px solid #64748b;
+            border-radius: 12px;
+            font-family: var(--num-font);
+            font-weight: 800;
+            color: #0f172a;
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+            flex-shrink: 0;
+        }
+        .answer-box:active {
+            transform: scale(0.95);
+        }
+        .answer-box.active {
+            border-color: var(--primary);
+            background: #ffffff;
+            color: var(--primary);
+        }
+        .answer-box.solved {
+            border-color: #10b981;
+            background: #d1fae5;
+            color: #065f46;
+            cursor: default;
+        }
+        .answer-box.empty-mark {
+            color: #94a3b8;
+        }
+
+        /* 移動先の枠 */
+        .move-zones-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .move-zone {
+            position: absolute;
+            border: 1.5px solid #334155;
+            background: rgba(248, 250, 252, 0.72);
+            border-radius: 20px;
+            transition: border-color 0.15s ease, border-width 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            overflow: hidden;
+        }
+        .move-zone.hover-ok {
+            border-width: 2.5px;
+            border-style: solid;
+            border-color: #2563eb;
+            background: rgba(219, 234, 254, 0.72);
+            box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.25);
+        }
+        .move-zone.hover-ng {
+            border-width: 2px;
+            border-style: solid;
+            border-color: #ef4444;
+            background: rgba(254, 226, 226, 0.45);
+        }
+        .move-zone-watermark {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .move-zone-watermark img,
+        .move-zone-watermark svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+        .move-zone-watermark-text {
+            font-family: var(--font-family);
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        /* 数える対象オブジェクト（枠なし・背景透過合成） */
+        .count-item {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            z-index: 15;
+            mix-blend-mode: multiply;
+            transition: left 0.22s ease, top 0.22s ease, transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+            cursor: pointer;
+        }
+        .count-item.dragging {
+            transition: none !important;
+            z-index: 500 !important;
+            transform: scale(1.1);
+            cursor: grabbing;
+        }
+        .count-item.no-anim {
+            transition: none !important;
+        }
+        .count-item img,
+        .count-item svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .count-item.tapped-gray img,
+        .count-item.tapped-gray svg {
+            opacity: 0.26;
+            filter: grayscale(100%);
+        }
+        .count-item.tapped-locked {
+            cursor: default;
+        }
+        .count-item.mode-c {
+            cursor: default;
+        }
+        .tap-num-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #f59e0b;
+            color: #ffffff;
+            font-family: var(--num-font);
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .count-item.show-tap-num .tap-num-badge {
+            display: flex;
+        }
+
+        /* ====================================================
+           数字パッド（横長・回答枠のとなり配置）
+        ==================================================== */
+        .pad-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: transparent;
+            z-index: 80;
+            touch-action: none;
+        }
+        .pad-backdrop.active {
+            display: block;
+        }
+        .numpad-panel {
+            display: none;
+            position: fixed;
+            z-index: 90;
+            background: #ffffff;
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            padding: 12px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+            touch-action: manipulation;
+        }
+        .numpad-panel.active {
+            display: block;
+            animation: padPopIn 0.14s ease-out;
+        }
+        @keyframes padPopIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .numpad-grid {
+            display: grid;
+        }
+        .numpad-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: var(--num-font);
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+            transition: transform 0.08s ease, background-color 0.1s ease, border-color 0.1s ease;
+        }
+        .numpad-btn:active {
+            transform: scale(0.92);
+            background: #dbeafe;
+            border-color: var(--primary);
+        }
+
+        /* 判定○× */
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            font-size: min(34vw, 34vh);
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 120;
+            opacity: 0;
+            transition: opacity 0.15s ease, transform 0.2s ease;
+        }
+        .feedback.circle { color: rgba(16, 185, 129, 0.88); }
+        .feedback.cross { color: rgba(239, 68, 68, 0.88); }
+        .feedback.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        /* ====================================================
+           3. 履歴画面
+        ==================================================== */
+        .sub-header {
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: #fff;
+            border-bottom: 1.5px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .sub-title { font-size: 1.25rem; font-weight: 700; }
+        .btn-back {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            padding: 8px 14px;
+            font-size: 0.95rem;
+            border-radius: 10px;
+        }
+        .btn-done {
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 8px 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+        }
+        #history-screen { background: #f1f5f9; }
+        .history-container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            touch-action: pan-y;
+        }
+        .history-summary-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        @media (max-width: 600px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .stat-label { font-size: 0.78rem; font-weight: 700; color: #64748b; }
+        .stat-value { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-top: 2px; font-family: var(--num-font); }
+        .stat-value.accent { color: var(--primary); }
+        .history-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .h-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .h-meta { display: flex; flex-direction: column; gap: 4px; }
+        .h-date-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .h-date { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+        .h-badge { font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .h-badge.perfect { background: #dcfce7; color: #15803d; }
+        .h-badge.clear { background: #dbeafe; color: #1d4ed8; }
+        .h-badge.abort { background: #f1f5f9; color: #64748b; }
+        .h-detail { font-size: 0.92rem; font-weight: 700; color: #1e293b; }
+        .h-score { text-align: right; flex-shrink: 0; }
+        .h-score-main { font-size: 1.3rem; font-weight: 800; color: var(--primary); font-family: var(--num-font); }
+        .h-score-sub { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+        .h-q-logs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .q-log-chip {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .q-log-chip.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .q-log-chip.ng { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .empty { text-align: center; padding: 40px; color: #94a3b8; font-weight: 600; }
+
+        /* ====================================================
+           5. 設定画面（左右分割・モード別タブ＋サンプルビュー）
+        ==================================================== */
+        #setting-screen { background: #f2f2f7; }
+        .setting-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 16px;
+            padding: 14px;
+        }
+        .setting-controls {
+            flex: 1.1;
+            min-width: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            padding-bottom: 24px;
+        }
+        .setting-preview {
+            flex: 0.9;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        @media (max-width: 760px) {
+            .setting-body { flex-direction: column; overflow-y: auto; touch-action: pan-y; }
+            .setting-controls { overflow: visible; flex: none; padding-bottom: 8px; }
+            .setting-preview { flex: none; height: 42vh; }
+        }
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #e3e3e8;
+            border-radius: 12px;
+            padding: 3px;
+            gap: 3px;
+            margin-bottom: 10px;
+        }
+        .mode-tab-btn {
+            padding: 10px 8px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            font-family: var(--font-family);
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .mode-tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+        }
+        .ios-section-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #64748b;
+            padding: 12px 10px 6px;
+            letter-spacing: 0.03em;
+        }
+        .ios-section-title:first-child { padding-top: 2px; }
+        .ios-list {
+            background: #fff;
+            border-radius: 14px;
+            border: 0.5px solid #c8c7cc;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .ios-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-bottom: 0.5px solid #e5e5ea;
+            gap: 10px;
+            min-height: 50px;
+        }
+        .ios-row:last-child { border-bottom: none; }
+        .ios-row.hidden-row,
+        .seg-btn.hidden-row { display: none; }
+        .row-label { font-size: 0.96rem; font-weight: 600; white-space: nowrap; }
+        .row-control {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+        .seg {
+            display: flex;
+            background: #e3e3e8;
+            border-radius: 9px;
+            padding: 2px;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+        .seg-btn {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-family);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #475569;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .seg-btn.selected {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+        .seg-btn.disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .range {
+            flex: 1;
+            max-width: 170px;
+            min-width: 90px;
+            accent-color: var(--primary);
+            touch-action: none;
+        }
+        .range-val {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 42px;
+            text-align: right;
+            font-family: var(--num-font);
+        }
+        .ios-switch { position: relative; width: 50px; height: 30px; flex-shrink: 0; }
+        .ios-switch input { opacity: 0; width: 0; height: 0; }
+        .ios-slider {
+            position: absolute;
+            inset: 0;
+            background: #e5e5ea;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ios-slider::before {
+            content: "";
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            left: 2px;
+            top: 2px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: 0.2s;
+        }
+        .ios-switch input:checked + .ios-slider { background: #34c759; }
+        .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
+
+        /* 追加イラスト管理 */
+        .custom-add-btn {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .custom-add-btn:active { background: #dbeafe; }
+        .custom-hint {
+            font-size: 0.78rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .custom-hint.warn {
+            color: #d97706;
+            font-weight: 700;
+        }
+        .custom-illust-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .custom-empty {
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .custom-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-top: 0.5px solid #e5e5ea;
+        }
+        .custom-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            object-fit: contain;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+        .custom-name-input {
+            flex: 1;
+            min-width: 80px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-family: var(--font-family);
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        .custom-name-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+        }
+        .custom-del-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-family: var(--font-family);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .custom-del-btn:active { background: #fecaca; }
+
+        .mini-view {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            pointer-events: none;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        }
+        .mini-stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .mini-pad-badge {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px solid #007aff;
+            border-radius: 8px;
+            padding: 3px 7px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #007aff;
+            font-family: var(--num-font);
+            z-index: 40;
+        }
+
+        /* 確認ダイアログ */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .alert {
+            background: #fff;
+            border-radius: 14px;
+            width: 280px;
+            text-align: center;
+            overflow: hidden;
+        }
+        .alert-title { padding: 18px 16px 6px; font-size: 17px; font-weight: 700; }
+        .alert-msg { padding: 0 16px 16px; font-size: 14px; color: #475569; }
+        .alert-btns { display: flex; border-top: 0.5px solid #cbd5e1; }
+        .alert-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-family);
+            color: var(--primary);
+        }
+        .alert-btn + .alert-btn { border-left: 0.5px solid #cbd5e1; color: #ef4444; font-weight: 700; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="fb-circle" class="feedback circle">○</div>
+    <div id="fb-cross" class="feedback cross">×</div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="alert">
+            <div class="alert-title" id="alert-title">確認</div>
+            <div class="alert-msg" id="alert-msg"></div>
+            <div class="alert-btns">
+                <button class="alert-btn" id="alert-cancel">いいえ</button>
+                <button class="alert-btn" id="alert-ok">はい</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. ホーム画面 -->
+    <div id="home-screen" class="screen active">
+        <h1 class="home-title">かずをかぞえよう</h1>
+        <div class="home-menu">
+            <button class="btn btn-start" id="btn-start">スタート</button>
+            <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+                <button class="btn btn-secondary" id="btn-setting">設定</button>
+                <span class="hint">※トリプルタップ</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+                <button class="btn btn-secondary" id="btn-history">履歴</button>
+                <span class="hint">※トリプルタップ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. プレイ画面 -->
+    <div id="play-screen" class="screen">
+        <button class="btn float-back" id="btn-play-back">もどる</button>
+        <div class="float-progress" id="play-progress"></div>
+        <div id="play-stage"></div>
+    </div>
+
+    <!-- 数字パッドオーバーレイ -->
+    <div id="pad-backdrop" class="pad-backdrop"></div>
+    <div id="numpad-panel" class="numpad-panel" role="dialog" aria-label="数字パッド">
+        <div id="numpad-grid" class="numpad-grid"></div>
+    </div>
+
+    <!-- 3. 履歴画面 -->
+    <div id="history-screen" class="screen">
+        <div class="sub-header">
+            <button class="btn btn-back" id="btn-history-back">もどる</button>
+            <span class="sub-title">プレイ履歴・学習記録</span>
+            <button class="btn btn-danger" id="btn-history-clear">履歴を消去</button>
+        </div>
+        <div class="history-container">
+            <div id="history-summary"></div>
+            <div class="history-filter-bar" id="history-filter-bar" style="display:none;">
+                <span style="font-size:0.9rem; font-weight:800; color:#475569;">履歴一覧</span>
+                <div class="seg" id="history-filter">
+                    <button class="seg-btn selected" data-filter="all">すべて</button>
+                    <button class="seg-btn" data-filter="移動して数える">移動</button>
+                    <button class="seg-btn" data-filter="タップして数える">タップ</button>
+                    <button class="seg-btn" data-filter="見て数える">見る</button>
+                </div>
+            </div>
+            <div class="history-list" id="history-list"></div>
+        </div>
+    </div>
+
+    <!-- 5. 全画面設定画面（タブ別設定＋共通設定＋サンプルビュー） -->
+    <div id="setting-screen" class="screen">
+        <div class="sub-header" style="height: 60px; padding: 0 20px;">
+            <span style="width:70px;"></span>
+            <span class="sub-title" style="font-size: 1.35rem;">設定</span>
+            <button class="btn btn-done" id="btn-setting-done">完了</button>
+        </div>
+        <div class="setting-body">
+            <div class="setting-controls">
+                <!-- モード別タブ -->
+                <div class="mode-tabs" id="opt-mode-tabs">
+                    <button type="button" class="mode-tab-btn" data-mode="move">移動させて数える</button>
+                    <button type="button" class="mode-tab-btn" data-mode="tap">タップ・見て数える</button>
+                </div>
+
+                <!-- 選択中タブの個別オプション -->
+                <div class="ios-list">
+                    <div class="ios-row mode-move-only">
+                        <span class="row-label">移動先の整列</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-move-align">
+                                <button class="seg-btn" data-value="auto">自動整列</button>
+                                <button class="seg-btn" data-value="manual">手動で整える</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-move-only">
+                        <span class="row-label">入れた時の音</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-move-sound"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-move-only">
+                        <span class="row-label">入れた時の読み上げ</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-move-voice"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-move-only">
+                        <span class="row-label">複数同時移動</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-move-multi-drag"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-tap-only">
+                        <span class="row-label">解答欄の位置</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-tap-pos">
+                                <button class="seg-btn" data-value="top">上</button>
+                                <button class="seg-btn" data-value="bottom">下</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-tap-only">
+                        <span class="row-label">タップでグレーアウト</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-tap-grayout"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-tap-only">
+                        <span class="row-label">タップ時の音</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-tap-sound">
+                                <button class="seg-btn" data-value="none">無し</button>
+                                <button class="seg-btn" data-value="sfx">効果音</button>
+                                <button class="seg-btn" data-value="voice">読み上げ</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row mode-tap-only">
+                        <span class="row-label">タップで数字表示</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-tap-number"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title">出題内容（このモード）</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <span class="row-label">並べ方</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-layout">
+                                <button class="seg-btn" data-value="aligned">きれいに整列</button>
+                                <button class="seg-btn" data-value="random">ランダム配置</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">イラストの種類数</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-item-types">
+                                <button class="seg-btn" data-value="1">1種類</button>
+                                <button class="seg-btn" data-value="2">2種類</button>
+                                <button class="seg-btn" data-value="3">3種類</button>
+                                <button class="seg-btn mode-tap-only" data-value="4">4種類</button>
+                                <button class="seg-btn mode-tap-only" data-value="5">5種類</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">解答欄の数</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-answer-types">
+                                <button class="seg-btn" data-value="1">1つ</button>
+                                <button class="seg-btn" data-value="2">2つ</button>
+                                <button class="seg-btn" data-value="3">3つ</button>
+                                <button class="seg-btn mode-tap-only" data-value="4">4つ</button>
+                                <button class="seg-btn mode-tap-only" data-value="5">5つ</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">最小値（出題）</span>
+                        <div class="row-control">
+                            <input type="range" class="range" id="opt-min-count" min="1" max="20" step="1">
+                            <span class="range-val" id="val-min-count"></span>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">最大値（出題）</span>
+                        <div class="row-control">
+                            <input type="range" class="range" id="opt-max-count" min="1" max="20" step="1">
+                            <span class="range-val" id="val-max-count"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title">数字パッド（このモード）</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <span class="row-label">パッド最小値</span>
+                        <div class="row-control">
+                            <input type="range" class="range" id="opt-pad-min" min="1" max="20" step="1">
+                            <span class="range-val" id="val-pad-min"></span>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">パッド最大値</span>
+                        <div class="row-control">
+                            <input type="range" class="range" id="opt-pad-max" min="1" max="20" step="1">
+                            <span class="range-val" id="val-pad-max"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title">素材・お題（このモード）</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <span class="row-label">素材</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-material">
+                                <button class="seg-btn" data-value="shapes">シンプル図形</button>
+                                <button class="seg-btn" data-value="vocab_all">イラスト</button>
+                                <button class="seg-btn" data-value="doubutsu">動物</button>
+                                <button class="seg-btn" data-value="tabemono">食べ物</button>
+                                <button class="seg-btn" data-value="norimono">乗り物</button>
+                                <button class="seg-btn" data-value="midikanamono">身近</button>
+                                <button class="seg-btn" data-value="custom">追加イラスト</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">お題の表示</span>
+                        <div class="row-control">
+                            <div class="seg" id="opt-prompt-format">
+                                <button class="seg-btn" data-value="pic">イラストのみ</button>
+                                <button class="seg-btn" data-value="pic_text">イラスト＋ひらがな</button>
+                                <button class="seg-btn" data-value="text">ひらがなのみ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ios-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>追加イラスト</span>
+                    <span id="custom-illust-count" style="color:var(--primary);">0件</span>
+                </div>
+                <div class="ios-list">
+                    <div class="ios-row" style="flex-wrap:wrap; gap:8px;">
+                        <input type="file" id="opt-custom-files" accept="image/*" multiple style="display:none;">
+                        <button type="button" class="custom-add-btn" id="btn-add-custom-illust">＋ イラストを追加</button>
+                        <span class="custom-hint" id="custom-empty-hint">※複数選択可。「追加イラスト」グループで出題できます</span>
+                    </div>
+                    <div id="custom-illust-list" class="custom-illust-list"></div>
+                </div>
+
+                <div class="ios-section-title">共通設定</div>
+                <div class="ios-list">
+                    <div class="ios-row">
+                        <span class="row-label">問題数</span>
+                        <div class="row-control">
+                            <input type="range" class="range" id="opt-questions" min="1" max="20" step="1">
+                            <span class="range-val" id="val-questions"></span>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">戻るボタン</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-back-btn"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                    <div class="ios-row">
+                        <span class="row-label">正解・不正解の音</span>
+                        <div class="row-control">
+                            <label class="ios-switch"><input type="checkbox" id="opt-sound"><span class="ios-slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-preview" id="setting-preview">
+                <div class="mini-view" id="mini-view">
+                    <div class="mini-stage" id="mini-stage"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // 1. ユーティリティ & 素材定義（シンプル図形 + common/vocab.js）
+        // =====================================================
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const rand = n => Math.floor(Math.random() * n);
+        const randRange = (min, max) => min + rand(max - min + 1);
+        const pick = arr => arr[rand(arr.length)];
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = rand(i + 1);
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        const SIMPLE_SHAPES = [
+            {
+                id: 'shape_circle',
+                name: 'まる',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/></svg>`
+            },
+            {
+                id: 'shape_triangle',
+                name: 'さんかく',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,9 92,87 8,87" fill="#2563eb" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'shape_square',
+                name: 'しかく',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="11" y="11" width="78" height="78" rx="10" fill="#eab308" stroke="#a16207" stroke-width="3"/></svg>`
+            },
+            {
+                id: 'shape_star',
+                name: 'ほし',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 63,35 95,38 70,59 77,91 50,74 23,91 30,59 5,38 37,35" fill="#10b981" stroke="#047857" stroke-width="3" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'shape_diamond',
+                name: 'だいや',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 90,50 50,94 10,50" fill="#8b5cf6" stroke="#6d28d9" stroke-width="3" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'shape_heart',
+                name: 'はーと',
+                svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50,88 C18,67 8,48 8,32 C8,17 20,8 33,8 C41,8 47,13 50,20 C53,13 59,8 67,8 C80,8 92,17 92,32 C92,48 82,67 50,88 Z" fill="#ec4899" stroke="#be185d" stroke-width="3" stroke-linejoin="round"/></svg>`
+            }
+        ];
+
+        // 子どもにわかりやすく、1つずつ数えやすい具体物の定番名詞のみ精選（人・体の部位・場所・複数描写・難語を除外）
+        const CURATED_VOCAB_IDS = {
+            doubutsu: new Set([
+                'd_inu', 'd_neko', 'd_usagi', 'd_uma', 'd_ushi', 'd_buta',
+                'd_hitsuji', 'd_hiyoko', 'd_zou', 'd_kirin', 'd_raion', 'd_panda',
+                'd_koara', 'd_kuma', 'd_saru', 'd_pengin', 'd_kaeru', 'd_kame'
+            ]),
+            tabemono: new Set([
+                't_ringo', 't_ichigo', 't_mikan', 't_budou', 't_momo', 't_kaki',
+                't_remon', 't_tomato', 't_ninjin', 't_nasu', 't_pi-man', 't_kyuuri',
+                't_onigiri', 't_ke-ki', 't_purin', 't_aisu', 't_do-natsu', 't_hanba-ga-'
+            ]),
+            norimono: new Set([
+                'n_kuruma', 'n_basu', 'n_takushi-', 'n_torakku', 'n_patoka-', 'n_kyuukyuusha',
+                'n_shoubousha', 'n_shoberuka-', 'n_densha', 'n_shinkansen', 'n_hikouki', 'n_herikoputa-',
+                'n_fune', 'n_roketto', 'n_jitensha', 'n_baiku'
+            ]),
+            midikanamono: new Set([
+                'm_enpitsu', 'm_keshigomu', 'm_hasami', 'm_hon', 'm_tsukue', 'm_isu',
+                'm_kaban', 'm_boushi', 'm_kasa', 'm_koppu', 'm_terebi', 'm_bo-ru',
+                'm_randoseru', 'm_nuigurumi', 'm_kamera', 'm_ryukku'
+            ])
+        };
+        const CURATED_ALL_IDS = new Set(
+            Object.values(CURATED_VOCAB_IDS).flatMap(set => [...set])
+        );
+        const CUSTOM_DB_NAME = 'kazoeyou_custom_db';
+        const CUSTOM_STORE_NAME = 'illusts';
+        const CUSTOM_LS_FALLBACK_KEY = 'kazoeyou_custom_illusts_v1';
+        let customIllusts = [];
+        let customIllustsLoaded = false;
+
+        function openCustomDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+                const req = window.indexedDB.open(CUSTOM_DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(CUSTOM_STORE_NAME)) {
+                        db.createObjectStore(CUSTOM_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('IDB open failed'));
+            });
+        }
+
+        async function loadCustomIllusts() {
+            let loaded = [];
+            try {
+                const db = await openCustomDB();
+                loaded = await new Promise((resolve) => {
+                    const tx = db.transaction(CUSTOM_STORE_NAME, 'readonly');
+                    const getReq = tx.objectStore(CUSTOM_STORE_NAME).get('list');
+                    getReq.onsuccess = () => resolve(Array.isArray(getReq.result) ? getReq.result : []);
+                    getReq.onerror = () => resolve([]);
+                });
+                db.close();
+            } catch (e) {
+                try {
+                    const raw = localStorage.getItem(CUSTOM_LS_FALLBACK_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed)) loaded = parsed;
+                } catch (err) {}
+            }
+            customIllusts = loaded.filter(it => it && typeof it.src === 'string' && it.src.length > 0);
+            customIllustsLoaded = true;
+            if (document.getElementById('setting-screen').classList.contains('active')) {
+                syncSettingUI();
+                updatePreview();
+            }
+            return customIllusts;
+        }
+
+        async function saveCustomIllusts() {
+            try {
+                const db = await openCustomDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(CUSTOM_STORE_NAME, 'readwrite');
+                    tx.objectStore(CUSTOM_STORE_NAME).put(customIllusts, 'list');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+                return;
+            } catch (e) {}
+            try {
+                localStorage.setItem(CUSTOM_LS_FALLBACK_KEY, JSON.stringify(customIllusts));
+            } catch (err) {}
+        }
+
+        const customIllustsReadyPromise = loadCustomIllusts();
+
+        function compressCustomImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const rawName = file.name ? (file.name.includes('.') ? file.name.slice(0, file.name.lastIndexOf('.')) : file.name) : 'イラスト';
+                const cleanName = (rawName.normalize('NFC').trim()) || 'イラスト';
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('File read failed'));
+                reader.onload = (ev) => {
+                    const dataUrl = ev.target && ev.target.result;
+                    if (!dataUrl) { reject(new Error('Empty data')); return; }
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Invalid image'));
+                    img.onload = () => {
+                        const maxDim = 360;
+                        let w = img.naturalWidth || img.width || 200;
+                        let h = img.naturalHeight || img.height || 200;
+                        const scale = Math.min(1, maxDim / Math.max(w, h));
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                        const c = document.createElement('canvas');
+                        c.width = w;
+                        c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let hasAlpha = false;
+                        try {
+                            const data = ctx.getImageData(0, 0, w, h).data;
+                            for (let i = 3; i < data.length; i += 16) {
+                                if (data[i] < 250) { hasAlpha = true; break; }
+                            }
+                        } catch (e) { hasAlpha = true; }
+                        const outSrc = hasAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.86);
+                        resolve({
+                            id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                            name: cleanName,
+                            src: outSrc
+                        });
+                    };
+                    img.src = dataUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getMaterialPool(material) {
+            if (material === 'shapes') {
+                return SIMPLE_SHAPES.map(s => ({ ...s, kind: 'svg' }));
+            }
+            if (material === 'custom') {
+                if (customIllusts.length > 0) {
+                    return customIllusts.map(c => ({
+                        id: c.id,
+                        name: (c.name || '').trim() || 'イラスト',
+                        kind: 'img',
+                        src: c.src
+                    }));
+                }
+                return SIMPLE_SHAPES.map(s => ({ ...s, kind: 'svg' }));
+            }
+            const db = (window.APP_VOCAB && Array.isArray(window.APP_VOCAB.list)) ? window.APP_VOCAB.list : [];
+            if (db.length === 0) {
+                return SIMPLE_SHAPES.map(s => ({ ...s, kind: 'svg' }));
+            }
+            const curatedAll = db.filter(w => CURATED_ALL_IDS.has(w.id));
+            const catSet = CURATED_VOCAB_IDS[material];
+            const filtered = material === 'vocab_all'
+                ? curatedAll
+                : (catSet ? db.filter(w => w.category === material && catSet.has(w.id)) : []);
+            const pool = filtered.length >= 5 ? filtered : curatedAll;
+            if (pool.length === 0) {
+                return SIMPLE_SHAPES.map(s => ({ ...s, kind: 'svg' }));
+            }
+            return pool.map(w => ({
+                id: w.id,
+                name: w.name,
+                kind: 'img',
+                src: `../common/thumbs/${w.id}.jpg`,
+                fallbackSrc: `../common/${w.image}`
+            }));
+        }
+
+        function createSubjectVisual(subject, sizePx) {
+            if (subject.kind === 'svg') {
+                const wrap = document.createElement('div');
+                wrap.style.width = `${sizePx}px`;
+                wrap.style.height = `${sizePx}px`;
+                wrap.style.display = 'flex';
+                wrap.style.alignItems = 'center';
+                wrap.style.justifyContent = 'center';
+                wrap.innerHTML = subject.svg;
+                return wrap;
+            }
+            const img = document.createElement('img');
+            img.src = subject.src;
+            img.alt = subject.name;
+            img.draggable = false;
+            img.style.width = `${sizePx}px`;
+            img.style.height = `${sizePx}px`;
+            img.style.objectFit = 'contain';
+            img.onerror = () => {
+                if (subject.fallbackSrc && img.dataset.fallbackUsed !== '1') {
+                    img.dataset.fallbackUsed = '1';
+                    img.src = subject.fallbackSrc;
+                }
+            };
+            return img;
+        }
+
+        // =====================================================
+        // 2. タブ別設定管理・整合性ガード
+        // =====================================================
+        const createMoveDefaults = () => ({
+            layout: 'aligned',
+            itemTypes: 1,
+            answerTypes: 1,
+            minCount: 1,
+            maxCount: 5,
+            padMin: 1,
+            padMax: 10,
+            material: 'vocab_all',
+            promptFormat: 'pic',
+            moveAlign: 'auto',
+            moveSound: true,
+            moveVoice: false,
+            moveMultiDrag: false
+        });
+
+        const createTapDefaults = () => ({
+            layout: 'aligned',
+            itemTypes: 1,
+            answerTypes: 1,
+            minCount: 1,
+            maxCount: 5,
+            padMin: 1,
+            padMax: 10,
+            material: 'vocab_all',
+            promptFormat: 'pic',
+            tapPos: 'bottom',
+            tapGrayout: true,
+            tapSound: 'sfx',
+            tapNumber: false
+        });
+
+        let appState = {
+            activeMode: 'move', // 'move' | 'tap'
+            common: {
+                questionCount: 5,
+                showBackButton: true,
+                sound: true
+            },
+            modes: {
+                move: createMoveDefaults(),
+                tap: createTapDefaults()
+            }
+        };
+
+        function getModeCfg(mode = appState.activeMode) {
+            const m = mode === 'tap' ? 'tap' : 'move';
+            return {
+                mode: m,
+                ...appState.common,
+                ...appState.modes[m]
+            };
+        }
+
+        function normalizeModeCfg(mode, changedKey) {
+            const cfg = appState.modes[mode];
+            if (!['aligned', 'random'].includes(cfg.layout)) cfg.layout = 'aligned';
+            const maxItemTypes = mode === 'tap' ? 5 : 3;
+            cfg.itemTypes = clamp(parseInt(cfg.itemTypes, 10) || 1, 1, maxItemTypes);
+            cfg.answerTypes = clamp(parseInt(cfg.answerTypes, 10) || 1, 1, cfg.itemTypes);
+
+            cfg.minCount = clamp(parseInt(cfg.minCount, 10) || 1, 1, 20);
+            cfg.maxCount = clamp(parseInt(cfg.maxCount, 10) || 5, 1, 20);
+            if (changedKey === 'minCount' && cfg.minCount > cfg.maxCount) {
+                cfg.maxCount = cfg.minCount;
+            } else if (changedKey === 'maxCount' && cfg.maxCount < cfg.minCount) {
+                cfg.minCount = cfg.maxCount;
+            } else if (cfg.minCount > cfg.maxCount) {
+                cfg.maxCount = cfg.minCount;
+            }
+
+            cfg.padMin = clamp(parseInt(cfg.padMin, 10) || 1, 1, 20);
+            cfg.padMax = clamp(parseInt(cfg.padMax, 10) || 10, 1, 20);
+            if (cfg.padMin > cfg.minCount) cfg.padMin = cfg.minCount;
+            if (cfg.padMax < cfg.maxCount) cfg.padMax = cfg.maxCount;
+            if (cfg.padMin > cfg.padMax) cfg.padMin = cfg.padMax;
+
+            if (!['shapes', 'vocab_all', 'doubutsu', 'tabemono', 'norimono', 'midikanamono', 'custom'].includes(cfg.material)) {
+                cfg.material = 'vocab_all';
+            }
+            if (!['pic', 'pic_text', 'text'].includes(cfg.promptFormat)) cfg.promptFormat = 'pic';
+
+            if (mode === 'move') {
+                if (!['auto', 'manual'].includes(cfg.moveAlign)) cfg.moveAlign = 'auto';
+                cfg.moveSound = cfg.moveSound !== false;
+                cfg.moveVoice = !!cfg.moveVoice;
+                cfg.moveMultiDrag = !!cfg.moveMultiDrag;
+            } else {
+                if (!['top', 'bottom'].includes(cfg.tapPos)) cfg.tapPos = 'bottom';
+                cfg.tapGrayout = cfg.tapGrayout !== false;
+                if (cfg.tapSound === true) cfg.tapSound = 'sfx';
+                else if (cfg.tapSound === false) cfg.tapSound = 'none';
+                if (!['none', 'sfx', 'voice'].includes(cfg.tapSound)) cfg.tapSound = 'sfx';
+                cfg.tapNumber = !!cfg.tapNumber;
+            }
+        }
+
+        function normalizeAllSettings(changedKey) {
+            if (!['move', 'tap'].includes(appState.activeMode)) appState.activeMode = 'move';
+            appState.common.questionCount = clamp(parseInt(appState.common.questionCount, 10) || 5, 1, 20);
+            appState.common.showBackButton = appState.common.showBackButton !== false;
+            appState.common.sound = appState.common.sound !== false;
+            normalizeModeCfg('move', appState.activeMode === 'move' ? changedKey : undefined);
+            normalizeModeCfg('tap', appState.activeMode === 'tap' ? changedKey : undefined);
+        }
+
+        function loadSettings() {
+            try {
+                const rawV2 = localStorage.getItem('kazoeyou_settings_v2');
+                if (rawV2) {
+                    const parsed = JSON.parse(rawV2);
+                    appState = {
+                        activeMode: parsed.activeMode || 'move',
+                        common: {
+                            questionCount: parsed.common?.questionCount ?? 5,
+                            showBackButton: parsed.common?.showBackButton ?? true,
+                            sound: parsed.common?.sound ?? true
+                        },
+                        modes: {
+                            move: { ...createMoveDefaults(), ...(parsed.modes?.move || {}) },
+                            tap: { ...createTapDefaults(), ...(parsed.modes?.tap || {}) }
+                        }
+                    };
+                } else {
+                    const rawV1 = localStorage.getItem('kazoeyou_settings');
+                    if (rawV1) {
+                        const p = JSON.parse(rawV1);
+                        appState.activeMode = p.mode === 'tap' ? 'tap' : 'move';
+                        appState.common = {
+                            questionCount: p.questionCount ?? 5,
+                            showBackButton: p.showBackButton ?? true,
+                            sound: p.sound ?? true
+                        };
+                        const shared = {
+                            layout: p.layout, itemTypes: p.itemTypes, answerTypes: p.answerTypes,
+                            minCount: p.minCount, maxCount: p.maxCount, padMin: p.padMin, padMax: p.padMax,
+                            material: p.material, promptFormat: p.promptFormat
+                        };
+                        appState.modes.move = {
+                            ...createMoveDefaults(), ...shared,
+                            moveAlign: p.moveAlign ?? 'auto', moveSound: p.moveSound ?? true, moveVoice: p.moveVoice ?? false
+                        };
+                        appState.modes.tap = {
+                            ...createTapDefaults(), ...shared,
+                            tapGrayout: p.tapGrayout ?? true, tapSound: p.tapSound ?? true, tapNumber: p.tapNumber ?? false
+                        };
+                    }
+                }
+            } catch (e) {
+                appState = {
+                    activeMode: 'move',
+                    common: { questionCount: 5, showBackButton: true, sound: true },
+                    modes: { move: createMoveDefaults(), tap: createTapDefaults() }
+                };
+            }
+            normalizeAllSettings();
+        }
+
+        function saveSettings() {
+            normalizeAllSettings();
+            try { localStorage.setItem('kazoeyou_settings_v2', JSON.stringify(appState)); } catch (e) {}
+        }
+
+        function isTapModeB(cfg = getModeCfg()) {
+            return cfg.mode === 'tap' && !!(cfg.tapGrayout || (cfg.tapSound && cfg.tapSound !== 'none') || cfg.tapNumber);
+        }
+
+        function getModeLabel(cfg = getModeCfg()) {
+            if (cfg.mode === 'move') return '移動して数える';
+            if (isTapModeB(cfg)) return 'タップして数える';
+            return '見て数える';
+        }
+
+        // =====================================================
+        // 3. 音声・読み上げ（低遅延 Web Audio AudioBuffer 主軸 + iOS消音モード対策 & SpeechSynthesis）
+        // =====================================================
+        let audioCtx = null;
+        let audioUnlocked = false;
+        let speechUnlocked = false;
+        let webAudioBuffers = null;
+        let webAudioBuffersRate = 0;
+        let iosSessionKickAudio = null;
+        let iosSessionKicked = false;
+        let htmlFallbackPool = null;
+        const numberVoiceBuffers = new Map();
+        const numberVoiceDecoding = new Map();
+        let numberVoicesPreloadPromise = null;
+        let activeVoiceSource = null;
+        let activeVoiceHtmlAudio = null;
+        let voicePlaySeq = 0;
+        let usedSpeechFallback = false;
+
+        function ensurePlaybackAudioSession() {
+            try {
+                if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                    navigator.audioSession.type = 'playback';
+                }
+            } catch (e) {}
+        }
+
+        function buildWavDataUri(samples, sampleRate = 22050) {
+            const numSamples = samples.length;
+            const bytes = new Uint8Array(44 + numSamples * 2);
+            const view = new DataView(bytes.buffer);
+            const writeStr = (off, str) => {
+                for (let i = 0; i < str.length; i++) bytes[off + i] = str.charCodeAt(i);
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+            for (let i = 0; i < numSamples; i++) {
+                const clamped = Math.max(-0.98, Math.min(0.98, samples[i]));
+                view.setInt16(44 + i * 2, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
+            }
+            let binary = '';
+            const chunk = 0x2000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+
+        function addSynthTone(buf, sr, startSec, durSec, freqStart, freqEnd, gain, harmonics = [1]) {
+            const startIdx = Math.max(0, Math.floor(startSec * sr));
+            const len = Math.floor(durSec * sr);
+            const fadeSamples = Math.max(1, Math.floor(0.005 * sr));
+            for (let i = 0; i < len && (startIdx + i) < buf.length; i++) {
+                const t = i / sr;
+                const p = i / Math.max(1, len);
+                const freq = freqStart + (freqEnd - freqStart) * p;
+                const env = (i < fadeSamples ? i / fadeSamples : 1) * Math.pow(0.001, p);
+                let sample = 0;
+                for (let h = 0; h < harmonics.length; h++) {
+                    if (harmonics[h]) sample += harmonics[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
+                }
+                buf[startIdx + i] += sample * gain * env;
+            }
+        }
+
+        function buildSfxSamples(sr) {
+            const correctBuf = new Float32Array(Math.floor(0.66 * sr));
+            addSynthTone(correctBuf, sr, 0.00, 0.24, 659.25, 659.25, 0.45, [1, 0.28]);
+            addSynthTone(correctBuf, sr, 0.14, 0.48, 880.00, 880.00, 0.50, [1, 0.28]);
+
+            const subCorrectBuf = new Float32Array(Math.floor(0.40 * sr));
+            addSynthTone(subCorrectBuf, sr, 0.00, 0.16, 659.25, 659.25, 0.36, [1, 0.22]);
+            addSynthTone(subCorrectBuf, sr, 0.10, 0.26, 880.00, 880.00, 0.42, [1, 0.22]);
+
+            const wrongBuf = new Float32Array(Math.floor(0.46 * sr));
+            addSynthTone(wrongBuf, sr, 0.00, 0.14, 155, 148, 0.32, [1, 0.55, 0.35, 0.20, 0.12]);
+            addSynthTone(wrongBuf, sr, 0.17, 0.26, 138, 128, 0.34, [1, 0.55, 0.35, 0.20, 0.12]);
+
+            const stepBuf = new Float32Array(Math.floor(0.16 * sr));
+            addSynthTone(stepBuf, sr, 0.00, 0.03, 680.0, 587.33, 0.32, [1, 0, 0.22]);
+            addSynthTone(stepBuf, sr, 0.03, 0.12, 587.33, 587.33, 0.32, [1, 0, 0.22]);
+
+            const placeBuf = new Float32Array(Math.floor(0.12 * sr));
+            addSynthTone(placeBuf, sr, 0.00, 0.10, 523.25, 523.25, 0.30, [1, 0, 0.18]);
+
+            const rejectBuf = new Float32Array(Math.floor(0.10 * sr));
+            addSynthTone(rejectBuf, sr, 0.00, 0.09, 220.0, 196.0, 0.20, [1]);
+
+            const fanfareBuf = new Float32Array(Math.floor(0.90 * sr));
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                addSynthTone(fanfareBuf, sr, i * 0.11, 0.45, f, f, 0.34, [1, 0.24, 0.12]);
+            });
+
+            return {
+                correct: correctBuf,
+                sub_correct: subCorrectBuf,
+                wrong: wrongBuf,
+                step: stepBuf,
+                place: placeBuf,
+                reject: rejectBuf,
+                fanfare: fanfareBuf
+            };
+        }
+
+        function ensureWebAudioBuffers(ctx) {
+            if (!ctx) return null;
+            const sr = Math.min(48000, Math.max(22050, Math.round(ctx.sampleRate || 44100)));
+            if (webAudioBuffers && webAudioBuffersRate === sr) return webAudioBuffers;
+            const raw = buildSfxSamples(sr);
+            const built = {};
+            Object.keys(raw).forEach((key) => {
+                const samples = raw[key];
+                const ab = ctx.createBuffer(1, samples.length, sr);
+                ab.getChannelData(0).set(samples);
+                built[key] = ab;
+            });
+            webAudioBuffers = built;
+            webAudioBuffersRate = sr;
+            return webAudioBuffers;
+        }
+
+        // iOS消音モードでも Web Audio API を再生可能にするため、完全無音の極小WAVを1回だけ再生して
+        // AVAudioSession を playback モードへ切り替える（効果音自体の再生には <audio> を使わない）
+        function kickIosPlaybackSession() {
+            if (iosSessionKicked) return;
+            try {
+                ensurePlaybackAudioSession();
+                if (typeof Audio === 'undefined') return;
+                if (!iosSessionKickAudio) {
+                    const silentUri = buildWavDataUri(new Float32Array(Math.floor(0.04 * 22050)), 22050);
+                    iosSessionKickAudio = new Audio(silentUri);
+                    iosSessionKickAudio.preload = 'auto';
+                    iosSessionKickAudio.setAttribute('playsinline', '');
+                    iosSessionKickAudio.playsInline = true;
+                }
+                iosSessionKickAudio.muted = false;
+                iosSessionKickAudio.volume = 1;
+                try { iosSessionKickAudio.currentTime = 0; } catch (e) {}
+                const p = iosSessionKickAudio.play();
+                iosSessionKicked = true;
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => { iosSessionKicked = false; });
+                }
+            } catch (e) {
+                iosSessionKicked = false;
+            }
+        }
+
+        function unlockSilentBuffer() {
+            if (!audioCtx || audioUnlocked || audioCtx.state !== 'running') return;
+            try {
+                const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate || 44100);
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(audioCtx.destination);
+                src.start(0);
+                audioUnlocked = true;
+            } catch (e) {}
+        }
+
+        function initAudio(shouldKickIosSession = false) {
+            ensurePlaybackAudioSession();
+            if (shouldKickIosSession) kickIosPlaybackSession();
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return null;
+                    try {
+                        audioCtx = new AC({ latencyHint: 'interactive' });
+                    } catch (e) {
+                        audioCtx = new AC();
+                    }
+                    audioCtx.onstatechange = () => {
+                        if (audioCtx && audioCtx.state === 'interrupted') {
+                            audioUnlocked = false;
+                            iosSessionKicked = false;
+                        }
+                    };
+                }
+                ensureWebAudioBuffers(audioCtx);
+                if (audioCtx.state === 'running') {
+                    unlockSilentBuffer();
+                    return Promise.resolve();
+                }
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    return audioCtx.resume().then(() => {
+                        unlockSilentBuffer();
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function initSpeech() {
+            if (window.KAZOEYOU_NUM_AUDIO) {
+                preloadNumberVoices();
+                return;
+            }
+            try {
+                if (!speechUnlocked && window.speechSynthesis) {
+                    const u = new SpeechSynthesisUtterance('');
+                    window.speechSynthesis.speak(u);
+                    speechUnlocked = true;
+                }
+            } catch (e) {}
+        }
+
+        ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev => {
+            window.addEventListener(ev, () => {
+                const inPlay = document.getElementById('play-screen')?.classList.contains('active');
+                initAudio(!!(inPlay && !iosSessionKicked));
+            }, { passive: true, capture: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                initAudio(false);
+            }
+        });
+
+        function playWebAudioBuffer(type) {
+            if (!audioCtx || audioCtx.state !== 'running') return false;
+            try {
+                const bufs = ensureWebAudioBuffers(audioCtx);
+                const buf = bufs && bufs[type];
+                if (!buf) return false;
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(audioCtx.destination);
+                src.start(0);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function playHtmlAudioFallback(type) {
+            try {
+                if (typeof Audio === 'undefined') return;
+                if (!htmlFallbackPool) {
+                    const sr = 22050;
+                    const raw = buildSfxSamples(sr);
+                    htmlFallbackPool = {};
+                    Object.keys(raw).forEach((key) => {
+                        htmlFallbackPool[key] = buildWavDataUri(raw[key], sr);
+                    });
+                }
+                const uri = htmlFallbackPool[type];
+                if (!uri) return;
+                const a = new Audio(uri);
+                a.playsInline = true;
+                a.volume = 1;
+                const p = a.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (e) {}
+        }
+
+        function playSound(type, forceCheck = null) {
+            const enabled = forceCheck !== null ? forceCheck : appState.common.sound;
+            if (!enabled) return;
+            ensurePlaybackAudioSession();
+            const ready = initAudio(false);
+
+            // 1. 低遅延 Web Audio API (AudioBufferSourceNode) で即座に再生（iPhone/iPadでの遅延・音ズレ防止）
+            if (audioCtx && audioCtx.state === 'running') {
+                if (playWebAudioBuffer(type)) return;
+            }
+
+            if (ready && typeof ready.then === 'function') {
+                ready.then(() => {
+                    if (!playWebAudioBuffer(type)) {
+                        playHtmlAudioFallback(type);
+                    }
+                }).catch(() => {
+                    playHtmlAudioFallback(type);
+                });
+                return;
+            }
+
+            // 2. Web Audio API 非対応/起動不可時のみ HTML5 Audio フォールバック
+            playHtmlAudioFallback(type);
+        }
+
+        function base64ToArrayBuffer(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        function trimLeadingSilence(ctx, buf, threshold = 0.008) {
+            try {
+                const ch = buf.getChannelData(0);
+                const sr = buf.sampleRate || 24000;
+                const guardLead = Math.floor(sr * 0.008);
+                const guardTail = Math.floor(sr * 0.03);
+                let startSample = 0;
+                for (let i = 0; i < ch.length; i++) {
+                    if (Math.abs(ch[i]) > threshold) {
+                        startSample = Math.max(0, i - guardLead);
+                        break;
+                    }
+                }
+                let endSample = ch.length;
+                for (let i = ch.length - 1; i > startSample; i--) {
+                    if (Math.abs(ch[i]) > threshold * 0.5) {
+                        endSample = Math.min(ch.length, i + guardTail);
+                        break;
+                    }
+                }
+                if (startSample <= 0 && endSample >= ch.length) return buf;
+                const newLen = Math.max(1, endSample - startSample);
+                const out = ctx.createBuffer(buf.numberOfChannels, newLen, sr);
+                for (let c = 0; c < buf.numberOfChannels; c++) {
+                    out.getChannelData(c).set(buf.getChannelData(c).subarray(startSample, startSample + newLen));
+                }
+                return out;
+            } catch (e) {
+                return buf;
+            }
+        }
+
+        function decodeNumberVoice(key) {
+            if (numberVoiceBuffers.has(key)) return Promise.resolve(numberVoiceBuffers.get(key));
+            if (numberVoiceDecoding.has(key)) return numberVoiceDecoding.get(key);
+            const b64 = window.KAZOEYOU_NUM_AUDIO && window.KAZOEYOU_NUM_AUDIO[key];
+            if (!b64) return Promise.resolve(null);
+            initAudio(false);
+            if (!audioCtx || typeof audioCtx.decodeAudioData !== 'function') return Promise.resolve(null);
+
+            const ctx = audioCtx;
+            const p = new Promise((resolve) => {
+                try {
+                    const arrBuf = base64ToArrayBuffer(b64);
+                    ctx.decodeAudioData(arrBuf, (decoded) => {
+                        const trimmed = trimLeadingSilence(ctx, decoded);
+                        numberVoiceBuffers.set(key, trimmed);
+                        numberVoiceDecoding.delete(key);
+                        resolve(trimmed);
+                    }, () => {
+                        numberVoiceDecoding.delete(key);
+                        resolve(null);
+                    });
+                } catch (e) {
+                    numberVoiceDecoding.delete(key);
+                    resolve(null);
+                }
+            });
+            numberVoiceDecoding.set(key, p);
+            return p;
+        }
+
+        function preloadNumberVoices() {
+            if (!window.KAZOEYOU_NUM_AUDIO) return Promise.resolve();
+            if (numberVoicesPreloadPromise) return numberVoicesPreloadPromise;
+            initAudio(false);
+            if (!audioCtx) return Promise.resolve();
+            numberVoicesPreloadPromise = (async () => {
+                const keys = Object.keys(window.KAZOEYOU_NUM_AUDIO);
+                for (let i = 0; i < keys.length; i += 4) {
+                    await Promise.all(keys.slice(i, i + 4).map(k => decodeNumberVoice(k)));
+                }
+                if (numberVoiceBuffers.size === 0) {
+                    numberVoicesPreloadPromise = null;
+                }
+            })();
+            return numberVoicesPreloadPromise;
+        }
+
+        function stopVoicePlayback() {
+            voicePlaySeq++;
+            if (activeVoiceSource) {
+                try {
+                    activeVoiceSource.onended = null;
+                    activeVoiceSource.stop(0);
+                } catch (e) {}
+                activeVoiceSource = null;
+            }
+            if (activeVoiceHtmlAudio) {
+                try {
+                    activeVoiceHtmlAudio.pause();
+                    activeVoiceHtmlAudio.currentTime = 0;
+                } catch (e) {}
+                activeVoiceHtmlAudio = null;
+            }
+            if (usedSpeechFallback && window.speechSynthesis) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                usedSpeechFallback = false;
+            }
+        }
+
+        function playVoiceBufferNow(buf, seq, key) {
+            if (!buf || !audioCtx || audioCtx.state !== 'running' || seq !== voicePlaySeq) return false;
+            try {
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                src.__kazoeyouVoiceKey = key;
+                src.connect(audioCtx.destination);
+                activeVoiceSource = src;
+                src.onended = () => {
+                    if (activeVoiceSource === src) activeVoiceSource = null;
+                };
+                src.start(0);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function playVoiceHtmlFallback(key, seq) {
+            if (seq !== voicePlaySeq) return;
+            const b64 = window.KAZOEYOU_NUM_AUDIO && window.KAZOEYOU_NUM_AUDIO[key];
+            if (!b64 || typeof Audio === 'undefined') {
+                speakSpeechFallback(key, seq);
+                return;
+            }
+            try {
+                const a = new Audio('data:audio/mpeg;base64,' + b64);
+                a.playsInline = true;
+                a.volume = 1;
+                activeVoiceHtmlAudio = a;
+                a.onended = () => {
+                    if (activeVoiceHtmlAudio === a) activeVoiceHtmlAudio = null;
+                };
+                const p = a.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        if (seq === voicePlaySeq) speakSpeechFallback(key, seq);
+                    });
+                }
+            } catch (e) {
+                speakSpeechFallback(key, seq);
+            }
+        }
+
+        function speakSpeechFallback(key, seq) {
+            if (seq !== voicePlaySeq || !window.speechSynthesis) return;
+            setTimeout(() => {
+                if (seq !== voicePlaySeq) return;
+                try {
+                    usedSpeechFallback = true;
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(String(key));
+                    u.lang = 'ja-JP';
+                    u.rate = 1.05;
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            }, 0);
+        }
+
+        function speakNumber(num) {
+            const n = clamp(parseInt(num, 10) || 1, 1, 20);
+            const key = String(n);
+            stopVoicePlayback();
+            const seq = voicePlaySeq;
+            ensurePlaybackAudioSession();
+            const ready = initAudio(false);
+
+            if (window.KAZOEYOU_NUM_AUDIO && window.KAZOEYOU_NUM_AUDIO[key]) {
+                const cached = numberVoiceBuffers.get(key);
+                if (cached && audioCtx && audioCtx.state === 'running') {
+                    if (playVoiceBufferNow(cached, seq, key)) return;
+                }
+                Promise.all([
+                    ready && typeof ready.then === 'function' ? ready : Promise.resolve(),
+                    decodeNumberVoice(key)
+                ]).then(([, buf]) => {
+                    if (seq !== voicePlaySeq) return;
+                    if (!playVoiceBufferNow(buf, seq, key)) {
+                        playVoiceHtmlFallback(key, seq);
+                    }
+                }).catch(() => {
+                    playVoiceHtmlFallback(key, seq);
+                });
+                return;
+            }
+
+            speakSpeechFallback(key, seq);
+        }
+
+        // =====================================================
+        // 4. 誤操作防止・画面遷移
+        // =====================================================
+        function setFillHeight() {
+            document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+        }
+        setFillHeight();
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 320 && !e.target.closest('input, textarea, .count-item')) {
+                e.preventDefault();
+                const el = e.target.closest('button, .prompt-pair, .answer-box, .numpad-btn, .pad-backdrop, label');
+                if (el) {
+                    const pt = e.changedTouches && e.changedTouches[0];
+                    if (pt) el._lastTouchPt = { x: pt.clientX, y: pt.clientY };
+                    el.click();
+                }
+            }
+            lastTouchEnd = now;
+        }, { passive: false });
+
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length > 1) {
+                const onItem = e.target && e.target.closest && e.target.closest('.count-item');
+                if (!onItem) e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        function showScreen(id) {
+            closeNumpad();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // =====================================================
+        // 5. 問題生成 & 配置エンジン（大きく・各行中央揃え）
+        // =====================================================
+        function buildQuestion(prevSignature, cfg = getModeCfg()) {
+            const pool = getMaterialPool(cfg.material);
+            let chosen = shuffle(pool).slice(0, cfg.itemTypes);
+            while (chosen.length < cfg.itemTypes) {
+                chosen.push({ ...SIMPLE_SHAPES[chosen.length % SIMPLE_SHAPES.length], kind: 'svg' });
+            }
+
+            let subjects = [];
+            for (let attempt = 0; attempt < 8; attempt++) {
+                subjects = chosen.map((s, idx) => ({
+                    ...s,
+                    typeIdx: idx,
+                    count: randRange(cfg.minCount, cfg.maxCount),
+                    isAnswer: idx < cfg.answerTypes
+                }));
+                const sig = subjects.filter(x => x.isAnswer).map(x => `${x.id}:${x.count}`).join('|');
+                if (sig !== prevSignature || (cfg.minCount === cfg.maxCount && pool.length === 1)) break;
+            }
+
+            const items = [];
+            let uid = 0;
+            subjects.forEach((sub) => {
+                for (let i = 0; i < sub.count; i++) {
+                    items.push({
+                        uid: uid++,
+                        typeIdx: sub.typeIdx,
+                        subject: sub,
+                        zone: null,
+                        relScope: null, // 'source' | 'field' | 'work' | 'zone' | 'zone_auto'
+                        rx: 0,
+                        ry: 0,
+                        x: 0,
+                        y: 0,
+                        tapped: false,
+                        tapOrder: 0,
+                        zoneOrder: 0
+                    });
+                }
+            });
+
+            return {
+                subjects,
+                answerSubjects: subjects.filter(s => s.isAnswer),
+                items: shuffle(items),
+                solvedSlots: Array(cfg.answerTypes).fill(false),
+                enteredCounts: Array(cfg.answerTypes).fill(null)
+            };
+        }
+
+        // 行ごとに中央揃えされたグリッド座標を計算（縮小なし優先＋安全縮小）
+        function computeGridLayout(count, box, baseSize, pad = 10, minGap = 8) {
+            if (count <= 0) return { size: baseSize, positions: [], cols: 1, rows: 1 };
+            const innerW = Math.max(20, box.w - pad * 2);
+            const innerH = Math.max(20, box.h - pad * 2);
+
+            const findBest = (gapVal) => {
+                let b = null;
+                for (let cols = 1; cols <= count; cols++) {
+                    const rows = Math.ceil(count / cols);
+                    const maxW = (innerW - (cols - 1) * gapVal) / cols;
+                    const maxH = (innerH - (rows - 1) * gapVal) / rows;
+                    const fit = Math.floor(Math.min(maxW, maxH));
+                    if (!b || fit > b.fit) {
+                        b = { cols, rows, fit, gapVal };
+                    }
+                }
+                return b;
+            };
+
+            let best = findBest(minGap);
+            if (best.fit < 16 && minGap > 3) {
+                const tight = findBest(Math.max(2, Math.floor(minGap / 2)));
+                if (tight.fit > best.fit) best = tight;
+            }
+
+            const size = clamp(Math.min(baseSize, best.fit), 8, baseSize);
+            const cols = best.cols;
+            const rows = best.rows;
+
+            const availGapX = cols > 1 ? Math.max(0, (innerW - cols * size) / (cols - 1)) : 0;
+            const availGapY = rows > 1 ? Math.max(0, (innerH - rows * size) / (rows - 1)) : 0;
+            const gapX = cols > 1 ? Math.min(availGapX, Math.max(best.gapVal, size * 0.24)) : 0;
+            const gapY = rows > 1 ? Math.min(availGapY, Math.max(best.gapVal, size * 0.24)) : 0;
+            const totalH = rows * size + (rows - 1) * gapY;
+            const startY = box.y + (box.h - totalH) / 2;
+
+            const positions = [];
+            for (let i = 0; i < count; i++) {
+                const r = Math.floor(i / cols);
+                const c = i % cols;
+                const itemsInRow = (r === rows - 1) ? (count - r * cols) : cols;
+                const rowW = itemsInRow * size + (itemsInRow - 1) * gapX;
+                const rowStartX = box.x + (box.w - rowW) / 2;
+                positions.push({
+                    x: rowStartX + c * (size + gapX),
+                    y: startY + r * (size + gapY)
+                });
+            }
+            return { size, positions, cols, rows };
+        }
+
+        function hasItemPairOverlap(items, itemSize, minGap = 2) {
+            const minDist = itemSize + minGap;
+            for (let i = 0; i < items.length; i++) {
+                for (let j = i + 1; j < items.length; j++) {
+                    if (Math.abs(items[i].x - items[j].x) < minDist && Math.abs(items[i].y - items[j].y) < minDist) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function computeRandomLayout(count, box, baseSize, pad = 10) {
+            if (count <= 0) return { size: baseSize, positions: [] };
+            const gridFallback = computeGridLayout(count, box, baseSize, pad, Math.max(4, Math.round(baseSize * 0.08)));
+            const startSize = gridFallback.size;
+            const minAllowed = Math.max(8, Math.round(startSize * 0.56));
+
+            for (let testSize = startSize; testSize >= minAllowed; testSize -= Math.max(2, Math.round(startSize * 0.08))) {
+                const availW = box.w - pad * 2 - testSize;
+                const availH = box.h - pad * 2 - testSize;
+                if (availW <= 4 || availH <= 4) continue;
+
+                const minAxisDist = testSize + Math.max(3, Math.round(testSize * 0.08));
+                const positions = [];
+                let failed = false;
+
+                for (let i = 0; i < count; i++) {
+                    let placed = false;
+                    for (let t = 0; t < 400; t++) {
+                        const x = box.x + pad + Math.random() * availW;
+                        const y = box.y + pad + Math.random() * availH;
+                        let ok = true;
+                        for (let j = 0; j < positions.length; j++) {
+                            if (Math.abs(positions[j].x - x) < minAxisDist && Math.abs(positions[j].y - y) < minAxisDist) {
+                                ok = false;
+                                break;
+                            }
+                        }
+                        if (ok) {
+                            positions.push({ x, y });
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) { failed = true; break; }
+                }
+                if (!failed) {
+                    return { size: testSize, positions };
+                }
+            }
+
+            // 高密度時のフォールバック：安全ギャップ内でランダム揺らぎ（重なりゼロ保証）
+            const safeSizeBase = Math.max(8, Math.round(startSize * 0.84));
+            const safeMinGap = Math.max(3, Math.round(safeSizeBase * 0.14));
+            const g = computeGridLayout(count, box, safeSizeBase, pad, safeMinGap);
+
+            const rowGapY = g.rows > 1 ? Math.max(0, (g.positions[g.cols]?.y - g.positions[0].y) - g.size) : 0;
+            const maxJy = Math.max(0, (rowGapY - 2) / 2);
+            const maxJx = g.cols > 1 ? Math.max(0, ((g.positions[1].x - g.positions[0].x) - g.size - 2) / 2) : 0;
+
+            const jittered = shuffle(g.positions).map(p => ({
+                x: clamp(p.x + (Math.random() * 2 - 1) * maxJx, box.x + pad, box.x + box.w - pad - g.size),
+                y: clamp(p.y + (Math.random() * 2 - 1) * maxJy, box.y + pad, box.y + box.h - pad - g.size)
+            }));
+            if (hasItemPairOverlap(jittered, g.size, 2)) {
+                return { size: g.size, positions: shuffle(g.positions) };
+            }
+            return { size: g.size, positions: jittered };
+        }
+
+        function computeLayoutMetrics(W, H, q, cfg, mini) {
+            const safeTop = mini ? 4 : 10;
+            const safeSide = mini ? 8 : Math.max(20, Math.round(W * 0.025));
+            const safeBot = mini ? 8 : Math.max(16, Math.round(H * 0.024));
+
+            // イラストを大きく表示する基準サイズ（入り切らない場合のみ安全に縮小）
+            const baseItemSize = mini
+                ? Math.max(14, Math.round(Math.min(W, H) * 0.175))
+                : clamp(Math.round(Math.min(W, H) * 0.175), 68, 136);
+
+            const ansN = q.answerSubjects.length;
+            let promptGap = mini ? 6 : 16;
+            let pairPadX = mini ? 6 : 14;
+            let pairPadY = mini ? 3 : 8;
+
+            // お題バーのアイコン・解答枠サイズも大きめに
+            let iconSz = mini
+                ? Math.max(14, Math.round(H * 0.105))
+                : clamp(Math.round(H * 0.092), 48, 76);
+            let ansBoxW = mini
+                ? Math.max(18, Math.round(H * 0.12))
+                : clamp(Math.round(H * 0.102), 58, 86);
+            let ansBoxH = mini
+                ? Math.max(16, Math.round(H * 0.108))
+                : clamp(Math.round(H * 0.094), 52, 76);
+
+            const labelAllowance = cfg.promptFormat === 'pic' ? 0 : (mini ? 38 : 130);
+            const estSingleW = (cfg.promptFormat === 'text' ? 0 : iconSz) + labelAllowance + ansBoxW + pairPadX * 2 + (mini ? 6 : 18);
+            const estTotalW = estSingleW * ansN + promptGap * (ansN - 1);
+            const safeCenterMaxW = mini ? W - 12 : Math.max(200, W - 210);
+
+            if (cfg.mode === 'move') {
+                // 各移動先枠の幅を先行計算し、枠内に収まるようお題サイズを調整
+                const zoneAreaW = W - safeSide * 2;
+                const zoneGap = mini ? 6 : 16;
+                const singleZoneW = Math.floor((zoneAreaW - zoneGap * (ansN - 1)) / ansN);
+
+                if (!mini && estSingleW > singleZoneW) {
+                    const shrink = clamp(singleZoneW / estSingleW, 0.45, 1);
+                    iconSz = Math.round(iconSz * shrink);
+                    ansBoxW = Math.round(ansBoxW * shrink);
+                    ansBoxH = Math.round(ansBoxH * shrink);
+                    pairPadX = Math.max(4, Math.round(pairPadX * shrink));
+                }
+
+                const adjSingleW = Math.min(singleZoneW, estSingleW);
+                const firstCenterX = safeSide + singleZoneW / 2;
+                const lastCenterX = safeSide + (ansN - 1) * (singleZoneW + zoneGap) + singleZoneW / 2;
+                const leftEdge = firstCenterX - adjSingleW / 2;
+                const rightEdge = lastCenterX + adjSingleW / 2;
+                const needDropBelowHeader = !mini && (leftEdge < 105 || rightEdge > W - 105);
+
+                const barH = ansBoxH + pairPadY * 2 + 4;
+                const topHeaderReserve = mini ? 4 : (needDropBelowHeader ? 44 : 8);
+                const promptY = safeTop + topHeaderReserve;
+                const workTop = promptY + barH + (mini ? 6 : 12);
+                const workH = Math.max(40, H - workTop - safeBot);
+
+                const zoneH = Math.floor(workH * 0.46);
+                const sourceY = workTop + zoneH + (mini ? 6 : 12);
+                const sourceH = Math.max(30, H - sourceY - safeBot);
+
+                const zones = [];
+                for (let i = 0; i < ansN; i++) {
+                    zones.push({
+                        index: i,
+                        subject: q.answerSubjects[i],
+                        x: safeSide + i * (singleZoneW + zoneGap),
+                        y: workTop,
+                        w: singleZoneW,
+                        h: zoneH
+                    });
+                }
+
+                const sourceBox = {
+                    x: safeSide,
+                    y: sourceY,
+                    w: zoneAreaW,
+                    h: sourceH
+                };
+
+                const minPad = mini ? 3 : 8;
+                const minGap = mini ? 2 : 8;
+                const srcFit = computeGridLayout(q.items.length, sourceBox, baseItemSize, minPad, minGap).size;
+                let maxTargetFit = srcFit;
+                zones.forEach(z => {
+                    const topWatermarkReserve = mini ? 8 : 26;
+                    const usableZone = { x: z.x, y: z.y + topWatermarkReserve, w: z.w, h: Math.max(16, z.h - topWatermarkReserve) };
+                    const zFit = computeGridLayout(z.subject.count, usableZone, baseItemSize, minPad, minGap).size;
+                    if (zFit < maxTargetFit) maxTargetFit = zFit;
+                });
+
+                const placed = cfg.layout === 'aligned'
+                    ? computeGridLayout(q.items.length, sourceBox, maxTargetFit, minPad, minGap)
+                    : computeRandomLayout(q.items.length, sourceBox, maxTargetFit, minPad);
+
+                return {
+                    mode: 'move',
+                    promptY,
+                    barH,
+                    iconSz,
+                    ansBoxW,
+                    ansBoxH,
+                    pairPadX,
+                    pairPadY,
+                    promptGap,
+                    workTop,
+                    zones,
+                    sourceBox,
+                    itemSize: placed.size,
+                    positions: placed.positions,
+                    safeSide,
+                    safeBot
+                };
+            } else {
+                const barAvailW = Math.max(80, W - safeSide * 2);
+                let promptWrap = false;
+                let barRows = 1;
+                let promptLabelMaxW = mini ? 46 : 150;
+
+                if (estTotalW > barAvailW) {
+                    const minSingleRowScale = mini ? 0.52 : 0.62;
+                    const neededScale = barAvailW / estTotalW;
+                    if (neededScale >= minSingleRowScale || ansN <= 2) {
+                        const shrink = clamp(neededScale, mini ? 0.40 : 0.48, 1);
+                        iconSz = Math.max(mini ? 10 : 32, Math.round(iconSz * shrink));
+                        ansBoxW = Math.max(mini ? 14 : 40, Math.round(ansBoxW * shrink));
+                        ansBoxH = Math.max(mini ? 12 : 36, Math.round(ansBoxH * shrink));
+                        pairPadX = Math.max(mini ? 3 : 6, Math.round(pairPadX * shrink));
+                        promptGap = Math.max(mini ? 3 : 6, Math.round(promptGap * shrink));
+                        promptLabelMaxW = Math.max(mini ? 24 : 76, Math.round(promptLabelMaxW * shrink));
+                    } else {
+                        promptWrap = true;
+                        const perRowTarget = Math.ceil(ansN / 2);
+                        const rowEstW = estSingleW * perRowTarget + promptGap * (perRowTarget - 1);
+                        const shrink = clamp(barAvailW / Math.max(1, rowEstW), mini ? 0.42 : 0.54, mini ? 0.82 : 0.85);
+                        iconSz = Math.max(mini ? 10 : 30, Math.round(iconSz * shrink));
+                        ansBoxW = Math.max(mini ? 14 : 40, Math.round(ansBoxW * shrink));
+                        ansBoxH = Math.max(mini ? 12 : 36, Math.round(ansBoxH * shrink));
+                        pairPadX = Math.max(mini ? 3 : 6, Math.round(pairPadX * shrink));
+                        pairPadY = Math.max(mini ? 2 : 4, Math.round(pairPadY * shrink));
+                        promptGap = Math.max(mini ? 3 : 6, Math.round(promptGap * shrink));
+                        promptLabelMaxW = Math.max(mini ? 24 : 72, Math.round(promptLabelMaxW * shrink));
+                        const actualSingleW = (cfg.promptFormat === 'text' ? 0 : iconSz)
+                            + (cfg.promptFormat === 'pic' ? 0 : Math.round(promptLabelMaxW * 0.8))
+                            + ansBoxW + pairPadX * 2 + (mini ? 5 : 10) + 4;
+                        const fitPerRow = Math.max(1, Math.floor((barAvailW + promptGap) / (actualSingleW + promptGap)));
+                        barRows = Math.ceil(ansN / fitPerRow);
+                    }
+                }
+
+                const singleRowH = ansBoxH + pairPadY * 2 + 4;
+                const barH = barRows * singleRowH + (barRows - 1) * promptGap;
+                const basePadZoneH = mini ? barH : clamp(Math.round(H * 0.21), singleRowH, 180);
+                const padZoneH = Math.max(basePadZoneH, barH);
+                const topSafeHeader = mini ? 4 : 52;
+                const tapAtTop = cfg.tapPos === 'top';
+                let promptY, fieldTop, fieldBottomLimit;
+                if (tapAtTop) {
+                    const topBandStart = safeTop + topSafeHeader;
+                    promptY = topBandStart;
+                    fieldTop = topBandStart + padZoneH + (mini ? 6 : 10);
+                    fieldBottomLimit = H - safeBot;
+                } else {
+                    promptY = mini
+                        ? (H - safeBot - barH)
+                        : Math.round(H - safeBot - (padZoneH + barH) / 2);
+                    fieldTop = safeTop + topSafeHeader;
+                    fieldBottomLimit = H - safeBot - padZoneH - (mini ? 6 : 8);
+                }
+                const fieldH = Math.max(40, fieldBottomLimit - fieldTop);
+                const fieldBox = {
+                    x: safeSide,
+                    y: fieldTop,
+                    w: W - safeSide * 2,
+                    h: fieldH
+                };
+
+                const minPad = mini ? 4 : 10;
+                const minGap = mini ? 3 : 10;
+                const placed = cfg.layout === 'aligned'
+                    ? computeGridLayout(q.items.length, fieldBox, baseItemSize, minPad, minGap)
+                    : computeRandomLayout(q.items.length, fieldBox, baseItemSize, minPad);
+
+                return {
+                    mode: 'tap',
+                    promptY,
+                    barH,
+                    promptWrap,
+                    promptLabelMaxW,
+                    iconSz,
+                    ansBoxW,
+                    ansBoxH,
+                    pairPadX,
+                    pairPadY,
+                    promptGap,
+                    fieldBox,
+                    itemSize: placed.size,
+                    positions: placed.positions,
+                    safeSide,
+                    safeBot
+                };
+            }
+        }
+
+        function buildPromptBar(q, metrics, cfg, mini, interactiveHandlers) {
+            const bar = document.createElement('div');
+            bar.className = 'prompt-bar';
+            bar.style.top = `${metrics.promptY}px`;
+            if (cfg.mode === 'tap') {
+                bar.style.left = `${metrics.safeSide}px`;
+                bar.style.width = `calc(100% - ${metrics.safeSide * 2}px)`;
+                bar.style.justifyContent = 'flex-start';
+                if (metrics.promptWrap) {
+                    bar.style.flexWrap = 'wrap';
+                    bar.style.alignContent = 'center';
+                }
+            } else {
+                bar.style.left = '0';
+                bar.style.width = '100%';
+            }
+            bar.style.height = `${metrics.barH}px`;
+            bar.style.gap = `${metrics.promptGap}px`;
+
+            const slotEls = [];
+            q.answerSubjects.forEach((sub, idx) => {
+                const pair = document.createElement('div');
+                pair.className = 'prompt-pair';
+                if (q.solvedSlots[idx]) pair.classList.add('solved-slot');
+                pair.style.padding = `${metrics.pairPadY}px ${metrics.pairPadX}px`;
+                pair.style.gap = `${mini ? 5 : 10}px`;
+                if (mini) {
+                    pair.style.borderRadius = '8px';
+                    pair.style.borderWidth = '1.5px';
+                }
+
+                // 移動モードのときは各移動枠の真上・中央に独立して配置
+                if (cfg.mode === 'move' && metrics.zones && metrics.zones[idx]) {
+                    const z = metrics.zones[idx];
+                    pair.classList.add('move-centered');
+                    pair.style.position = 'absolute';
+                    pair.style.top = '0';
+                    pair.style.left = `${z.x + z.w / 2}px`;
+                    pair.style.maxWidth = `${z.w}px`;
+                }
+
+                const subj = document.createElement('div');
+                subj.className = 'prompt-subject';
+                subj.style.gap = `${mini ? 3 : 6}px`;
+
+                if (cfg.promptFormat === 'pic' || cfg.promptFormat === 'pic_text') {
+                    const imgBox = document.createElement('div');
+                    imgBox.className = 'prompt-img-box';
+                    imgBox.style.width = `${metrics.iconSz}px`;
+                    imgBox.style.height = `${metrics.iconSz}px`;
+                    imgBox.appendChild(createSubjectVisual(sub, metrics.iconSz));
+                    subj.appendChild(imgBox);
+                }
+
+                if (cfg.promptFormat === 'pic_text' || cfg.promptFormat === 'text') {
+                    const lbl = document.createElement('span');
+                    lbl.className = 'prompt-label';
+                    const len = Math.max(1, sub.name.length);
+                    const baseFs = mini ? Math.max(7, Math.round(metrics.iconSz * 0.5)) : clamp(Math.round(metrics.iconSz * 0.46), 18, 30);
+                    const maxW = metrics.promptLabelMaxW || (mini ? 46 : 150);
+                    lbl.style.fontSize = `${Math.min(baseFs, Math.max(mini ? 6 : 14, Math.floor(maxW / len)))}px`;
+                    lbl.textContent = sub.name;
+                    subj.appendChild(lbl);
+                }
+
+                const box = document.createElement('div');
+                box.className = 'answer-box';
+                box.style.width = `${metrics.ansBoxW}px`;
+                box.style.height = `${metrics.ansBoxH}px`;
+                box.style.fontSize = `${Math.round(metrics.ansBoxH * 0.56)}px`;
+                if (mini) {
+                    box.style.borderWidth = '1.5px';
+                    box.style.borderRadius = '6px';
+                }
+
+                if (q.solvedSlots[idx]) {
+                    box.classList.add('solved');
+                    box.textContent = q.enteredCounts[idx] ?? sub.count;
+                } else {
+                    box.classList.add('empty-mark');
+                    box.textContent = '？';
+                }
+
+                if (!mini && interactiveHandlers && interactiveHandlers.onOpenPad) {
+                    pair.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        interactiveHandlers.onOpenPad(idx, pair, box);
+                    });
+                }
+
+                pair.appendChild(subj);
+                pair.appendChild(box);
+                bar.appendChild(pair);
+                slotEls.push({ pair, box });
+            });
+
+            return { bar, slotEls };
+        }
+
+        function getZoneManualInnerBox(zRect) {
+            return {
+                x: zRect.x + 6,
+                y: zRect.y + 24,
+                w: Math.max(20, zRect.w - 12),
+                h: Math.max(20, zRect.h - 30)
+            };
+        }
+
+        function getWorkAreaBox(W, H, metrics) {
+            return {
+                x: metrics.safeSide,
+                y: metrics.workTop,
+                w: Math.max(20, W - metrics.safeSide * 2),
+                h: Math.max(20, H - metrics.safeBot - metrics.workTop)
+            };
+        }
+
+        function saveRelPos(item, box, itemSize, scope) {
+            const maxW = Math.max(1, box.w - itemSize);
+            const maxH = Math.max(1, box.h - itemSize);
+            item.relScope = scope;
+            item.rx = clamp((item.x - box.x) / maxW, 0, 1);
+            item.ry = clamp((item.y - box.y) / maxH, 0, 1);
+        }
+
+        function applyRelPos(item, box, itemSize) {
+            const availW = Math.max(0, box.w - itemSize);
+            const availH = Math.max(0, box.h - itemSize);
+            item.x = box.x + clamp(item.rx, 0, 1) * availW;
+            item.y = box.y + clamp(item.ry, 0, 1) * availH;
+        }
+
+        function getZoneSlotPositions(zone, count, itemSize, mini) {
+            const topPad = mini ? 8 : 26;
+            const inner = {
+                x: zone.x,
+                y: zone.y + topPad,
+                w: zone.w,
+                h: Math.max(16, zone.h - topPad)
+            };
+            const pad = mini ? 3 : 8;
+            const gap = mini ? 2 : 8;
+            const g = computeGridLayout(Math.max(1, count), inner, itemSize, pad, gap);
+            return g.positions;
+        }
+
+        function renderBoard(container, q, cfg, opts = {}) {
+            container.innerHTML = '';
+            const W = container.clientWidth;
+            const H = container.clientHeight;
+            if (W < 20 || H < 20) return null;
+
+            const mini = !!opts.mini;
+            const metrics = computeLayoutMetrics(W, H, q, cfg, mini);
+
+            const root = document.createElement('div');
+            root.className = 'board-root';
+            container.appendChild(root);
+
+            const zoneEls = [];
+            const itemEls = [];
+
+            // 1. お題＋回答枠（中央揃え）
+            const { bar, slotEls } = buildPromptBar(q, metrics, cfg, mini, opts);
+            root.appendChild(bar);
+
+            // 2. 移動モードの移動先枠
+            if (cfg.mode === 'move') {
+                const zLayer = document.createElement('div');
+                zLayer.className = 'move-zones-layer';
+                metrics.zones.forEach((z) => {
+                    const zEl = document.createElement('div');
+                    zEl.className = 'move-zone';
+                    zEl.style.left = `${z.x}px`;
+                    zEl.style.top = `${z.y}px`;
+                    zEl.style.width = `${z.w}px`;
+                    zEl.style.height = `${z.h}px`;
+                    if (mini) {
+                        zEl.style.borderWidth = '1px';
+                        zEl.style.borderRadius = '8px';
+                    }
+
+                    const wm = document.createElement('div');
+                    wm.className = 'move-zone-watermark';
+                    if (mini) { wm.style.top = '2px'; wm.style.left = '4px'; }
+                    const wmSz = mini ? Math.max(10, Math.round(metrics.iconSz * 0.65)) : clamp(Math.round(metrics.iconSz * 0.5), 22, 34);
+
+                    if (cfg.promptFormat === 'pic' || cfg.promptFormat === 'pic_text') {
+                        const iconHolder = document.createElement('div');
+                        iconHolder.style.width = `${wmSz}px`;
+                        iconHolder.style.height = `${wmSz}px`;
+                        iconHolder.appendChild(createSubjectVisual(z.subject, wmSz));
+                        wm.appendChild(iconHolder);
+                    }
+                    if (cfg.promptFormat === 'pic_text' || cfg.promptFormat === 'text') {
+                        const t = document.createElement('span');
+                        t.className = 'move-zone-watermark-text';
+                        t.style.fontSize = mini ? '7px' : '15px';
+                        t.textContent = z.subject.name;
+                        wm.appendChild(t);
+                    }
+                    zEl.appendChild(wm);
+                    zLayer.appendChild(zEl);
+                    zoneEls.push({ el: zEl, rect: z });
+                });
+                root.appendChild(zLayer);
+            }
+
+            // 3. 数える対象オブジェクト配置（枠なし）
+            const isModeB = isTapModeB(cfg);
+            const workBox = cfg.mode === 'move' ? getWorkAreaBox(W, H, metrics) : metrics.fieldBox;
+            const homeBox = cfg.mode === 'move' ? metrics.sourceBox : metrics.fieldBox;
+            const homeScope = cfg.mode === 'move' ? 'source' : 'field';
+            const resizeHomeItems = [];
+            const resizeWorkItems = [];
+            const resizeZoneManualMap = new Map();
+
+            const separateGroup = (items, box, sz, pad, minGap, fallbackSlots) => {
+                if (items.length <= 1 || !hasItemPairOverlap(items, sz, minGap)) return;
+                const minX = box.x + pad;
+                const maxX = Math.max(minX, box.x + box.w - pad - sz);
+                const minY = box.y + pad;
+                const maxY = Math.max(minY, box.y + box.h - pad - sz);
+                const minDist = sz + minGap;
+
+                for (let iter = 0; iter < 48; iter++) {
+                    let moved = false;
+                    for (let i = 0; i < items.length; i++) {
+                        for (let j = i + 1; j < items.length; j++) {
+                            const a = items[i], b = items[j];
+                            const dx = b.x - a.x;
+                            const dy = b.y - a.y;
+                            const ox = minDist - Math.abs(dx);
+                            const oy = minDist - Math.abs(dy);
+                            if (ox > 0 && oy > 0) {
+                                moved = true;
+                                if (ox <= oy) {
+                                    const dir = dx >= 0 ? 1 : -1;
+                                    const shift = ox / 2 + 0.5;
+                                    a.x = clamp(a.x - dir * shift, minX, maxX);
+                                    b.x = clamp(b.x + dir * shift, minX, maxX);
+                                } else {
+                                    const dir = dy >= 0 ? 1 : -1;
+                                    const shift = oy / 2 + 0.5;
+                                    a.y = clamp(a.y - dir * shift, minY, maxY);
+                                    b.y = clamp(b.y + dir * shift, minY, maxY);
+                                }
+                            }
+                        }
+                    }
+                    if (!moved) break;
+                }
+
+                if (hasItemPairOverlap(items, sz, 1) && fallbackSlots && fallbackSlots.length >= items.length) {
+                    const unused = fallbackSlots.map(p => ({ ...p }));
+                    items.forEach(it => {
+                        let bestIdx = 0;
+                        let bestD = Infinity;
+                        for (let k = 0; k < unused.length; k++) {
+                            const d = (unused[k].x - it.x) ** 2 + (unused[k].y - it.y) ** 2;
+                            if (d < bestD) { bestD = d; bestIdx = k; }
+                        }
+                        const chosenPos = unused.splice(bestIdx, 1)[0];
+                        it.x = chosenPos.x;
+                        it.y = chosenPos.y;
+                    });
+                }
+            };
+
+            q.items.forEach((item, i) => {
+                const pos = metrics.positions[i] || { x: metrics.safeSide, y: 100 };
+
+                if (!opts.isResize || item.relScope === null) {
+                    item.x = pos.x;
+                    item.y = pos.y;
+                    saveRelPos(item, homeBox, metrics.itemSize, homeScope);
+                } else {
+                    if (cfg.mode === 'move' && item.zone !== null) {
+                        if (cfg.moveAlign === 'manual') {
+                            applyRelPos(item, getZoneManualInnerBox(metrics.zones[item.zone]), metrics.itemSize);
+                            if (!resizeZoneManualMap.has(item.zone)) resizeZoneManualMap.set(item.zone, []);
+                            resizeZoneManualMap.get(item.zone).push(item);
+                        }
+                        // zone_auto は renderPlay 側の layoutZoneAutoItems で新枠に整列
+                    } else if (item.relScope === 'work') {
+                        applyRelPos(item, workBox, metrics.itemSize);
+                        resizeWorkItems.push(item);
+                    } else {
+                        // 未移動アイテム（source / field）
+                        if (cfg.layout === 'aligned') {
+                            item.x = pos.x;
+                            item.y = pos.y;
+                            saveRelPos(item, homeBox, metrics.itemSize, homeScope);
+                        } else {
+                            applyRelPos(item, homeBox, metrics.itemSize);
+                            resizeHomeItems.push(item);
+                        }
+                    }
+                }
+            });
+
+            if (opts.isResize) {
+                const pad = cfg.mode === 'move' ? 8 : 10;
+                const gap = Math.max(3, Math.round(metrics.itemSize * 0.08));
+                if (resizeHomeItems.length > 1) {
+                    separateGroup(resizeHomeItems, homeBox, metrics.itemSize, pad, gap, metrics.positions);
+                }
+                if (resizeWorkItems.length > 1) {
+                    const workFallback = computeGridLayout(resizeWorkItems.length, workBox, metrics.itemSize, 6, 4).positions;
+                    separateGroup(resizeWorkItems, workBox, metrics.itemSize, 6, 4, workFallback);
+                }
+                resizeZoneManualMap.forEach((zItems, zIdx) => {
+                    if (zItems.length > 1 && metrics.zones[zIdx]) {
+                        const zFallback = getZoneSlotPositions(metrics.zones[zIdx], zItems.length, metrics.itemSize, false);
+                        separateGroup(zItems, getZoneManualInnerBox(metrics.zones[zIdx]), metrics.itemSize, 2, 3, zFallback);
+                    }
+                });
+            }
+
+            q.items.forEach((item) => {
+
+                const el = document.createElement('div');
+                el.className = 'count-item';
+                if (cfg.mode === 'tap' && !isModeB) el.classList.add('mode-c');
+                el.style.width = `${metrics.itemSize}px`;
+                el.style.height = `${metrics.itemSize}px`;
+                el.style.left = `${item.x}px`;
+                el.style.top = `${item.y}px`;
+                el.appendChild(createSubjectVisual(item.subject, metrics.itemSize));
+
+                const badge = document.createElement('div');
+                badge.className = 'tap-num-badge';
+                const bSz = mini ? Math.max(10, Math.round(metrics.itemSize * 0.42)) : clamp(Math.round(metrics.itemSize * 0.34), 22, 34);
+                badge.style.minWidth = `${bSz}px`;
+                badge.style.height = `${bSz}px`;
+                badge.style.fontSize = `${Math.round(bSz * 0.62)}px`;
+                if (cfg.mode === 'tap' && isModeB && item.tapped && !item.autoGrayed && cfg.tapNumber && item.tapOrder > 0) {
+                    badge.textContent = item.tapOrder;
+                    el.classList.add('show-tap-num');
+                }
+                el.appendChild(badge);
+
+                if (cfg.mode === 'tap' && isModeB) {
+                    if (item.autoGrayed || (item.tapped && cfg.tapGrayout)) {
+                        el.classList.add('tapped-gray');
+                    }
+                    if (item.tapped || item.autoGrayed) {
+                        el.classList.add('tapped-locked');
+                    }
+                }
+
+                if (!mini && opts.attachItemEvents) {
+                    opts.attachItemEvents(el, item, badge, cfg);
+                }
+
+                root.appendChild(el);
+                itemEls.push({ item, el, badge });
+            });
+
+            if (mini) {
+                if (cfg.mode === 'move') {
+                    metrics.zones.forEach((z) => {
+                        const matching = itemEls.filter(x => x.item.typeIdx === z.subject.typeIdx);
+                        const sampleMoveCount = Math.min(matching.length, Math.max(1, Math.min(2, Math.floor(matching.length / 2) || 1)));
+                        const slotPos = getZoneSlotPositions(z, Math.max(sampleMoveCount, z.subject.count), metrics.itemSize, true);
+                        for (let k = 0; k < sampleMoveCount; k++) {
+                            const entry = matching[k];
+                            if (cfg.moveAlign === 'auto') {
+                                const sp = slotPos[k] || { x: z.x + 6 + k * (metrics.itemSize + 4), y: z.y + 12 };
+                                entry.el.style.left = `${sp.x}px`;
+                                entry.el.style.top = `${sp.y}px`;
+                            } else {
+                                const maxX = Math.max(z.x + 4, z.x + z.w - metrics.itemSize - 4);
+                                const maxY = Math.max(z.y + 10, z.y + z.h - metrics.itemSize - 4);
+                                const px = clamp(z.x + 8 + k * (metrics.itemSize * 1.15), z.x + 4, maxX);
+                                const py = clamp(z.y + 12 + (k % 2) * (metrics.itemSize * 0.4), z.y + 10, maxY);
+                                entry.el.style.left = `${px}px`;
+                                entry.el.style.top = `${py}px`;
+                            }
+                        }
+                    });
+                } else {
+                    const hasTapEffect = cfg.tapGrayout || (cfg.tapSound && cfg.tapSound !== 'none') || cfg.tapNumber;
+                    if (hasTapEffect) {
+                        const sampleTargets = [
+                            ...itemEls.filter(e => e.item.typeIdx === 0).slice(0, 2)
+                        ];
+                        for (let t = 1; t < cfg.itemTypes; t++) {
+                            const firstOfType = itemEls.find(e => e.item.typeIdx === t);
+                            if (firstOfType) sampleTargets.push(firstOfType);
+                        }
+                        const previewCounts = {};
+                        sampleTargets.forEach((entry) => {
+                            const tIdx = entry.item.typeIdx;
+                            previewCounts[tIdx] = (previewCounts[tIdx] || 0) + 1;
+                            if (cfg.tapGrayout) entry.el.classList.add('tapped-gray');
+                            if (cfg.tapNumber) {
+                                entry.badge.textContent = previewCounts[tIdx];
+                                entry.el.classList.add('show-tap-num');
+                            }
+                        });
+                    }
+                }
+            }
+
+            return { W, H, metrics, slotEls, zoneEls, itemEls };
+        }
+
+        // =====================================================
+        // 6. ゲーム進行 & ドラッグ / タップ / 横長数字パッド制御
+        // =====================================================
+        const gs = {
+            token: 0,
+            cfg: null,
+            q: null,
+            board: null,
+            index: 0,
+            total: 0,
+            firstTry: 0,
+            misses: 0,
+            missedThis: false,
+            answering: false,
+            activeSlotIdx: null,
+            tapCountsByType: {},
+            zoneOrderSeq: 0,
+            startTime: 0,
+            prevSig: '',
+            questionLogs: [],
+            currentMistakes: [],
+            recorded: false
+        };
+
+        const activeDrags = new Map();
+        let lastPlayW = 0;
+        let lastPlayH = 0;
+
+        function isItemBeingDragged(item) {
+            for (const d of activeDrags.values()) {
+                if (d.item === item) return true;
+            }
+            return false;
+        }
+
+        function clearActiveDrags() {
+            activeDrags.forEach((drag, pid) => {
+                try { drag.el.releasePointerCapture(pid); } catch (err) {}
+                drag.el.classList.remove('dragging', 'no-anim');
+            });
+            activeDrags.clear();
+            clearZoneHoverHighlight();
+        }
+
+        function later(fn, ms) {
+            const t = gs.token;
+            setTimeout(() => { if (t === gs.token) fn(); }, ms);
+        }
+
+        async function startGame() {
+            initAudio(true);
+            if (!customIllustsLoaded) {
+                await customIllustsReadyPromise;
+            }
+            loadSettings();
+            gs.token++;
+            gs.cfg = getModeCfg();
+            if ((gs.cfg.mode === 'move' && gs.cfg.moveVoice) || (gs.cfg.mode === 'tap' && gs.cfg.tapSound === 'voice')) {
+                initSpeech();
+            }
+            gs.index = 0;
+            gs.total = gs.cfg.questionCount;
+            gs.firstTry = 0;
+            gs.misses = 0;
+            gs.startTime = Date.now();
+            gs.prevSig = '';
+            gs.questionLogs = [];
+            gs.currentMistakes = [];
+            gs.recorded = false;
+            document.getElementById('btn-play-back').style.display = gs.cfg.showBackButton ? 'inline-flex' : 'none';
+            showScreen('play-screen');
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if (gs.index >= gs.total) { finishGame(); return; }
+            closeNumpad();
+            clearActiveDrags();
+            stopVoicePlayback();
+            gs.index++;
+            gs.q = buildQuestion(gs.prevSig, gs.cfg);
+            gs.prevSig = gs.q.answerSubjects.map(s => `${s.id}:${s.count}`).join('|');
+            gs.missedThis = false;
+            gs.currentMistakes = [];
+            gs.answering = false;
+            gs.activeSlotIdx = null;
+            gs.tapCountsByType = {};
+            gs.zoneOrderSeq = 0;
+
+            document.getElementById('play-progress').textContent = `${gs.index} / ${gs.total}`;
+            renderPlay(false);
+        }
+
+        function renderPlay(isResize = false) {
+            if (!gs.q || !gs.cfg) return;
+            const stage = document.getElementById('play-stage');
+            const reopenSlotIdx = isResize ? gs.activeSlotIdx : null;
+            closeNumpad();
+            clearActiveDrags();
+            lastPlayW = stage.clientWidth;
+            lastPlayH = stage.clientHeight;
+            document.getElementById('btn-play-back').style.display = gs.cfg.showBackButton ? 'inline-flex' : 'none';
+            gs.board = renderBoard(stage, gs.q, gs.cfg, {
+                mini: false,
+                isResize,
+                onOpenPad: openNumpadForSlot,
+                attachItemEvents: attachItemEvents
+            });
+            if (isResize && gs.cfg.mode === 'move' && gs.board && gs.cfg.moveAlign === 'auto') {
+                gs.board.zoneEls.forEach((_, zIdx) => {
+                    layoutZoneAutoItems(zIdx);
+                });
+            }
+            if (isResize && reopenSlotIdx !== null && gs.board && !gs.q.solvedSlots[reopenSlotIdx]) {
+                const slot = gs.board.slotEls[reopenSlotIdx];
+                if (slot) openNumpadForSlot(reopenSlotIdx, slot.pair, slot.box, true);
+            }
+        }
+
+        function attachItemEvents(el, item, badge, cfg) {
+            if (cfg.mode === 'move') {
+                el.addEventListener('pointerdown', (e) => {
+                    if (gs.answering) return;
+                    if (gs.activeSlotIdx !== null) return;
+                    if (activeDrags.has(e.pointerId)) return;
+                    if (!cfg.moveMultiDrag && activeDrags.size > 0) return;
+                    if (isItemBeingDragged(item)) return;
+                    e.preventDefault();
+                    initAudio();
+
+                    const drag = {
+                        pointerId: e.pointerId,
+                        el,
+                        item,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        origX: item.x,
+                        origY: item.y,
+                        origZone: item.zone
+                    };
+                    activeDrags.set(e.pointerId, drag);
+
+                    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+                    el.classList.add('dragging', 'no-anim');
+                });
+
+                el.addEventListener('pointermove', (e) => {
+                    const drag = activeDrags.get(e.pointerId);
+                    if (!drag) return;
+                    e.preventDefault();
+                    const dx = e.clientX - drag.startX;
+                    const dy = e.clientY - drag.startY;
+                    const nx = drag.origX + dx;
+                    const ny = drag.origY + dy;
+                    drag.item.x = nx;
+                    drag.item.y = ny;
+                    drag.el.style.left = `${nx}px`;
+                    drag.el.style.top = `${ny}px`;
+
+                    updateZoneHoverHighlights();
+                });
+
+                const endDrag = (e) => {
+                    const drag = activeDrags.get(e.pointerId);
+                    if (!drag) return;
+                    activeDrags.delete(e.pointerId);
+
+                    try { drag.el.releasePointerCapture(e.pointerId); } catch (err) {}
+                    drag.el.classList.remove('dragging', 'no-anim');
+                    handleMoveDrop(drag);
+                    updateZoneHoverHighlights();
+                };
+
+                el.addEventListener('pointerup', endDrag);
+                el.addEventListener('pointercancel', endDrag);
+            } else if (isTapModeB(cfg)) {
+                el.addEventListener('pointerdown', (e) => {
+                    if (gs.answering) return;
+                    if (gs.activeSlotIdx !== null) return;
+                    e.preventDefault();
+                    initAudio();
+
+                    if (item.tapped || item.autoGrayed) return;
+                    item.tapped = true;
+                    const typeIdx = item.typeIdx;
+                    const nextOrder = (gs.tapCountsByType[typeIdx] || 0) + 1;
+                    gs.tapCountsByType[typeIdx] = nextOrder;
+                    item.tapOrder = nextOrder;
+
+                    if (cfg.tapGrayout) el.classList.add('tapped-gray');
+                    el.classList.add('tapped-locked');
+
+                    if (cfg.tapNumber) {
+                        badge.textContent = item.tapOrder;
+                        el.classList.add('show-tap-num');
+                    }
+                    if (cfg.tapSound === 'voice') {
+                        speakNumber(item.tapOrder);
+                    } else if (cfg.tapSound === 'sfx') {
+                        playSound('step', true);
+                    }
+                });
+            }
+        }
+
+        function getItemCenter(item) {
+            const sz = gs.board ? gs.board.metrics.itemSize : 80;
+            return { cx: item.x + sz / 2, cy: item.y + sz / 2, sz };
+        }
+
+        function findZoneAtPoint(cx, cy) {
+            if (!gs.board) return null;
+            for (const z of gs.board.zoneEls) {
+                const r = z.rect;
+                if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) {
+                    return z;
+                }
+            }
+            return null;
+        }
+
+        function updateZoneHoverHighlights() {
+            if (!gs.board) return;
+            const zoneStatus = new Map();
+            activeDrags.forEach((drag) => {
+                const { cx, cy } = getItemCenter(drag.item);
+                const hit = findZoneAtPoint(cx, cy);
+                if (!hit) return;
+                const isMatch = drag.item.typeIdx === hit.rect.subject.typeIdx;
+                const prev = zoneStatus.get(hit);
+                if (!isMatch) {
+                    zoneStatus.set(hit, 'ng');
+                } else if (prev !== 'ng') {
+                    zoneStatus.set(hit, 'ok');
+                }
+            });
+            gs.board.zoneEls.forEach(z => {
+                z.el.classList.remove('hover-ok', 'hover-ng');
+                const st = zoneStatus.get(z);
+                if (st === 'ok') z.el.classList.add('hover-ok');
+                else if (st === 'ng') z.el.classList.add('hover-ng');
+            });
+        }
+
+        function clearZoneHoverHighlight() {
+            if (!gs.board) return;
+            gs.board.zoneEls.forEach(z => z.el.classList.remove('hover-ok', 'hover-ng'));
+        }
+
+        function layoutZoneAutoItems(zoneIdx) {
+            if (!gs.board) return;
+            const zInfo = gs.board.zoneEls[zoneIdx];
+            if (!zInfo) return;
+            const zoneItems = gs.board.itemEls
+                .filter(e => e.item.zone === zoneIdx && !isItemBeingDragged(e.item))
+                .sort((a, b) => (a.item.zoneOrder || 0) - (b.item.zoneOrder || 0));
+            const slots = getZoneSlotPositions(zInfo.rect, Math.max(zoneItems.length, zInfo.rect.subject.count), gs.board.metrics.itemSize, false);
+            zoneItems.forEach((entry, idx) => {
+                const pos = slots[idx] || { x: zInfo.rect.x + 8, y: zInfo.rect.y + 28 };
+                entry.item.relScope = 'zone_auto';
+                entry.item.x = pos.x;
+                entry.item.y = pos.y;
+                entry.el.style.left = `${pos.x}px`;
+                entry.el.style.top = `${pos.y}px`;
+            });
+        }
+
+        function handleMoveDrop(drag) {
+            if (!gs.board || !gs.cfg) return;
+            const m = gs.board.metrics;
+            const { cx, cy, sz } = getItemCenter(drag.item);
+            const hitZone = findZoneAtPoint(cx, cy);
+
+            if (hitZone) {
+                const targetIdx = hitZone.rect.index;
+                const isMatch = drag.item.typeIdx === hitZone.rect.subject.typeIdx;
+
+                if (!isMatch) {
+                    playSound('reject', gs.cfg.moveSound);
+                    drag.item.zone = drag.origZone;
+                    drag.item.x = drag.origX;
+                    drag.item.y = drag.origY;
+                    drag.el.style.left = `${drag.origX}px`;
+                    drag.el.style.top = `${drag.origY}px`;
+                    if (drag.origZone !== null && gs.cfg.moveAlign === 'auto') {
+                        layoutZoneAutoItems(drag.origZone);
+                    }
+                    return;
+                }
+
+                const enteredNewly = drag.origZone !== targetIdx;
+                drag.item.zone = targetIdx;
+                if (enteredNewly) {
+                    drag.item.zoneOrder = ++gs.zoneOrderSeq;
+                }
+
+                if (drag.origZone !== null && drag.origZone !== targetIdx && gs.cfg.moveAlign === 'auto') {
+                    layoutZoneAutoItems(drag.origZone);
+                }
+
+                if (gs.cfg.moveAlign === 'auto') {
+                    layoutZoneAutoItems(targetIdx);
+                } else {
+                    const inner = getZoneManualInnerBox(hitZone.rect);
+                    const clampedX = clamp(drag.item.x, inner.x, Math.max(inner.x, inner.x + inner.w - sz));
+                    const clampedY = clamp(drag.item.y, inner.y, Math.max(inner.y, inner.y + inner.h - sz));
+                    drag.item.x = clampedX;
+                    drag.item.y = clampedY;
+                    drag.el.style.left = `${clampedX}px`;
+                    drag.el.style.top = `${clampedY}px`;
+                    saveRelPos(drag.item, inner, sz, 'zone');
+                }
+
+                if (enteredNewly) {
+                    const countInZone = gs.q.items.filter(it => it.zone === targetIdx).length;
+                    if (gs.cfg.moveVoice) {
+                        speakNumber(countInZone);
+                    } else if (gs.cfg.moveSound) {
+                        playSound('place', true);
+                    }
+                }
+                return;
+            }
+
+            const prevZone = drag.origZone;
+            drag.item.zone = null;
+            drag.item.zoneOrder = 0;
+            if (prevZone !== null && gs.cfg.moveAlign === 'auto') {
+                layoutZoneAutoItems(prevZone);
+            }
+
+            const workBox = getWorkAreaBox(gs.board.W, gs.board.H, m);
+            const maxX = Math.max(workBox.x, workBox.x + workBox.w - sz);
+            const maxY = Math.max(workBox.y, workBox.y + workBox.h - sz);
+            const stayX = clamp(drag.item.x, workBox.x, maxX);
+            const stayY = clamp(drag.item.y, workBox.y, maxY);
+
+            drag.item.x = stayX;
+            drag.item.y = stayY;
+            drag.el.style.left = `${stayX}px`;
+            drag.el.style.top = `${stayY}px`;
+            saveRelPos(drag.item, workBox, sz, 'work');
+        }
+
+        // --- 数字パッド表示（回答枠のとなりに横長で、重ならない配置） ---
+        function openNumpadForSlot(slotIdx, pairEl, boxEl, forceOpen = false) {
+            if (gs.answering || !gs.cfg) return;
+            if (!forceOpen && activeDrags.size > 0) return;
+            if (!gs.q || gs.q.solvedSlots[slotIdx]) return;
+            initAudio();
+
+            if (!forceOpen && gs.activeSlotIdx === slotIdx) {
+                closeNumpad();
+                return;
+            }
+
+            gs.activeSlotIdx = slotIdx;
+            if (gs.board) {
+                gs.board.slotEls.forEach((s, i) => {
+                    s.pair.classList.toggle('active-slot', i === slotIdx);
+                    s.box.classList.toggle('active', i === slotIdx);
+                });
+            }
+
+            buildAndPositionHorizontalNumpad(pairEl);
+
+            document.getElementById('pad-backdrop').classList.add('active');
+            document.getElementById('numpad-panel').classList.add('active');
+        }
+
+        function closeNumpad() {
+            gs.activeSlotIdx = null;
+            document.getElementById('pad-backdrop').classList.remove('active');
+            document.getElementById('numpad-panel').classList.remove('active');
+            if (gs.board) {
+                gs.board.slotEls.forEach(s => {
+                    s.pair.classList.remove('active-slot');
+                    s.box.classList.remove('active');
+                });
+            }
+        }
+
+        function buildAndPositionHorizontalNumpad(pairEl) {
+            const panel = document.getElementById('numpad-panel');
+            const grid = document.getElementById('numpad-grid');
+            grid.innerHTML = '';
+
+            const minV = gs.cfg.padMin;
+            const maxV = gs.cfg.padMax;
+            const nums = [];
+            for (let n = minV; n <= maxV; n++) nums.push(n);
+            const count = nums.length;
+
+            const W = window.innerWidth;
+            const H = window.innerHeight;
+            const margin = 10;
+            const gapBetweenSlotAndPad = 10;
+
+            const pairRect = pairEl.getBoundingClientRect();
+            const isTapMode = gs.cfg.mode === 'tap';
+            const tapAtTop = isTapMode && gs.cfg.tapPos === 'top';
+
+            // 他の回答欄に重なってもよいので、タップした回答枠自身の左右端から空き幅を計算（右側表示を基本とする）
+            const rightAvail = W - pairRect.right - gapBetweenSlotAndPad - margin;
+            const leftAvail = pairRect.left - gapBetweenSlotAndPad - margin;
+
+            const btnGap = 8;
+            const panelChrome = 30; // padding 12*2 + border 3*2
+            const maxBtnSize = clamp(Math.round(Math.min(W, H) * 0.088), 58, 70);
+            const comfortBtn = 48;
+            const minAcceptableBtn = 40;
+
+            // 視認しやすい5個区切り・横長配列を優先しつつ、必要に応じて1行も検討
+            const rowChoices = count <= 6 ? [1, 2] : (count <= 14 ? [2, 1, 3] : [2, 3, 4]);
+
+            // タップモード時のイラスト領域境界（上配置なら下側・下配置なら上側へのはみ出しを抑える）
+            const fieldBox = gs.board && gs.board.metrics.fieldBox;
+            const fieldTop = fieldBox ? fieldBox.y : pairRect.bottom + 10;
+            const fieldBottom = fieldBox ? (fieldBox.y + fieldBox.h) : pairRect.top - 10;
+            const backRect = document.getElementById('btn-play-back').getBoundingClientRect();
+            const progRect = document.getElementById('play-progress').getBoundingClientRect();
+            const headerMaxBot = Math.max(
+                backRect.width > 0 ? backRect.bottom : 0,
+                progRect.width > 0 ? progRect.bottom : 0
+            );
+            const topSafeLine = headerMaxBot > 0 ? Math.max(margin, headerMaxBot + 8) : margin;
+
+            const evalSide = (side) => {
+                const availW = side === 'right' ? rightAvail : leftAvail;
+                if (availW < 110) return null;
+                let sideBest = null;
+
+                for (const rows of rowChoices) {
+                    const cols = Math.ceil(count / rows);
+                    if (cols < rows) continue;
+
+                    const maxBtnByW = Math.floor((availW - panelChrome - (cols - 1) * btnGap) / cols);
+                    const noIntrudeMaxH = isTapMode
+                        ? (tapAtTop ? Math.max(60, (fieldTop - 2) - topSafeLine) : Math.max(60, H - margin - (fieldBottom + 2)))
+                        : H * 0.38;
+                    const maxBtnNoIntrude = Math.floor((noIntrudeMaxH - panelChrome - (rows - 1) * btnGap) / rows);
+                    const maxBtnLooseH = Math.floor((H * 0.44 - panelChrome - (rows - 1) * btnGap) / rows);
+
+                    let btnSize = Math.min(maxBtnSize, maxBtnByW, maxBtnNoIntrude);
+                    if (isTapMode && btnSize < comfortBtn) {
+                        const looseSize = Math.min(maxBtnSize, maxBtnByW, maxBtnLooseH);
+                        if (looseSize > btnSize) btnSize = looseSize;
+                    }
+
+                    if (btnSize >= minAcceptableBtn) {
+                        const padW = cols * btnSize + (cols - 1) * btnGap + panelChrome;
+                        const padH = rows * btnSize + (rows - 1) * btnGap + panelChrome;
+                        const x = side === 'right'
+                            ? pairRect.right + gapBetweenSlotAndPad
+                            : pairRect.left - gapBetweenSlotAndPad - padW;
+
+                        let y;
+                        if (isTapMode) {
+                            if (tapAtTop) {
+                                const upperLimitY = (fieldTop - 2) - padH;
+                                const maxY = upperLimitY >= topSafeLine ? upperLimitY : (H - padH - margin);
+                                y = clamp(pairRect.top, topSafeLine, Math.max(topSafeLine, maxY));
+                            } else {
+                                const maxY = H - padH - margin;
+                                const minSafeY = Math.min(fieldBottom + 2, maxY);
+                                y = clamp(pairRect.top + pairRect.height / 2 - padH / 2, minSafeY, maxY);
+                            }
+                        } else {
+                            const headerOverlapTop = (
+                                (x < backRect.right + 8 && backRect.width > 0) ||
+                                (x + padW > progRect.left - 8 && progRect.width > 0)
+                            ) ? Math.max(backRect.bottom, progRect.bottom) + 8 : margin;
+
+                            const minY = Math.max(margin, headerOverlapTop);
+                            const maxY = H - padH - margin;
+                            y = clamp(pairRect.top + pairRect.height / 2 - padH / 2, minY, Math.max(minY, maxY));
+                        }
+
+                        const upperIntrusion = isTapMode
+                            ? (tapAtTop ? Math.max(0, (y + padH) - fieldTop) : Math.max(0, fieldBottom - y))
+                            : Math.max(0, (y + padH) - (gs.board?.metrics.workTop ?? pairRect.bottom));
+                        const candidate = { side, cols, rows, btnSize, padW, padH, x, y, upperIntrusion };
+
+                        if (!sideBest) {
+                            sideBest = candidate;
+                        } else {
+                            const bestClean = sideBest.upperIntrusion <= 4;
+                            const candClean = candidate.upperIntrusion <= 4;
+                            if (candClean && !bestClean) {
+                                sideBest = candidate;
+                            } else if (candClean === bestClean) {
+                                if (candidate.btnSize >= sideBest.btnSize + 4) {
+                                    sideBest = candidate;
+                                } else if (!candClean && candidate.upperIntrusion < sideBest.upperIntrusion - 6 && candidate.btnSize >= comfortBtn) {
+                                    sideBest = candidate;
+                                }
+                            }
+                        }
+                    }
+                }
+                return sideBest;
+            };
+
+            const rightBest = evalSide('right');
+            const leftBest = evalSide('left');
+            let bestLayout = rightBest;
+
+            if (!rightBest) {
+                bestLayout = leftBest;
+            } else if (leftBest) {
+                const leftMuchCleaner = rightBest.upperIntrusion > leftBest.upperIntrusion + 20 && leftBest.upperIntrusion <= 12;
+                const rightTooCramped = rightBest.btnSize < comfortBtn && leftBest.btnSize >= rightBest.btnSize + 8;
+                const leftMuchBigger = rightBest.btnSize < 54 && leftBest.btnSize >= rightBest.btnSize + 14;
+                if (leftMuchCleaner || rightTooCramped || leftMuchBigger) {
+                    bestLayout = leftBest;
+                }
+            }
+
+            // 画面が極端に狭い縦長スマホ等でのフォールバック（必ず横長＆タップ枠に被らない）
+            if (!bestLayout) {
+                const rows = count <= 5 ? 1 : (count <= 14 ? 2 : 3);
+                const cols = Math.ceil(count / rows);
+                const maxAvailW = W - margin * 2;
+                const btnSize = clamp(Math.floor((maxAvailW - panelChrome - (cols - 1) * btnGap) / cols), 40, 62);
+                const padW = cols * btnSize + (cols - 1) * btnGap + panelChrome;
+                const padH = rows * btnSize + (rows - 1) * btnGap + panelChrome;
+
+                const idealX = clamp(pairRect.left + pairRect.width / 2 - padW / 2, margin, W - padW - margin);
+                const y = isTapMode
+                    ? (tapAtTop
+                        ? clamp(pairRect.bottom + 8, topSafeLine, H - padH - margin)
+                        : clamp(pairRect.top - 8 - padH, margin, H - padH - margin))
+                    : clamp(pairRect.bottom + 10, margin, H - padH - margin);
+
+                bestLayout = { cols, rows, btnSize, padW, padH, x: idealX, y };
+            }
+
+            grid.style.gridTemplateColumns = `repeat(${bestLayout.cols}, ${bestLayout.btnSize}px)`;
+            grid.style.gap = `${btnGap}px`;
+
+            nums.forEach(n => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'numpad-btn';
+                b.style.width = `${bestLayout.btnSize}px`;
+                b.style.height = `${bestLayout.btnSize}px`;
+                b.style.fontSize = `${Math.round(bestLayout.btnSize * 0.48)}px`;
+                b.textContent = n;
+                b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    onNumpadSelect(n);
+                });
+                grid.appendChild(b);
+            });
+
+            panel.style.left = `${Math.round(bestLayout.x)}px`;
+            panel.style.top = `${Math.round(bestLayout.y)}px`;
+        }
+
+        function onNumpadSelect(chosenNum) {
+            if (gs.answering || gs.activeSlotIdx === null || !gs.q || !gs.cfg) return;
+            const slotIdx = gs.activeSlotIdx;
+            const targetSub = gs.q.answerSubjects[slotIdx];
+            const slotEl = gs.board.slotEls[slotIdx];
+
+            closeNumpad();
+            gs.answering = true;
+
+            if (chosenNum === targetSub.count) {
+                gs.q.solvedSlots[slotIdx] = true;
+                gs.q.enteredCounts[slotIdx] = chosenNum;
+                slotEl.box.textContent = chosenNum;
+                slotEl.box.classList.remove('empty-mark', 'active');
+                slotEl.box.classList.add('solved');
+                slotEl.pair.classList.add('solved-slot');
+
+                // Bモードのとき、正解した種類のイラストを自動でグレーアウト＆ロック（Cのときは一切何もしない）
+                if (isTapModeB(gs.cfg)) {
+                    markTypeSolvedGray(targetSub.typeIdx);
+                }
+
+                const allSolved = gs.q.solvedSlots.every(Boolean);
+                if (allSolved) {
+                    if (!gs.missedThis) gs.firstTry++;
+                    gs.questionLogs.push({
+                        qIndex: gs.index,
+                        modeLabel: getModeLabel(gs.cfg),
+                        subjects: gs.q.answerSubjects.map(s => `${s.name}:${s.count}`).join(' / '),
+                        firstTry: !gs.missedThis,
+                        mistakes: [...gs.currentMistakes]
+                    });
+                    playSound('correct');
+                    showFeedback('fb-circle');
+                    later(nextQuestion, 1250);
+                } else {
+                    playSound('sub_correct');
+                    showFeedback('fb-circle', 320);
+                    later(() => { gs.answering = false; }, 380);
+                }
+            } else {
+                gs.missedThis = true;
+                gs.misses++;
+                gs.currentMistakes.push({
+                    subject: targetSub.name,
+                    expected: targetSub.count,
+                    chosen: chosenNum
+                });
+
+                playSound('wrong');
+                showFeedback('fb-cross', 450);
+                slotEl.pair.classList.remove('shake-slot');
+                void slotEl.pair.offsetWidth;
+                slotEl.pair.classList.add('shake-slot');
+
+                if (gs.cfg.mode === 'tap') {
+                    resetTapMarks(targetSub.typeIdx);
+                }
+
+                later(() => {
+                    slotEl.pair.classList.remove('shake-slot');
+                    gs.answering = false;
+                }, 480);
+            }
+        }
+
+        function markTypeSolvedGray(typeIdx) {
+            if (!gs.q || !gs.board) return;
+            gs.board.itemEls.forEach(({ item, el, badge }) => {
+                if (item.typeIdx === typeIdx) {
+                    item.tapped = true;
+                    item.autoGrayed = true;
+                    item.tapOrder = 0;
+                    el.classList.add('tapped-gray', 'tapped-locked');
+                    el.classList.remove('show-tap-num');
+                    badge.textContent = '';
+                }
+            });
+            if (gs.tapCountsByType) {
+                gs.tapCountsByType[typeIdx] = 0;
+            }
+        }
+
+        function resetTapMarks(targetTypeIdx) {
+            if (!gs.q || !gs.board || !gs.cfg || !isTapModeB(gs.cfg)) return;
+            gs.board.itemEls.forEach(({ item, el, badge }) => {
+                // 該当の種類（未正解）のみグレーアウトとカウントを解除し、他の種類は維持する
+                if (targetTypeIdx !== undefined && item.typeIdx !== targetTypeIdx) return;
+                if (gs.q.solvedSlots[item.typeIdx]) return;
+                item.tapped = false;
+                item.autoGrayed = false;
+                item.tapOrder = 0;
+                el.classList.remove('tapped-gray', 'tapped-locked', 'show-tap-num');
+                badge.textContent = '';
+            });
+            if (targetTypeIdx !== undefined) {
+                if (gs.tapCountsByType && !gs.q.solvedSlots[targetTypeIdx]) {
+                    gs.tapCountsByType[targetTypeIdx] = 0;
+                }
+            } else {
+                Object.keys(gs.tapCountsByType || {}).forEach((k) => {
+                    if (!gs.q.solvedSlots[Number(k)]) {
+                        gs.tapCountsByType[k] = 0;
+                    }
+                });
+            }
+        }
+
+        function showFeedback(id, dur = 420) {
+            const el = document.getElementById(id);
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        function finishGame() {
+            saveSessionHistory(true);
+            playSound('fanfare');
+            gs.token++;
+            gs.answering = false;
+            clearActiveDrags();
+            stopVoicePlayback();
+            closeNumpad();
+            showScreen('home-screen');
+        }
+
+        function exitToHome() {
+            if (document.getElementById('play-screen').classList.contains('active')) {
+                saveSessionHistory(false);
+            }
+            gs.token++;
+            gs.answering = false;
+            clearActiveDrags();
+            stopVoicePlayback();
+            closeNumpad();
+            showScreen('home-screen');
+        }
+
+        // =====================================================
+        // 7. 履歴管理（AppHistory連携）
+        // =====================================================
+        function loadHistory() {
+            if (window.AppHistory) return AppHistory.load('kazoeyou');
+            try { return JSON.parse(localStorage.getItem('kazoeyou_history') || '[]'); } catch (e) { return []; }
+        }
+
+        function saveSessionHistory(completed) {
+            if (gs.recorded || !gs.cfg) return;
+            if (!completed && gs.questionLogs.length === 0 && gs.currentMistakes.length === 0) return;
+            gs.recorded = true;
+
+            const logs = [...gs.questionLogs];
+            if (!completed && gs.q && gs.currentMistakes.length > 0) {
+                logs.push({
+                    qIndex: gs.index,
+                    modeLabel: getModeLabel(gs.cfg),
+                    subjects: gs.q.answerSubjects.map(s => `${s.name}:${s.count}`).join(' / '),
+                    firstTry: false,
+                    mistakes: [...gs.currentMistakes]
+                });
+            }
+
+            const modeLabel = getModeLabel(gs.cfg);
+            const dur = Math.max(1, Math.round((Date.now() - gs.startTime) / 1000));
+            const answered = gs.questionLogs.length;
+
+            const rec = {
+                date: new Date().toLocaleString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                completed,
+                modeLabel,
+                range: `${gs.cfg.minCount}〜${gs.cfg.maxCount}`,
+                types: `${gs.cfg.itemTypes}種(答${gs.cfg.answerTypes})`,
+                firstTry: gs.firstTry,
+                answered,
+                total: gs.total,
+                misses: gs.misses,
+                duration: dur,
+                logs
+            };
+
+            if (window.AppHistory) {
+                AppHistory.save('kazoeyou', {
+                    result: {
+                        total: gs.total,
+                        correct: gs.firstTry,
+                        miss: gs.misses,
+                        perfect: completed && gs.misses === 0 && gs.firstTry === gs.total,
+                        durationSec: dur
+                    },
+                    settings: {
+                        'モード': modeLabel,
+                        '範囲': `${gs.cfg.minCount}〜${gs.cfg.maxCount}`,
+                        '種類': `${gs.cfg.itemTypes}種(答${gs.cfg.answerTypes})`,
+                        '配置': gs.cfg.layout === 'aligned' ? '整列' : 'ランダム'
+                    },
+                    details: logs.map(lg => ({
+                        q: lg.subjects,
+                        ok: !!lg.firstTry,
+                        miss: (lg.mistakes || []).map(m => `${m.subject}→${m.chosen}(正:${m.expected})`),
+                        qIndex: lg.qIndex,
+                        firstTry: lg.firstTry,
+                        mistakes: lg.mistakes
+                    })),
+                    extra: rec
+                });
+            } else {
+                const list = loadHistory();
+                list.unshift(rec);
+                if (list.length > 50) list.length = 50;
+                try { localStorage.setItem('kazoeyou_history', JSON.stringify(list)); } catch (e) {}
+            }
+        }
+
+        let currentHistoryFilter = 'all';
+
+        function openHistory() {
+            renderHistoryView();
+            showScreen('history-screen');
+        }
+
+        function renderHistoryView() {
+            const summaryEl = document.getElementById('history-summary');
+            const filterBar = document.getElementById('history-filter-bar');
+            const list = document.getElementById('history-list');
+            summaryEl.innerHTML = '';
+            list.innerHTML = '';
+
+            const recs = loadHistory();
+            if (recs.length === 0) {
+                filterBar.style.display = 'none';
+                list.innerHTML = '<div class="empty">まだ履歴がありません</div>';
+                return;
+            }
+
+            filterBar.style.display = 'flex';
+            const totalPlays = recs.length;
+            let totalAnswered = 0;
+            let totalFirstTry = 0;
+            let totalDuration = 0;
+
+            recs.forEach(r => {
+                const isV1 = Number(r.v) >= 1;
+                const ans = isV1 ? (r.extra?.answered ?? r.result?.total ?? 0) : (r.answered ?? r.total ?? 0);
+                const first = isV1 ? (r.result?.correct ?? 0) : (r.firstTry ?? 0);
+                const dur = isV1 ? (r.result?.durationSec ?? r.extra?.duration ?? 0) : (r.duration ?? 0);
+                totalAnswered += ans;
+                totalFirstTry += first;
+                if (dur) totalDuration += dur;
+            });
+
+            const rate = totalAnswered > 0 ? Math.round((totalFirstTry / totalAnswered) * 100) : 0;
+            const avgSec = totalAnswered > 0 ? (totalDuration / totalAnswered).toFixed(1) : '—';
+
+            summaryEl.innerHTML = `
+                <div class="history-summary-card">
+                    <div class="summary-grid">
+                        <div class="stat-box"><div class="stat-label">累計プレイ</div><div class="stat-value">${totalPlays}回</div></div>
+                        <div class="stat-box"><div class="stat-label">解いた問題数</div><div class="stat-value">${totalAnswered}問</div></div>
+                        <div class="stat-box"><div class="stat-label">一発正答率</div><div class="stat-value accent">${rate}%</div></div>
+                        <div class="stat-box"><div class="stat-label">1問あたり平均</div><div class="stat-value">${avgSec}秒</div></div>
+                    </div>
+                </div>`;
+
+            const filtered = currentHistoryFilter === 'all'
+                ? recs
+                : recs.filter(r => {
+                    const m = Number(r.v) >= 1 ? (r.settings?.['モード'] || r.extra?.modeLabel || '') : (r.modeLabel || '');
+                    return m === currentHistoryFilter;
+                });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty">該当する履歴がありません</div>';
+                return;
+            }
+
+            filtered.forEach(r => {
+                const isV1 = Number(r.v) >= 1;
+                const first = isV1 ? (r.result?.correct ?? 0) : (r.firstTry ?? 0);
+                const total = isV1 ? (r.result?.total ?? 0) : (r.total ?? 0);
+                const ans = isV1 ? (r.extra?.answered ?? total) : (r.answered ?? total);
+                const isCompleted = isV1 ? (r.extra ? r.extra.completed !== false : true) : (r.completed !== false);
+                const misses = isV1 ? (r.result?.miss ?? 0) : (r.misses ?? 0);
+                const dur = isV1 ? (r.result?.durationSec ?? r.extra?.duration ?? 0) : (r.duration ?? 0);
+                const modeLabel = isV1 ? (r.settings?.['モード'] || r.extra?.modeLabel || '') : (r.modeLabel || '');
+                const rangeStr = isV1 ? (r.settings?.['範囲'] || r.extra?.range || '') : (r.range || '');
+                const typesStr = isV1 ? (r.settings?.['種類'] || r.extra?.types || '') : (r.types || '');
+                const dateStr = (isV1 && r.ts && window.AppHistory) ? AppHistory.formatDate(r.ts) : (r.date || '');
+
+                let badge = `<span class="h-badge clear">クリア</span>`;
+                if (!isCompleted) badge = `<span class="h-badge abort">中断（${ans}/${total}問）</span>`;
+                else if (misses === 0 && first === total && total > 0) badge = `<span class="h-badge perfect">💮 パーフェクト！</span>`;
+
+                const detailStr = [modeLabel, rangeStr ? `範囲 ${rangeStr}` : '', typesStr].filter(Boolean).join(' / ');
+                const subStr = [`ミス ${misses}回`, `${dur}秒`].join('・');
+
+                const logs = (isV1 && r.extra?.logs) ? r.extra.logs : (r.logs || []);
+                let logsHtml = '';
+                if (Array.isArray(logs) && logs.length > 0) {
+                    const chips = logs.map(lg => {
+                        if (lg.firstTry) {
+                            return `<span class="q-log-chip ok">⭕ 問${lg.qIndex}: ${lg.subjects}</span>`;
+                        } else {
+                            const mTxt = (lg.mistakes || []).map(m => `${m.subject}→${m.chosen}`).join('、');
+                            return `<span class="q-log-chip ng">❌ 問${lg.qIndex}: ${lg.subjects}${mTxt ? `（誤:${mTxt}）` : ''}</span>`;
+                        }
+                    }).join('');
+                    logsHtml = `<div class="h-q-logs">${chips}</div>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'history-item';
+                card.innerHTML = `
+                    <div class="h-top-row">
+                        <div class="h-meta">
+                            <div class="h-date-row"><span class="h-date">${dateStr}</span>${badge}</div>
+                            <div class="h-detail">${detailStr}</div>
+                        </div>
+                        <div class="h-score">
+                            <div class="h-score-main">${first} / ${total}問</div>
+                            <div class="h-score-sub">${subStr}</div>
+                        </div>
+                    </div>
+                    ${logsHtml}`;
+                list.appendChild(card);
+            });
+        }
+
+        // =====================================================
+        // 8. タブ別設定画面 & リアルタイムサンプルビュー
+        // =====================================================
+        function syncSettingUI() {
+            const m = appState.activeMode;
+            const cfg = getModeCfg(m);
+
+            document.querySelectorAll('#opt-mode-tabs .mode-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+            document.querySelectorAll('.mode-move-only').forEach(r => r.classList.toggle('hidden-row', m !== 'move'));
+            document.querySelectorAll('.mode-tap-only').forEach(r => r.classList.toggle('hidden-row', m !== 'tap'));
+
+            document.querySelectorAll('#opt-move-align .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.moveAlign));
+            document.querySelectorAll('#opt-tap-pos .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.tapPos));
+            document.querySelectorAll('#opt-tap-sound .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.tapSound));
+            document.querySelectorAll('#opt-layout .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.layout));
+            document.querySelectorAll('#opt-item-types .seg-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.value) === cfg.itemTypes));
+            document.querySelectorAll('#opt-answer-types .seg-btn').forEach(b => {
+                const v = Number(b.dataset.value);
+                b.classList.toggle('selected', v === cfg.answerTypes);
+                b.classList.toggle('disabled', v > cfg.itemTypes);
+            });
+            document.querySelectorAll('#opt-material .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.material));
+            document.querySelectorAll('#opt-prompt-format .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === cfg.promptFormat));
+
+            document.getElementById('opt-move-sound').checked = !!cfg.moveSound;
+            document.getElementById('opt-move-voice').checked = !!cfg.moveVoice;
+            document.getElementById('opt-move-multi-drag').checked = !!cfg.moveMultiDrag;
+            document.getElementById('opt-tap-grayout').checked = !!cfg.tapGrayout;
+            document.getElementById('opt-tap-number').checked = !!cfg.tapNumber;
+
+            document.getElementById('opt-min-count').value = cfg.minCount;
+            document.getElementById('val-min-count').textContent = `${cfg.minCount}個`;
+            document.getElementById('opt-max-count').value = cfg.maxCount;
+            document.getElementById('val-max-count').textContent = `${cfg.maxCount}個`;
+            document.getElementById('opt-pad-min').value = cfg.padMin;
+            document.getElementById('val-pad-min').textContent = cfg.padMin;
+            document.getElementById('opt-pad-max').value = cfg.padMax;
+            document.getElementById('val-pad-max').textContent = cfg.padMax;
+
+            document.getElementById('opt-questions').value = appState.common.questionCount;
+            document.getElementById('val-questions').textContent = `${appState.common.questionCount}問`;
+            document.getElementById('opt-back-btn').checked = appState.common.showBackButton;
+            document.getElementById('opt-sound').checked = appState.common.sound;
+            renderCustomIllustManager(cfg);
+        }
+
+        function renderCustomIllustManager(cfg = getModeCfg()) {
+            const countEl = document.getElementById('custom-illust-count');
+            const hintEl = document.getElementById('custom-empty-hint');
+            const listEl = document.getElementById('custom-illust-list');
+            if (!countEl || !hintEl || !listEl) return;
+
+            countEl.textContent = `${customIllusts.length}件`;
+            if (customIllusts.length === 0 && cfg.material === 'custom') {
+                hintEl.textContent = '※現在0件のため、シンプル図形で代用されます。イラストを追加してください';
+                hintEl.classList.add('warn');
+            } else {
+                hintEl.textContent = '※複数選択可。「追加イラスト」グループで出題できます';
+                hintEl.classList.remove('warn');
+            }
+
+            listEl.innerHTML = '';
+            if (customIllusts.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'custom-empty';
+                empty.textContent = '追加されたイラストはまだありません';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            customIllusts.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'custom-card';
+
+                const thumb = document.createElement('img');
+                thumb.className = 'custom-thumb';
+                thumb.src = item.src;
+                thumb.alt = item.name || '追加イラスト';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'custom-name-input';
+                nameInput.value = item.name || '';
+                nameInput.placeholder = '名前（お題用）';
+                nameInput.addEventListener('input', () => {
+                    item.name = nameInput.value.trim() || 'イラスト';
+                });
+                nameInput.addEventListener('change', async () => {
+                    item.name = nameInput.value.trim() || 'イラスト';
+                    nameInput.value = item.name;
+                    await saveCustomIllusts();
+                    updatePreview();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'custom-del-btn';
+                delBtn.textContent = '削除';
+                delBtn.addEventListener('click', async () => {
+                    customIllusts = customIllusts.filter(x => x.id !== item.id);
+                    await saveCustomIllusts();
+                    renderCustomIllustManager(getModeCfg());
+                    updatePreview();
+                });
+
+                row.appendChild(thumb);
+                row.appendChild(nameInput);
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        function buildPreviewQuestion(cfg) {
+            const pool = getMaterialPool(cfg.material);
+            const chosen = pool.slice(0, cfg.itemTypes);
+            while (chosen.length < cfg.itemTypes) {
+                chosen.push({ ...SIMPLE_SHAPES[chosen.length % SIMPLE_SHAPES.length], kind: 'svg' });
+            }
+            const midCount = Math.round((cfg.minCount + cfg.maxCount) / 2);
+            const subjects = chosen.map((s, idx) => ({
+                ...s,
+                typeIdx: idx,
+                count: idx === 0 ? midCount : clamp(cfg.minCount + idx, cfg.minCount, cfg.maxCount),
+                isAnswer: idx < cfg.answerTypes
+            }));
+            const items = [];
+            let uid = 0;
+            subjects.forEach(sub => {
+                for (let i = 0; i < sub.count; i++) {
+                    items.push({
+                        uid: uid++,
+                        typeIdx: sub.typeIdx,
+                        subject: sub,
+                        zone: null,
+                        x: 0,
+                        y: 0,
+                        tapped: false,
+                        tapOrder: 0,
+                        zoneOrder: 0
+                    });
+                }
+            });
+            const mixed = [];
+            const maxLen = Math.max(...subjects.map(s => s.count));
+            for (let k = 0; k < maxLen; k++) {
+                subjects.forEach(s => {
+                    const match = items.filter(it => it.typeIdx === s.typeIdx)[k];
+                    if (match) mixed.push(match);
+                });
+            }
+            return {
+                subjects,
+                answerSubjects: subjects.filter(s => s.isAnswer),
+                items: mixed,
+                solvedSlots: Array(cfg.answerTypes).fill(false),
+                enteredCounts: Array(cfg.answerTypes).fill(null)
+            };
+        }
+
+        function updatePreview() {
+            const pane = document.getElementById('setting-preview');
+            const view = document.getElementById('mini-view');
+            const stage = document.getElementById('mini-stage');
+            if (!pane || !view || !stage) return;
+
+            const aspect = window.innerWidth / window.innerHeight;
+            const availW = Math.max(120, pane.clientWidth - 10);
+            const availH = Math.max(100, pane.clientHeight - 10);
+            let w = availW;
+            let h = w / aspect;
+            if (h > availH) { h = availH; w = h * aspect; }
+            view.style.width = `${Math.floor(w)}px`;
+            view.style.height = `${Math.floor(h)}px`;
+
+            const cfg = getModeCfg();
+            const pq = buildPreviewQuestion(cfg);
+            renderBoard(stage, pq, cfg, { mini: true });
+
+            const badge = document.createElement('div');
+            badge.className = 'mini-pad-badge';
+            badge.textContent = `パッド ${cfg.padMin}〜${cfg.padMax}`;
+            stage.appendChild(badge);
+        }
+
+        async function openSetting() {
+            if (!customIllustsLoaded) {
+                await customIllustsReadyPromise;
+            }
+            loadSettings();
+            syncSettingUI();
+            showScreen('setting-screen');
+            setTimeout(updatePreview, 30);
+        }
+
+        // =====================================================
+        // 9. 確認ダイアログ & イベント接続
+        // =====================================================
+        let confirmAction = null;
+        function showConfirm(title, msg, okLabel, onOk) {
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-msg').textContent = msg;
+            document.getElementById('alert-ok').textContent = okLabel;
+            confirmAction = onOk;
+            document.getElementById('confirm-modal').classList.add('active');
+        }
+        document.getElementById('alert-cancel').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+            confirmAction = null;
+        });
+        document.getElementById('alert-ok').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+            const fn = confirmAction;
+            confirmAction = null;
+            if (fn) fn();
+        });
+
+        loadSettings();
+
+        document.getElementById('btn-start').addEventListener('click', startGame);
+
+        let setTapCount = 0, setTapTimer = null;
+        document.getElementById('btn-setting').addEventListener('click', () => {
+            setTapCount++;
+            clearTimeout(setTapTimer);
+            setTapTimer = setTimeout(() => { setTapCount = 0; }, 500);
+            if (setTapCount >= 3) { setTapCount = 0; openSetting(); }
+        });
+
+        let histTapCount = 0, histTapTimer = null;
+        document.getElementById('btn-history').addEventListener('click', () => {
+            histTapCount++;
+            clearTimeout(histTapTimer);
+            histTapTimer = setTimeout(() => { histTapCount = 0; }, 500);
+            if (histTapCount >= 3) { histTapCount = 0; openHistory(); }
+        });
+
+        document.getElementById('btn-play-back').addEventListener('click', exitToHome);
+        document.getElementById('btn-history-back').addEventListener('click', exitToHome);
+        document.getElementById('pad-backdrop').addEventListener('click', (e) => {
+            const pt = e.currentTarget._lastTouchPt;
+            e.currentTarget._lastTouchPt = null;
+            const hasClient = (typeof e.clientX === 'number' && typeof e.clientY === 'number') && (e.clientX !== 0 || e.clientY !== 0);
+            const cx = hasClient ? e.clientX : (pt ? pt.x : -1);
+            const cy = hasClient ? e.clientY : (pt ? pt.y : -1);
+            if (cx >= 0 && cy >= 0 && document.elementsFromPoint) {
+                const hitPair = document.elementsFromPoint(cx, cy).find(el => el.classList && el.classList.contains('prompt-pair'));
+                if (hitPair && !hitPair.classList.contains('solved-slot')) {
+                    hitPair.click();
+                    return;
+                }
+            }
+            closeNumpad();
+        });
+
+        document.getElementById('btn-history-clear').addEventListener('click', () => {
+            showConfirm('履歴の消去', 'すべての履歴を消去しますか？', '消去', () => {
+                if (window.AppHistory) AppHistory.clear('kazoeyou');
+                else try { localStorage.removeItem('kazoeyou_history'); } catch (e) {}
+                openHistory();
+            });
+        });
+
+        document.querySelectorAll('#history-filter .seg-btn').forEach(b => b.addEventListener('click', () => {
+            currentHistoryFilter = b.dataset.filter;
+            document.querySelectorAll('#history-filter .seg-btn').forEach(btn => btn.classList.toggle('selected', btn === b));
+            renderHistoryView();
+        }));
+
+        document.getElementById('btn-setting-done').addEventListener('click', () => {
+            saveSettings();
+            showScreen('home-screen');
+        });
+
+        // モードタブ切り替え
+        document.querySelectorAll('#opt-mode-tabs .mode-tab-btn').forEach(b => b.addEventListener('click', () => {
+            appState.activeMode = b.dataset.mode;
+            normalizeAllSettings();
+            syncSettingUI();
+            updatePreview();
+        }));
+
+        function bindModeSeg(id, key, parseNum = false) {
+            document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.addEventListener('click', () => {
+                const m = appState.activeMode;
+                appState.modes[m][key] = parseNum ? Number(b.dataset.value) : b.dataset.value;
+                if (key === 'tapSound' && b.dataset.value === 'voice') initSpeech();
+                normalizeAllSettings(key);
+                syncSettingUI();
+                updatePreview();
+            }));
+        }
+
+        bindModeSeg('opt-move-align', 'moveAlign');
+        bindModeSeg('opt-tap-pos', 'tapPos');
+        bindModeSeg('opt-tap-sound', 'tapSound');
+        bindModeSeg('opt-layout', 'layout');
+        bindModeSeg('opt-item-types', 'itemTypes', true);
+        bindModeSeg('opt-answer-types', 'answerTypes', true);
+        bindModeSeg('opt-material', 'material');
+        bindModeSeg('opt-prompt-format', 'promptFormat');
+
+        document.getElementById('btn-add-custom-illust').addEventListener('click', () => {
+            const input = document.getElementById('opt-custom-files');
+            if (input) input.click();
+        });
+
+        document.getElementById('opt-custom-files').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = '';
+            if (files.length === 0) return;
+
+            const results = await Promise.allSettled(files.map(f => compressCustomImageFile(f)));
+            const added = results.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+            if (added.length === 0) return;
+
+            customIllusts.push(...added);
+            appState.modes[appState.activeMode].material = 'custom';
+            await saveCustomIllusts();
+            saveSettings();
+            syncSettingUI();
+            updatePreview();
+        });
+
+        [
+            ['opt-min-count', 'minCount'],
+            ['opt-max-count', 'maxCount'],
+            ['opt-pad-min', 'padMin'],
+            ['opt-pad-max', 'padMax']
+        ].forEach(([id, key]) => {
+            document.getElementById(id).addEventListener('input', (e) => {
+                const m = appState.activeMode;
+                appState.modes[m][key] = parseInt(e.target.value, 10);
+                normalizeAllSettings(key);
+                syncSettingUI();
+                updatePreview();
+            });
+        });
+
+        document.getElementById('opt-questions').addEventListener('input', (e) => {
+            appState.common.questionCount = parseInt(e.target.value, 10);
+            normalizeAllSettings('questionCount');
+            syncSettingUI();
+        });
+
+        [
+            ['opt-move-sound', 'moveSound', false],
+            ['opt-move-voice', 'moveVoice', false],
+            ['opt-move-multi-drag', 'moveMultiDrag', false],
+            ['opt-tap-grayout', 'tapGrayout', true],
+            ['opt-tap-number', 'tapNumber', true]
+        ].forEach(([id, key, refreshPreview]) => {
+            document.getElementById(id).addEventListener('change', (e) => {
+                const m = appState.activeMode;
+                appState.modes[m][key] = e.target.checked;
+                if (key === 'moveVoice' && e.target.checked) initSpeech();
+                if (refreshPreview) updatePreview();
+            });
+        });
+
+        [
+            ['opt-back-btn', 'showBackButton'],
+            ['opt-sound', 'sound']
+        ].forEach(([id, key]) => {
+            document.getElementById(id).addEventListener('change', (e) => {
+                appState.common[key] = e.target.checked;
+                if (key === 'sound' && e.target.checked) playSound('sub_correct');
+            });
+        });
+
+        let resizeTimer = null;
+        function handleStageResize() {
+            setFillHeight();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (document.getElementById('play-screen').classList.contains('active') && !gs.answering) {
+                    const stage = document.getElementById('play-stage');
+                    if (stage.clientWidth !== lastPlayW || stage.clientHeight !== lastPlayH) {
+                        renderPlay(true);
+                    }
+                }
+                if (document.getElementById('setting-screen').classList.contains('active')) {
+                    updatePreview();
+                }
+            }, 40);
+        }
+        window.addEventListener('resize', handleStageResize);
+        if (window.ResizeObserver) {
+            const ro = new ResizeObserver(handleStageResize);
+            ro.observe(document.getElementById('play-stage'));
+        }
+    </script>
+</body>
+</html>
