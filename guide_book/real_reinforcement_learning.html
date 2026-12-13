@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>本物の強化学習体験ラボ（連続空間・ニューラルネットPPO）</title>
+  <style>
+    :root {
+      --bg-page: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-indigo: #818cf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background: rgba(17, 24, 39, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #34d399, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--accent-cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link, .btn-top {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-link:hover, .btn-top:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+      background: #273549;
+    }
+
+    .btn-warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--accent-amber);
+    }
+
+    .btn-warn:hover {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--accent-amber);
+    }
+
+    /* Main Grid */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Canvas Toolbar */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-sm:hover {
+      background: #2b3a50;
+      border-color: #64748b;
+    }
+
+    .btn-sm.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-sm.danger {
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .btn-sm.danger:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--accent-rose);
+    }
+
+    .canvas-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 800 / 500;
+      background: #070c17;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #room-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Legend & Live Telemetry under Canvas */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .live-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .live-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .mini-stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .mini-stat-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    /* Right Sidebar */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls-primary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #042f2e;
+      background: linear-gradient(135deg, #34d399, #2dd4bf);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #1f1202;
+    }
+
+    .btn-test {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--accent-cyan);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-test:hover { background: rgba(34, 211, 238, 0.22); }
+    .btn-test.active {
+      background: #0891b2;
+      color: #fff;
+      border-color: #22d3ee;
+    }
+
+    .speed-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .batch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn-batch {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-batch:hover {
+      background: #273549;
+      color: var(--text-main);
+      border-color: var(--accent-indigo);
+    }
+
+    .btn-reset {
+      appearance: none;
+      border: 1px solid rgba(251, 113, 133, 0.38);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--accent-rose);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-box .val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    #chart-canvas {
+      width: 100%;
+      height: 115px;
+      display: block;
+    }
+
+    /* Experiment Settings */
+    .setting-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .setting-item:last-child { margin-bottom: 0; }
+
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .setting-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .pill-opt {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill-opt.selected {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .pill-opt.selected-warn {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    /* Guide Banner */
+    .guide-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(129, 140, 248, 0.09);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--accent-amber);
+    }
+
+    .trap-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .trap-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.88rem;
+      color: var(--accent-cyan);
+    }
+
+    .trap-card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>🧠 本物の強化学習体験ラボ（連続2D空間 × ニューラルネット PPO）</h1>
+      <span class="brand-badge">Actor-Critic (15→48→32) 実装・Qテーブルなし</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="reinforcement_learning.html" class="btn-link">← 迷路マス版シミュレータ</a>
+      <button id="btn-sound" class="btn-top">🔊 音 ON</button>
+      <button id="btn-notes" class="btn-top btn-warn">⚠️ この設計の強化学習的ポイント</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左：広い部屋キャンバス -->
+    <section class="panel">
+      <div class="canvas-toolbar">
+        <div class="tool-group">
+          <button id="btn-place-mid-pit" class="btn-sm">🕳️ 経路上に穴を置く</button>
+          <button id="btn-place-wall-pits" class="btn-sm">🧱 2連の穴を置く</button>
+          <button id="btn-clear-pits" class="btn-sm danger">🧹 穴を全消去</button>
+          <button id="btn-toggle-random-sg" class="btn-sm">🎲 毎回ランダム配置: OFF</button>
+        </div>
+        <div class="canvas-hint">
+          クリックで穴を設置/削除 ・ 🚀🏆🕳️はドラッグ移動可
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="room-canvas" width="800" height="500"></canvas>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-item"><span class="dot" style="background:#34d399;"></span> ゴール方向入力（AIへの情報）</span>
+        <span class="legend-item"><span class="dot" style="background:#22d3ee;"></span> AIの意思ベクトル μ ＋ 探索範囲 σ（円）</span>
+        <span class="legend-item"><span class="dot" style="background:#fb7185;"></span> 落とし穴レーダー（8方向）</span>
+        <span class="legend-item"><span class="dot" style="background:#94a3b8;"></span> 過去エピソードの軌跡</span>
+      </div>
+
+      <div class="live-strip">
+        <div class="mini-stat">
+          <div class="mini-stat-label">現在の累計報酬 (Return)</div>
+          <div class="mini-stat-val" id="live-return">0.0</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">直前ステップ内訳 (接近 / 時間)</div>
+          <div class="mini-stat-val" id="live-step-reward">0.0 / -0.5</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">AIの価値予測 Critic V(s)</div>
+          <div class="mini-stat-val" id="live-value" style="color:var(--accent-cyan);">0.0</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">現在の歩数 / 最大240</div>
+          <div class="mini-stat-val" id="live-steps">0</div>
+        </div>
+      </div>
+
+      <div class="guide-banner" id="guide-banner">
+        <strong>体験の流れ：</strong>
+        ① まず穴なしの状態で「学習スタート」→ 複数のエージェント（初期16体）が1つの脳を共有しながら並列で探索し、数秒で一斉にゴールへ向かい始めます。
+        ② 学習できたら「経路上に穴を置く」または部屋をクリックして穴を設置 → 最初は一部が穴に落ちますが、回避できた仲間の経験も同時に学習し、群れが穴を左右に避けて進むようになります！（「1体」に切り替えれば個体の矢印もじっくり観察できます）
+      </div>
+    </section>
+
+    <!-- 右：学習コントロール & 実験スイッチ -->
+    <aside class="sidebar-stack">
+      <div class="panel">
+        <div class="section-title">
+          <span>🎮 学習コントロール</span>
+          <span id="status-badge" style="color:var(--text-muted); font-size:0.72rem;">待機中</span>
+        </div>
+
+        <div class="controls-primary">
+          <button id="btn-run" class="btn-primary">
+            <span id="icon-run">▶</span>
+            <span id="text-run">学習スタート</span>
+          </button>
+          <button id="btn-test" class="btn-test">🎯 実力テスト</button>
+        </div>
+
+        <div class="speed-row">
+          <button class="btn-sm speed-btn active" data-speed="1">1x 観察</button>
+          <button class="btn-sm speed-btn" data-speed="3">3x</button>
+          <button class="btn-sm speed-btn" data-speed="10">10x</button>
+          <button class="btn-sm speed-btn" data-speed="30">30x</button>
+        </div>
+
+        <div class="setting-label" style="margin:6px 0 4px; font-size:0.74rem; color:var(--text-muted);">
+          <span>同時並列エージェント数（同じ脳を共有）</span>
+        </div>
+        <div class="speed-row" id="parallel-row">
+          <button class="btn-sm parallel-btn" data-agents="1">1体</button>
+          <button class="btn-sm parallel-btn" data-agents="8">8体</button>
+          <button class="btn-sm parallel-btn active" data-agents="16">16体</button>
+          <button class="btn-sm parallel-btn" data-agents="32">32体</button>
+        </div>
+
+        <div class="batch-row">
+          <button id="btn-fast-30" class="btn-batch">⚡ +30回</button>
+          <button id="btn-fast-100" class="btn-batch">⚡ +100回</button>
+          <button id="btn-fast-300" class="btn-batch">⚡ +300回</button>
+          <button id="btn-reset" class="btn-reset">🔄 脳リセット</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <span>📊 学習の進捗</span>
+          <span id="stat-updates" style="color:var(--accent-indigo); font-size:0.72rem;">更新 0回</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="lbl">試行回数</div>
+            <div class="val" id="stat-ep">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">直近20回 ゴール率</div>
+            <div class="val" id="stat-goal-rate" style="color:var(--accent-emerald);">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">直近20回 落下率</div>
+            <div class="val" id="stat-pit-rate" style="color:var(--accent-rose);">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">直近平均報酬</div>
+            <div class="val" id="stat-avg-ret" style="color:var(--accent-cyan);">0.0</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">探索ノイズ σ</div>
+            <div class="val" id="stat-std" style="color:var(--accent-amber);">1.15</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">ゴール / 落下 累計</div>
+            <div class="val" id="stat-totals" style="font-size:0.84rem;">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="chart-canvas" width="350" height="115"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <span>🧪 条件実験（「なぜ必要か」を試す）</span>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>近づくほど強化の方式</span>
+          </div>
+          <select id="sel-shaping" class="ctrl-select">
+            <option value="delta">前進量 Δ距離（推奨：近づいた分だけ＋）</option>
+            <option value="none">OFF（ゴールのみ＋100・疎な報酬）</option>
+            <option value="abs">絶対距離（NG例：近いほど毎歩＋ → 報酬ハック）</option>
+          </select>
+          <div class="setting-desc">
+            「絶対距離」にするとゴール前でウロウロ稼ぎ続ける現象、「OFF」だと広い部屋で学習が立ち上がらない現象が体験できます。
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>ゴールの感知センサー</span>
+          </div>
+          <div class="pill-toggle-row">
+            <button id="opt-goal-dist-off" class="pill-opt selected">方向のみ（初期仕様）</button>
+            <button id="opt-goal-dist-on" class="pill-opt">方向＋距離（一直線向け）</button>
+          </div>
+          <div class="setting-desc">
+            「方向のみ」だと直線上は全部同じ入力に見えるため、Criticが距離を測れず緩やかな弧（迂回）になりやすい現象を確認できます。
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>落とし穴の感知センサー</span>
+          </div>
+          <div class="pill-toggle-row">
+            <button id="opt-pit-dist-on" class="pill-opt selected">向き＋距離（推奨）</button>
+            <button id="opt-pit-dist-off" class="pill-opt">向きのみ（距離なし）</button>
+          </div>
+          <div class="setting-desc">
+            「向きのみ」だと目の前の穴と遠くの穴の区別がつかず、穴を動かした時に破綻しやすくなります。
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>時間減点（1歩ごとのコスト）</span>
+          </div>
+          <select id="sel-time-penalty" class="ctrl-select">
+            <option value="0.5" selected>標準（-0.5 / 歩）</option>
+            <option value="1.2">強（-1.2 / 歩：最短距離を急ぐ）</option>
+            <option value="0">なし（0 / 歩）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>落とし穴の減点</span>
+          </div>
+          <select id="sel-pit-penalty" class="ctrl-select">
+            <option value="120">強（-120：しっかり避ける）</option>
+            <option value="20">弱（-20：迂回より落ちる方がマシになることも）</option>
+            <option value="0">なし（0：穴を学習しない）</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 注意点解説モーダル -->
+  <div id="modal-notes" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚠️ この強化学習設計で起きる「明確な落とし穴」と実装上の工夫</h2>
+        <button id="btn-close-modal" class="btn-sm">✕ 閉じる</button>
+      </div>
+
+      <div class="trap-card">
+        <h3>1. 「近づくほど強化」を絶対距離にすると、ゴール前で居座る（報酬ハッキング）</h3>
+        <p>
+          もし「ゴールに近いほど毎ステップ＋点」を与えると、AIはゴールして終了するより「ゴールの1歩手前でウロウロして毎ステップ加点を稼ぎ続ける」行動を覚えてしまいます。実験スイッチで「絶対距離（NG例）」を選ぶと実際に観察できます。正しくは<strong>「前より近づいた分（Δ距離）」</strong>で加点する必要があります。
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <h3>2. 落とし穴が「向きだけ（距離なし）」だと、遠くの穴と目の前の穴が区別できない</h3>
+        <p>
+          ゴールは最終的に辿り着く場所なので「向きだけ」でも概ね機能しますが、落とし穴は避ける対象です。距離（近さ）がないと、300px先の穴（あるいはゴールの奥にある穴）と目の前10pxの穴がニューラルネットには同じに見え、無関係な場所から回避行動をとったり回避が間に合わなくなったりします。本アプリでは<strong>8方向レーダー（向き＋近接度）</strong>を標準にしつつ、「向きのみ」との比較実験ができるようにしています。
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <h3>3. 途中で穴を追加するとき：「入力枠の確保」と「探索ノイズ（σ）の残存」が必須</h3>
+        <p>
+          ニューラルネットは学習途中で入力ニューロン数を増やせないため、最初から落とし穴センサー用の入力枠を用意し、穴がない時は「0」を入れています。また、Phase 1で探索ノイズが完全に0になってしまうと、Phase 2で穴を置いた瞬間に迂回ルートを試せず穴に落ち続けます。そのため最小探索ノイズ（σ≧0.20）とエントロピー正則化を維持しています。
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <h3>4. 広い部屋では「低い割引率 γ」だとゴール報酬が届かない</h3>
+        <p>
+          5×5マスの迷路なら数歩でゴールしますが、広い連続空間では50〜100歩かかります。割引率γ=0.85だと50歩先には0.85⁵⁰≒0.0003しか報酬が届きません。本実装では<strong>γ=0.985</strong>と<strong>GAE（多段階の優位度推定）＋PPO</strong>を使うことで、離れたゴールや迂回判断まで学習が届くようにしています。
+        </p>
+      </div>
+
+      <div class="trap-card">
+        <h3>5. 実は「近づくほど強化」を外すと、広い部屋では急に難しくなる（第3章との接続）</h3>
+        <p>
+          「近づくほど強化」は強化学習でいう<strong>密な報酬（Dense Reward / スモールステップ）</strong>にあたります。これをOFF（ゴール到達時のみ報酬）にすると、広い部屋で偶然ゴールする確率が下がり、学習がなかなか立ち上がらない体験ができます。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 純JS ニューラルネット + Adam + PPO (Continuous 2D Gaussian Policy)
+    // =========================================================================
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    class MLP {
+      constructor(sizes) {
+        this.sizes = sizes;
+        this.weights = [];
+        this.biases = [];
+        this.mW = []; this.vW = [];
+        this.mB = []; this.vB = [];
+        for (let l = 0; l < sizes.length - 1; l++) {
+          const fanIn = sizes[l], fanOut = sizes[l + 1];
+          const scale = (l === sizes.length - 2) ? 0.01 : Math.sqrt(2 / (fanIn + fanOut));
+          const w = new Float64Array(fanIn * fanOut);
+          for (let i = 0; i < w.length; i++) w[i] = randn() * scale;
+          this.weights.push(w);
+          this.biases.push(new Float64Array(fanOut));
+          this.mW.push(new Float64Array(fanIn * fanOut));
+          this.vW.push(new Float64Array(fanIn * fanOut));
+          this.mB.push(new Float64Array(fanOut));
+          this.vB.push(new Float64Array(fanOut));
+        }
+        this.adamT = 0;
+      }
+
+      forward(x) {
+        const acts = [x];
+        let cur = x;
+        for (let l = 0; l < this.weights.length; l++) {
+          const inDim = this.sizes[l], outDim = this.sizes[l + 1];
+          const w = this.weights[l], b = this.biases[l];
+          const out = new Float64Array(outDim);
+          const isLast = (l === this.weights.length - 1);
+          for (let j = 0; j < outDim; j++) {
+            let sum = b[j];
+            for (let i = 0; i < inDim; i++) sum += cur[i] * w[i * outDim + j];
+            out[j] = isLast ? sum : Math.tanh(sum);
+          }
+          acts.push(out);
+          cur = out;
+        }
+        return acts;
+      }
+
+      backward(acts, dOut, gW, gB) {
+        let delta = dOut;
+        for (let l = this.weights.length - 1; l >= 0; l--) {
+          const inDim = this.sizes[l], outDim = this.sizes[l + 1];
+          const prevAct = acts[l], w = this.weights[l], gw = gW[l], gb = gB[l];
+          for (let j = 0; j < outDim; j++) {
+            gb[j] += delta[j];
+            for (let i = 0; i < inDim; i++) gw[i * outDim + j] += prevAct[i] * delta[j];
+          }
+          if (l > 0) {
+            const prevDelta = new Float64Array(inDim);
+            for (let i = 0; i < inDim; i++) {
+              let sum = 0;
+              for (let j = 0; j < outDim; j++) sum += delta[j] * w[i * outDim + j];
+              const a = prevAct[i];
+              prevDelta[i] = sum * (1 - a * a);
+            }
+            delta = prevDelta;
+          }
+        }
+      }
+
+      createGradBuffers() {
+        return {
+          gW: this.weights.map(w => new Float64Array(w.length)),
+          gB: this.biases.map(b => new Float64Array(b.length))
+        };
+      }
+
+      stepAdam(gW, gB, lr = 0.0025, maxGradNorm = 0.5) {
+        let normSq = 0;
+        for (let l = 0; l < gW.length; l++) {
+          for (let i = 0; i < gW[l].length; i++) normSq += gW[l][i] * gW[l][i];
+          for (let i = 0; i < gB[l].length; i++) normSq += gB[l][i] * gB[l][i];
+        }
+        const norm = Math.sqrt(normSq);
+        const clipScale = norm > maxGradNorm ? maxGradNorm / norm : 1.0;
+
+        this.adamT++;
+        const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+        const b1c = 1 - Math.pow(b1, this.adamT);
+        const b2c = 1 - Math.pow(b2, this.adamT);
+
+        for (let l = 0; l < this.weights.length; l++) {
+          const w = this.weights[l], mw = this.mW[l], vw = this.vW[l], gw = gW[l];
+          for (let i = 0; i < w.length; i++) {
+            const g = gw[i] * clipScale;
+            mw[i] = b1 * mw[i] + (1 - b1) * g;
+            vw[i] = b2 * vw[i] + (1 - b2) * g * g;
+            w[i] -= lr * (mw[i] / b1c) / (Math.sqrt(vw[i] / b2c) + eps);
+          }
+          const b = this.biases[l], mb = this.mB[l], vb = this.vB[l], gb = gB[l];
+          for (let i = 0; i < b.length; i++) {
+            const g = gb[i] * clipScale;
+            mb[i] = b1 * mb[i] + (1 - b1) * g;
+            vb[i] = b2 * vb[i] + (1 - b2) * g * g;
+            b[i] -= lr * (mb[i] / b1c) / (Math.sqrt(vb[i] / b2c) + eps);
+          }
+        }
+      }
+    }
+
+    function squashDisk(rx, ry) {
+      const r = Math.hypot(rx, ry);
+      if (r < 1e-6) return { m0: rx, m1: ry, j00: 1, j01: 0, j11: 1 };
+      const t = Math.tanh(r);
+      const s = t / r;
+      const k = ((1 - t * t) - s) / (r * r);
+      return {
+        m0: rx * s,
+        m1: ry * s,
+        j00: s + k * rx * rx,
+        j01: k * rx * ry,
+        j11: s + k * ry * ry
+      };
+    }
+
+    class ContinuousPPO {
+      constructor(obsDim) {
+        this.obsDim = obsDim;
+        this.actor = new MLP([obsDim, 48, 32, 2]);
+        this.critic = new MLP([obsDim, 48, 32, 1]);
+        this.logStd = new Float64Array([0.14, 0.14]); // std ≈ 1.15
+        this.gamma = 0.985;
+        this.lam = 0.995;
+        this.clipEps = 0.2;
+        this.entropyCoef = 0.002;
+        this.minStd = 0.18;
+        this.maxStd = 1.25;
+        this.updateCount = 0;
+      }
+
+      getAction(obs, deterministic = false) {
+        const acts = this.actor.forward(obs);
+        const rawMu = acts[acts.length - 1];
+        const { m0, m1 } = squashDisk(rawMu[0], rawMu[1]);
+        const mu = [m0, m1];
+        const vActs = this.critic.forward(obs);
+        const value = vActs[vActs.length - 1][0];
+
+        if (deterministic) {
+          return { action: mu, mu, logProb: 0, value };
+        }
+        const s0 = Math.exp(this.logStd[0]);
+        const s1 = Math.exp(this.logStd[1]);
+        const a0 = mu[0] + s0 * randn();
+        const a1 = mu[1] + s1 * randn();
+        const lp = this.logProbGaussian(a0, a1, mu[0], mu[1], s0, s1);
+        return { action: [a0, a1], mu, logProb: lp, value };
+      }
+
+      logProbGaussian(a0, a1, m0, m1, s0, s1) {
+        const z0 = (a0 - m0) / s0;
+        const z1 = (a1 - m1) / s1;
+        return -0.5 * (z0 * z0 + z1 * z1) - Math.log(s0) - Math.log(s1) - Math.log(2 * Math.PI);
+      }
+
+      bumpExploration(targetStd = 0.45) {
+        const targetLog = Math.log(targetStd);
+        if (this.logStd[0] < targetLog) this.logStd[0] = targetLog;
+        if (this.logStd[1] < targetLog) this.logStd[1] = targetLog;
+      }
+
+      updateFromTrajectories(trajectories) {
+        // trajectories: Array of per-agent transition arrays (GAE must be computed per agent!)
+        const batch = [];
+        for (const traj of trajectories) {
+          const L = traj.length;
+          if (L === 0) continue;
+          let gae = 0;
+          const items = new Array(L);
+          for (let t = L - 1; t >= 0; t--) {
+            const tr = traj[t];
+            const nextVal = tr.terminated
+              ? 0
+              : (tr.truncated || t + 1 >= L ? tr.nextValue : traj[t + 1].value);
+            const delta = tr.reward + this.gamma * nextVal - tr.value;
+            gae = delta + this.gamma * this.lam * ((tr.terminated || tr.truncated) ? 0 : gae);
+            items[t] = { tr, adv: gae, ret: gae + tr.value };
+          }
+          for (let t = 0; t < L; t++) batch.push(items[t]);
+        }
+
+        const N = batch.length;
+        if (N === 0) return;
+
+        const hasPit = batch.some(b => b.tr.isPit);
+        if (hasPit) {
+          let sq = 0;
+          for (let i = 0; i < N; i++) sq += batch[i].adv * batch[i].adv;
+          const rms = Math.sqrt(sq / N) + 1e-8;
+          for (let i = 0; i < N; i++) batch[i].adv = Math.max(-3, Math.min(3, batch[i].adv / rms));
+        } else {
+          let mean = 0, std = 0;
+          for (let i = 0; i < N; i++) mean += batch[i].adv;
+          mean /= N;
+          for (let i = 0; i < N; i++) std += (batch[i].adv - mean) ** 2;
+          std = Math.sqrt(std / N) + 1e-8;
+          for (let i = 0; i < N; i++) batch[i].adv = (batch[i].adv - mean) / std;
+        }
+
+        const epochs = 6;
+        const mbSize = 128;
+        const indices = Array.from({ length: N }, (_, i) => i);
+
+        for (let ep = 0; ep < epochs; ep++) {
+          for (let i = N - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+          }
+
+          for (let start = 0; start < N; start += mbSize) {
+            const end = Math.min(N, start + mbSize);
+            const mLen = end - start;
+            const actorGrad = this.actor.createGradBuffers();
+            const criticGrad = this.critic.createGradBuffers();
+            let gLogStd0 = 0, gLogStd1 = 0;
+
+            for (let ii = start; ii < end; ii++) {
+              const { tr, adv, ret } = batch[indices[ii]];
+
+              const aActs = this.actor.forward(tr.obs);
+              const rawMu = aActs[aActs.length - 1];
+              const { m0, m1, j00, j01, j11 } = squashDisk(rawMu[0], rawMu[1]);
+              const s0 = Math.exp(this.logStd[0]);
+              const s1 = Math.exp(this.logStd[1]);
+
+              const lp = this.logProbGaussian(tr.action[0], tr.action[1], m0, m1, s0, s1);
+              const ratio = Math.exp(lp - tr.logProb);
+
+              let dLossDlp = 0;
+              if ((adv >= 0 && ratio < 1 + this.clipEps) || (adv < 0 && ratio > 1 - this.clipEps)) {
+                dLossDlp = -ratio * adv;
+              }
+              const dLm0 = dLossDlp * ((tr.action[0] - m0) / (s0 * s0)) / mLen;
+              const dLm1 = dLossDlp * ((tr.action[1] - m1) / (s1 * s1)) / mLen;
+              const dRaw0 = dLm0 * j00 + dLm1 * j01;
+              const dRaw1 = dLm0 * j01 + dLm1 * j11;
+              this.actor.backward(aActs, new Float64Array([dRaw0, dRaw1]), actorGrad.gW, actorGrad.gB);
+
+              const z0 = (tr.action[0] - m0) / s0;
+              const z1 = (tr.action[1] - m1) / s1;
+              gLogStd0 += (dLossDlp * (z0 * z0 - 1) - this.entropyCoef) / mLen;
+              gLogStd1 += (dLossDlp * (z1 * z1 - 1) - this.entropyCoef) / mLen;
+
+              const cActs = this.critic.forward(tr.obs);
+              const val = cActs[cActs.length - 1][0];
+              this.critic.backward(cActs, new Float64Array([(val - ret) / mLen]), criticGrad.gW, criticGrad.gB);
+            }
+
+            this.actor.stepAdam(actorGrad.gW, actorGrad.gB, 0.0028);
+            this.critic.stepAdam(criticGrad.gW, criticGrad.gB, 0.0042);
+            this.logStd[0] = Math.max(Math.log(this.minStd), Math.min(Math.log(this.maxStd), this.logStd[0] - 0.04 * gLogStd0));
+            this.logStd[1] = Math.max(Math.log(this.minStd), Math.min(Math.log(this.maxStd), this.logStd[1] - 0.04 * gLogStd1));
+          }
+        }
+
+        this.updateCount++;
+      }
+    }
+
+    // =========================================================================
+    // 2. 連続2Dルーム環境
+    // =========================================================================
+    const ROOM_W = 800;
+    const ROOM_H = 500;
+    const CHAR_R = 14;
+    const GOAL_R = 24;
+    const PIT_R = 32;
+    const STEP_SPEED = 11;
+    const SENSE_RADIUS = 175;
+    const MAX_STEPS = 240;
+
+    const config = {
+      shapingMode: 'delta',    // 'delta' | 'none' | 'abs'
+      goalDistanceKnown: false,// false (direction only) | true (direction + distance)
+      pitDistanceKnown: true,  // true (8-dir radar w/ proximity) | false (direction only)
+      timePenalty: 0.5,        // 0 | 0.5 | 1.2
+      pitPenalty: 120,         // displayed score; scaled by 0.1 internally
+      randomizeStartGoal: false,
+      numAgents: 16            // 1 | 8 | 16 | 32
+    };
+
+    const envState = {
+      startX: 110, startY: 250,
+      goalX: 690, goalY: 250,
+      pits: [], // [{x, y}]
+      ghostTrails: [] // [{pts, outcome}]
+    };
+
+    function createAgentEnv(id) {
+      return {
+        id,
+        startX: envState.startX,
+        startY: envState.startY,
+        goalX: envState.goalX,
+        goalY: envState.goalY,
+        x: envState.startX,
+        y: envState.startY,
+        steps: 0,
+        prevGoalDist: Math.hypot(envState.goalX - envState.startX, envState.goalY - envState.startY),
+        epReturn: 0,
+        lastStepShaping: 0,
+        lastStepTime: 0,
+        lastMu: [0, 0],
+        lastValue: 0,
+        lastRayProxs: new Float64Array(8),
+        trail: [{ x: envState.startX, y: envState.startY }],
+        traj: []
+      };
+    }
+
+    let envs = [];
+    let parallelTick = 0;
+
+    function rebuildEnvs(count) {
+      config.numAgents = count;
+      envs = Array.from({ length: count }, (_, i) => createAgentEnv(i));
+      parallelTick = 0;
+      for (const e of envs) resetSingleEnv(e, false);
+    }
+
+    function resetSingleEnv(e, recordGhost = false, lastOutcome = 'running') {
+      if (recordGhost && e.id === 0 && e.trail.length > 1) {
+        envState.ghostTrails.push({ pts: e.trail.slice(), outcome: lastOutcome });
+        if (envState.ghostTrails.length > 8) envState.ghostTrails.shift();
+      }
+      if (config.randomizeStartGoal) {
+        e.startX = 55 + Math.random() * (ROOM_W - 110);
+        e.startY = 55 + Math.random() * (ROOM_H - 110);
+        let tries = 0;
+        do {
+          e.goalX = 55 + Math.random() * (ROOM_W - 110);
+          e.goalY = 55 + Math.random() * (ROOM_H - 110);
+          tries++;
+        } while (
+          tries < 30 &&
+          (Math.hypot(e.goalX - e.startX, e.goalY - e.startY) < 240 ||
+           envState.pits.some(p => Math.hypot(p.x - e.startX, p.y - e.startY) < PIT_R + CHAR_R + 25 ||
+                                   Math.hypot(p.x - e.goalX, p.y - e.goalY) < PIT_R + GOAL_R + 20))
+        );
+        if (e.id === 0) {
+          envState.startX = e.startX; envState.startY = e.startY;
+          envState.goalX = e.goalX; envState.goalY = e.goalY;
+        }
+      } else {
+        e.startX = envState.startX; e.startY = envState.startY;
+        e.goalX = envState.goalX; e.goalY = envState.goalY;
+      }
+      e.x = e.startX;
+      e.y = e.startY;
+      e.steps = 0;
+      e.epReturn = 0;
+      e.lastStepShaping = 0;
+      e.lastStepTime = 0;
+      e.prevGoalDist = Math.hypot(e.goalX - e.x, e.goalY - e.y);
+      e.trail = [{ x: e.x, y: e.y }];
+      return computeObsFor(e);
+    }
+
+    function resetAllEnvs(recordGhost = false) {
+      parallelTick = 0;
+      for (const e of envs) {
+        e.traj = [];
+        resetSingleEnv(e, recordGhost);
+      }
+    }
+
+    function computeObsFor(e) {
+      const dxG = e.goalX - e.x;
+      const dyG = e.goalY - e.y;
+      const dG = Math.hypot(dxG, dyG) || 1;
+      const obs = new Float64Array(15);
+      obs[0] = dxG / dG;
+      obs[1] = dyG / dG;
+
+      const rayProxs = new Float64Array(8);
+      if (config.pitDistanceKnown) {
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * Math.PI) / 4;
+          const rx = Math.cos(ang), ry = Math.sin(ang);
+          let maxProx = 0;
+          for (const p of envState.pits) {
+            const px = p.x - e.x;
+            const py = p.y - e.y;
+            const proj = px * rx + py * ry;
+            if (proj <= 0) continue;
+            const perpSq = (px * px + py * py) - proj * proj;
+            const hitR = PIT_R + CHAR_R + 6;
+            if (perpSq <= hitR * hitR) {
+              const hitDist = Math.max(0, proj - Math.sqrt(Math.max(0, hitR * hitR - perpSq)));
+              if (hitDist < SENSE_RADIUS) {
+                const prox = 1.0 - hitDist / SENSE_RADIUS;
+                if (prox > maxProx) maxProx = prox;
+              }
+            }
+          }
+          obs[2 + k] = maxProx;
+          rayProxs[k] = maxProx;
+        }
+      } else {
+        if (envState.pits.length > 0) {
+          let bestD = Infinity, bestP = null;
+          for (const p of envState.pits) {
+            const d = Math.hypot(p.x - e.x, p.y - e.y);
+            if (d < bestD) { bestD = d; bestP = p; }
+          }
+          if (bestP) {
+            const ang = Math.atan2(bestP.y - e.y, bestP.x - e.x);
+            for (let k = 0; k < 8; k++) {
+              const rAng = (k * Math.PI) / 4;
+              const align = Math.max(0, Math.cos(ang - rAng));
+              obs[2 + k] = align > 0.7 ? align : 0;
+              rayProxs[k] = obs[2 + k];
+            }
+          }
+        }
+      }
+      e.lastRayProxs = rayProxs;
+
+      const wallMargin = 45;
+      obs[10] = Math.max(0, 1 - (e.x - CHAR_R) / wallMargin);
+      obs[11] = Math.max(0, 1 - (ROOM_W - CHAR_R - e.x) / wallMargin);
+      obs[12] = Math.max(0, 1 - (e.y - CHAR_R) / wallMargin);
+      obs[13] = Math.max(0, 1 - (ROOM_H - CHAR_R - e.y) / wallMargin);
+      obs[14] = config.goalDistanceKnown ? Math.min(1, dG / 800) : 0;
+      return obs;
+    }
+
+    function computeAllObs() {
+      for (const e of envs) computeObsFor(e);
+    }
+
+    function stepEnvFor(e, action) {
+      e.steps++;
+      let ax = action[0], ay = action[1];
+      const mag = Math.hypot(ax, ay);
+      if (mag > 1) { ax /= mag; ay /= mag; }
+
+      e.x = Math.max(CHAR_R, Math.min(ROOM_W - CHAR_R, e.x + ax * STEP_SPEED));
+      e.y = Math.max(CHAR_R, Math.min(ROOM_H - CHAR_R, e.y + ay * STEP_SPEED));
+      e.trail.push({ x: e.x, y: e.y });
+
+      const goalDist = Math.hypot(e.goalX - e.x, e.goalY - e.y);
+      const deltaDist = e.prevGoalDist - goalDist;
+      e.prevGoalDist = goalDist;
+
+      let shapingDisplay = 0;
+      if (config.shapingMode === 'delta') {
+        shapingDisplay = 1.5 * (deltaDist / STEP_SPEED);
+      } else if (config.shapingMode === 'abs') {
+        shapingDisplay = 2.5 * (1 - goalDist / 500);
+      }
+      const timeDisplay = -config.timePenalty;
+      let stepDisplayReward = shapingDisplay + timeDisplay;
+
+      e.lastStepShaping = shapingDisplay;
+      e.lastStepTime = timeDisplay;
+
+      let done = false;
+      let outcome = 'running';
+
+      for (const p of envState.pits) {
+        if (Math.hypot(p.x - e.x, p.y - e.y) < PIT_R + CHAR_R - 4) {
+          stepDisplayReward -= config.pitPenalty;
+          done = true;
+          outcome = 'pit';
+          break;
+        }
+      }
+
+      if (!done && goalDist < GOAL_R + CHAR_R) {
+        stepDisplayReward += 100;
+        done = true;
+        outcome = 'goal';
+      }
+
+      if (!done && e.steps >= MAX_STEPS) {
+        done = true;
+        outcome = 'timeout';
+      }
+
+      e.epReturn += stepDisplayReward;
+      const terminated = (outcome === 'goal' || outcome === 'pit');
+      const truncated = (outcome === 'timeout');
+      return {
+        obs: computeObsFor(e),
+        rewardScaled: stepDisplayReward * 0.1,
+        rewardDisplay: stepDisplayReward,
+        done,
+        terminated,
+        truncated,
+        outcome
+      };
+    }
+
+    // =========================================================================
+    // 3. トレーニング制御・統計・音響・描画
+    // =========================================================================
+    let agent = new ContinuousPPO(15);
+    let isRunning = false;
+    let isTestMode = false;
+    let speed = 1;
+    let soundOn = true;
+
+    let totalEpisodes = 0;
+    let totalGoals = 0;
+    let totalPits = 0;
+    const recentOutcomes = []; // 'goal' | 'pit' | 'timeout' (max 20)
+    const recentReturns = [];  // max 20
+    const chartHistory = [];   // [{ep, goalRate, avgRet}]
+    const pitChangeMarkers = []; // [ep]
+
+    let floatingEffects = []; // [{x, y, text, color, life}]
+    let rafId = null;
+    let lastFrameTime = 0;
+    let stepAccumulator = 0;
+    let endPauseFrames = 0;
+
+    // Web Audio
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, type = 'sine', dur = 0.09, vol = 0.06) {
+      if (!soundOn) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    function playGoalSound() {
+      if (!soundOn) return;
+      [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.14, 0.05), i * 45));
+    }
+    function playPitSound() {
+      playTone(135, 'sawtooth', 0.2, 0.08);
+    }
+
+    function recordEpisodeStats(outcome, epReturn) {
+      totalEpisodes++;
+      if (outcome === 'goal') totalGoals++;
+      else if (outcome === 'pit') totalPits++;
+
+      recentOutcomes.push(outcome);
+      if (recentOutcomes.length > 20) recentOutcomes.shift();
+      recentReturns.push(epReturn);
+      if (recentReturns.length > 20) recentReturns.shift();
+
+      const gRate = recentOutcomes.filter(o => o === 'goal').length / recentOutcomes.length;
+      const avgRet = recentReturns.reduce((a, b) => a + b, 0) / recentReturns.length;
+      chartHistory.push({ ep: totalEpisodes, goalRate: gRate, avgRet });
+      if (chartHistory.length > 160) chartHistory.shift();
+    }
+
+    function flushParallelUpdate() {
+      const trajs = [];
+      for (const e of envs) {
+        if (e.traj.length > 0) {
+          const last = e.traj[e.traj.length - 1];
+          if (!last.terminated && !last.truncated) {
+            last.nextValue = agent.getAction(computeObsFor(e), false).value;
+          }
+          trajs.push(e.traj);
+          e.traj = [];
+        }
+      }
+      if (trajs.length > 0) {
+        agent.updateFromTrajectories(trajs);
+      }
+      parallelTick = 0;
+    }
+
+    function shouldFlushParallel(singleRes) {
+      if (envs.length === 1) {
+        const buf = envs[0].traj;
+        return buf.length >= 192 || (singleRes && singleRes.done && ((singleRes.outcome === 'pit' && buf.length >= 48) || buf.length >= 110));
+      }
+      if (agent.updateCount < 4) return parallelTick >= 20;
+      const anyPit = envs.some(e => e.traj.some(tr => tr.isPit));
+      const horizon = anyPit ? 28 : 64;
+      return parallelTick >= horizon;
+    }
+
+    function stepAllAgents(visual = true) {
+      if (isTestMode) {
+        const e = envs[0];
+        const obs = computeObsFor(e);
+        const { action, mu, value } = agent.getAction(obs, true);
+        e.lastMu = mu;
+        e.lastValue = value * 10;
+        const res = stepEnvFor(e, action);
+        if (res.done) {
+          if (visual && speed <= 3) {
+            if (res.outcome === 'goal') {
+              playGoalSound();
+              floatingEffects.push({ x: e.x, y: e.y - 16, text: '+100 GOAL!', color: '#34d399', life: 45 });
+            } else if (res.outcome === 'pit') {
+              playPitSound();
+              floatingEffects.push({ x: e.x, y: e.y - 16, text: `-${config.pitPenalty} 落下!`, color: '#fb7185', life: 45 });
+            } else {
+              floatingEffects.push({ x: e.x, y: e.y - 16, text: '⏱ 時間切れ', color: '#fbbf24', life: 40 });
+            }
+          }
+          resetSingleEnv(e, true, res.outcome);
+          stopAll();
+        }
+        return;
+      }
+
+      parallelTick++;
+      let singleRes = null;
+      let anyGoalVisual = false, anyPitVisual = false;
+
+      for (const e of envs) {
+        const obs = computeObsFor(e);
+        const { action, mu, logProb, value } = agent.getAction(obs, false);
+        e.lastMu = mu;
+        e.lastValue = value * 10;
+
+        const res = stepEnvFor(e, action);
+        if (e.id === 0) singleRes = res;
+
+        const nextV = res.terminated ? 0 : (res.truncated ? agent.getAction(res.obs, false).value : 0);
+        e.traj.push({
+          obs,
+          action,
+          logProb,
+          reward: res.rewardScaled,
+          done: res.done,
+          terminated: res.terminated,
+          truncated: res.truncated,
+          isPit: res.outcome === 'pit',
+          value,
+          nextValue: nextV
+        });
+
+        if (res.done) {
+          recordEpisodeStats(res.outcome, e.epReturn);
+          if (visual && speed <= 3 && (envs.length === 1 || floatingEffects.length < 6)) {
+            if (res.outcome === 'goal') {
+              if (!anyGoalVisual) { playGoalSound(); anyGoalVisual = true; }
+              floatingEffects.push({ x: e.x, y: e.y - 14, text: '+100', color: '#34d399', life: 34 });
+            } else if (res.outcome === 'pit') {
+              if (!anyPitVisual) { playPitSound(); anyPitVisual = true; }
+              floatingEffects.push({ x: e.x, y: e.y - 14, text: `-${config.pitPenalty}`, color: '#fb7185', life: 34 });
+            } else if (envs.length === 1) {
+              floatingEffects.push({ x: e.x, y: e.y - 14, text: '⏱ 時間切れ', color: '#fbbf24', life: 36 });
+            }
+          }
+          if (envs.length === 1 && visual && speed <= 3) {
+            endPauseFrames = (speed === 1) ? 16 : 5;
+          }
+          resetSingleEnv(e, true, res.outcome);
+        }
+      }
+
+      if (shouldFlushParallel(singleRes)) {
+        flushParallelUpdate();
+      }
+    }
+
+    function batchTrain(numEpisodes) {
+      stopAll();
+      resetAllEnvs(false);
+      let completed = 0;
+      let guardTicks = 0;
+
+      while (completed < numEpisodes && guardTicks < 5000) {
+        guardTicks++;
+        parallelTick++;
+        let singleRes = null;
+
+        for (const e of envs) {
+          const obs = computeObsFor(e);
+          const { action, mu, logProb, value } = agent.getAction(obs, false);
+          e.lastMu = mu;
+          e.lastValue = value * 10;
+          const res = stepEnvFor(e, action);
+          if (e.id === 0) singleRes = res;
+
+          const nextV = res.terminated ? 0 : (res.truncated ? agent.getAction(res.obs, false).value : 0);
+          e.traj.push({
+            obs, action, logProb, reward: res.rewardScaled, done: res.done,
+            terminated: res.terminated, truncated: res.truncated, isPit: res.outcome === 'pit', value, nextValue: nextV
+          });
+
+          if (res.done) {
+            completed++;
+            recordEpisodeStats(res.outcome, e.epReturn);
+            resetSingleEnv(e, completed > numEpisodes - 8, res.outcome);
+          }
+        }
+
+        if (shouldFlushParallel(singleRes)) {
+          flushParallelUpdate();
+        }
+      }
+      playTone(660, 'sine', 0.12, 0.05);
+      updateStatsUI();
+      drawRoom();
+      drawChart();
+    }
+
+    // =========================================================================
+    // 4. 描画ロジック (Room + Chart)
+    // =========================================================================
+    const roomCanvas = document.getElementById('room-canvas');
+    const ctx = roomCanvas.getContext('2d');
+    const chartCanvas = document.getElementById('chart-canvas');
+    const cctx = chartCanvas.getContext('2d');
+
+    function drawArrow(c, x1, y1, x2, y2, color, width = 2.5, head = 8) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ang = Math.atan2(dy, dx);
+      c.save();
+      c.strokeStyle = color;
+      c.fillStyle = color;
+      c.lineWidth = width;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(x2, y2);
+      c.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+      c.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    function drawRoom() {
+      ctx.clearRect(0, 0, ROOM_W, ROOM_H);
+
+      // 背景グリッド（連続空間の距離感用）
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      ctx.lineWidth = 1;
+      for (let gx = 50; gx < ROOM_W; gx += 50) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ROOM_H); ctx.stroke();
+      }
+      for (let gy = 50; gy < ROOM_H; gy += 50) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(ROOM_W, gy); ctx.stroke();
+      }
+
+      // 過去エピソードの軌跡
+      envState.ghostTrails.forEach((gt, idx) => {
+        const alpha = 0.08 + (idx / envState.ghostTrails.length) * 0.16;
+        ctx.strokeStyle = gt.outcome === 'goal'
+          ? `rgba(52, 211, 153, ${alpha})`
+          : gt.outcome === 'pit'
+          ? `rgba(251, 113, 133, ${alpha})`
+          : `rgba(148, 163, 184, ${alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        gt.pts.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+      });
+
+      // 現在の軌跡（並列時は淡く、単体/主役はくっきり）
+      const activeList = isTestMode ? [envs[0]] : envs;
+      for (let idx = activeList.length - 1; idx >= 0; idx--) {
+        const e = activeList[idx];
+        if (e.trail.length > 1) {
+          ctx.strokeStyle = e.id === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(56, 189, 248, 0.22)';
+          ctx.lineWidth = e.id === 0 ? 2.5 : 1.3;
+          ctx.beginPath();
+          e.trail.forEach((pt, i) => {
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+      }
+
+      // ランダム配置時、2体目以降の個別ゴール位置を小さく表示
+      if (!isTestMode && config.randomizeStartGoal && activeList.length > 1) {
+        for (let idx = 1; idx < activeList.length; idx++) {
+          const e = activeList[idx];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(e.goalX, e.goalY, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // START マーカー
+      ctx.save();
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(envState.startX, envState.startY, 18, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#67e8f9';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('START', envState.startX, envState.startY + 30);
+      ctx.restore();
+
+      // 落とし穴 (Pitfalls)
+      for (const p of envState.pits) {
+        ctx.save();
+        // 外側警告リング
+        const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, PIT_R);
+        grad.addColorStop(0, '#090205');
+        grad.addColorStop(0.75, '#4c0519');
+        grad.addColorStop(1, 'rgba(244, 63, 94, 0.35)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, PIT_R, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🕳️', p.x, p.y);
+        ctx.restore();
+      }
+
+      // GOAL マーカー
+      ctx.save();
+      const gGrad = ctx.createRadialGradient(envState.goalX, envState.goalY, 4, envState.goalX, envState.goalY, GOAL_R + 10);
+      gGrad.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
+      gGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.arc(envState.goalX, envState.goalY, GOAL_R + 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(envState.goalX, envState.goalY, GOAL_R, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🏆', envState.goalX, envState.goalY + 1);
+      ctx.restore();
+
+      // 2体目以降の並列エージェント（ミニ表示）
+      if (!isTestMode && activeList.length > 1) {
+        for (let idx = 1; idx < activeList.length; idx++) {
+          const e = activeList[idx];
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, 8, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          drawArrow(ctx, e.x, e.y, e.x + e.lastMu[0] * 18, e.y + e.lastMu[1] * 18, 'rgba(34, 211, 238, 0.7)', 1.5, 5);
+          ctx.restore();
+        }
+      }
+
+      // 主役キャラクター(#0)の8方向落とし穴レーダー・方向・本体描画
+      const lead = envs[0];
+      const x = lead.x, y = lead.y;
+      for (let k = 0; k < 8; k++) {
+        const prox = lead.lastRayProxs[k];
+        if (prox <= 0.02) continue;
+        const ang = (k * Math.PI) / 4;
+        const rayLen = config.pitDistanceKnown ? SENSE_RADIUS * (1 - prox * 0.4) : 90;
+        ctx.save();
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.25 + prox * 0.7})`;
+        ctx.lineWidth = 1.5 + prox * 2.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(ang) * rayLen, y + Math.sin(ang) * rayLen);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ゴール方向入力（緑の細い矢印）
+      const dxG = lead.goalX - x, dyG = lead.goalY - y;
+      const dG = Math.hypot(dxG, dyG) || 1;
+      drawArrow(ctx, x, y, x + (dxG / dG) * 38, y + (dyG / dG) * 38, 'rgba(52, 211, 153, 0.85)', 2.2, 7);
+
+      // AIの意思ベクトル μ（シアン） + 探索ノイズ σ 円
+      const muX = lead.lastMu[0], muY = lead.lastMu[1];
+      const vecScale = 42;
+      const tipX = x + muX * vecScale;
+      const tipY = y + muY * vecScale;
+      if (!isTestMode) {
+        const avgStd = (Math.exp(agent.logStd[0]) + Math.exp(agent.logStd[1])) / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.07)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, avgStd * 26, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawArrow(ctx, x, y, tipX, tipY, '#22d3ee', 3, 8);
+
+      // 主役キャラクター本体
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = isTestMode ? '#fbbf24' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, CHAR_R, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🤖', x, y + 1);
+      ctx.restore();
+
+      // エフェクト文字
+      floatingEffects = floatingEffects.filter(e => e.life > 0);
+      for (const eff of floatingEffects) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, eff.life / 18);
+        ctx.fillStyle = eff.color;
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(eff.text, eff.x, eff.y - (45 - eff.life) * 0.5);
+        ctx.restore();
+        eff.life--;
+      }
+    }
+
+    function drawChart() {
+      const W = chartCanvas.width, H = chartCanvas.height;
+      cctx.clearRect(0, 0, W, H);
+
+      cctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      cctx.lineWidth = 1;
+      for (let y = 20; y < H; y += 30) {
+        cctx.beginPath(); cctx.moveTo(0, y); cctx.lineTo(W, y); cctx.stroke();
+      }
+
+      if (chartHistory.length < 2) {
+        cctx.fillStyle = '#64748b';
+        cctx.font = '11px sans-serif';
+        cctx.textAlign = 'center';
+        cctx.fillText('学習を進めるとゴール率・平均報酬の推移が表示されます', W / 2, H / 2 + 4);
+        return;
+      }
+
+      const minEp = chartHistory[0].ep;
+      const maxEp = chartHistory[chartHistory.length - 1].ep;
+      const epSpan = Math.max(1, maxEp - minEp);
+
+      // 穴設置タイミングの縦線
+      for (const mEp of pitChangeMarkers) {
+        if (mEp >= minEp && mEp <= maxEp) {
+          const mx = ((mEp - minEp) / epSpan) * (W - 12) + 6;
+          cctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+          cctx.setLineDash([3, 3]);
+          cctx.beginPath(); cctx.moveTo(mx, 4); cctx.lineTo(mx, H - 4); cctx.stroke();
+          cctx.setLineDash([]);
+        }
+      }
+
+      // ゴール率線 (emerald)
+      cctx.strokeStyle = '#34d399';
+      cctx.lineWidth = 2;
+      cctx.beginPath();
+      chartHistory.forEach((pt, i) => {
+        const px = ((pt.ep - minEp) / epSpan) * (W - 12) + 6;
+        const py = H - 8 - pt.goalRate * (H - 18);
+        if (i === 0) cctx.moveTo(px, py);
+        else cctx.lineTo(px, py);
+      });
+      cctx.stroke();
+
+      // 平均報酬線 (cyan, -120..+150 を正規化)
+      cctx.strokeStyle = '#22d3ee';
+      cctx.lineWidth = 1.6;
+      cctx.beginPath();
+      chartHistory.forEach((pt, i) => {
+        const px = ((pt.ep - minEp) / epSpan) * (W - 12) + 6;
+        const normRet = Math.max(0, Math.min(1, (pt.avgRet + 120) / 270));
+        const py = H - 8 - normRet * (H - 18);
+        if (i === 0) cctx.moveTo(px, py);
+        else cctx.lineTo(px, py);
+      });
+      cctx.stroke();
+
+      cctx.fillStyle = '#34d399';
+      cctx.font = 'bold 10px sans-serif';
+      cctx.textAlign = 'left';
+      cctx.fillText('― ゴール率', 6, 12);
+      cctx.fillStyle = '#22d3ee';
+      cctx.fillText('― 平均報酬', 78, 12);
+    }
+
+    function updateStatsUI() {
+      const lead = envs[0];
+      if (lead) {
+        document.getElementById('live-return').textContent = lead.epReturn.toFixed(1);
+        document.getElementById('live-step-reward').textContent =
+          `${lead.lastStepShaping >= 0 ? '+' : ''}${lead.lastStepShaping.toFixed(2)} / ${lead.lastStepTime.toFixed(1)}`;
+        document.getElementById('live-value').textContent = lead.lastValue.toFixed(1);
+        document.getElementById('live-steps').textContent = lead.steps;
+      }
+
+      document.getElementById('stat-ep').textContent = totalEpisodes;
+      document.getElementById('stat-updates').textContent = `更新 ${agent.updateCount}回`;
+
+      const n = recentOutcomes.length;
+      const gRate = n ? Math.round((recentOutcomes.filter(o => o === 'goal').length / n) * 100) : 0;
+      const pRate = n ? Math.round((recentOutcomes.filter(o => o === 'pit').length / n) * 100) : 0;
+      const avgRet = recentReturns.length ? (recentReturns.reduce((a, b) => a + b, 0) / recentReturns.length) : 0;
+      const avgStd = (Math.exp(agent.logStd[0]) + Math.exp(agent.logStd[1])) / 2;
+
+      document.getElementById('stat-goal-rate').textContent = `${gRate}%`;
+      document.getElementById('stat-pit-rate').textContent = `${pRate}%`;
+      document.getElementById('stat-avg-ret').textContent = avgRet.toFixed(1);
+      document.getElementById('stat-std').textContent = avgStd.toFixed(2);
+      document.getElementById('stat-totals').textContent = `${totalGoals} / ${totalPits}`;
+    }
+
+    function loop(ts) {
+      if (!isRunning && !isTestMode) return;
+      if (!lastFrameTime) lastFrameTime = ts;
+      const dt = Math.min(0.08, (ts - lastFrameTime) / 1000);
+      lastFrameTime = ts;
+
+      if (endPauseFrames > 0) {
+        endPauseFrames--;
+      } else {
+        const stepsPerSec = isTestMode ? 32 : 28 * speed;
+        stepAccumulator += dt * stepsPerSec;
+        const maxPerFrame = Math.min(25, Math.floor(stepAccumulator));
+        stepAccumulator -= maxPerFrame;
+        for (let i = 0; i < maxPerFrame; i++) {
+          if (!isRunning && !isTestMode) break;
+          stepAllAgents(true);
+        }
+      }
+
+      updateStatsUI();
+      drawRoom();
+      drawChart();
+      if (isRunning || isTestMode) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function startTrain() {
+      initAudio();
+      isTestMode = false;
+      isRunning = true;
+      lastFrameTime = 0;
+      stepAccumulator = 0;
+      document.getElementById('btn-run').classList.add('running');
+      document.getElementById('icon-run').textContent = '⏸';
+      document.getElementById('text-run').textContent = '一時停止';
+      document.getElementById('btn-test').classList.remove('active');
+      document.getElementById('status-badge').textContent = `学習中 (PPO ×${config.numAgents})`;
+      document.getElementById('status-badge').style.color = '#34d399';
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startTest() {
+      initAudio();
+      stopAll();
+      isTestMode = true;
+      resetSingleEnv(envs[0], false);
+      lastFrameTime = 0;
+      stepAccumulator = 0;
+      document.getElementById('btn-test').classList.add('active');
+      document.getElementById('status-badge').textContent = '実力テスト中 (σ=0)';
+      document.getElementById('status-badge').style.color = '#22d3ee';
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopAll() {
+      isRunning = false;
+      isTestMode = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      document.getElementById('btn-run').classList.remove('running');
+      document.getElementById('icon-run').textContent = '▶';
+      document.getElementById('text-run').textContent = '学習スタート';
+      document.getElementById('btn-test').classList.remove('active');
+      document.getElementById('status-badge').textContent = '一時停止 / 待機';
+      document.getElementById('status-badge').style.color = '#94a3b8';
+    }
+
+    function resetBrain() {
+      stopAll();
+      agent = new ContinuousPPO(15);
+      totalEpisodes = 0;
+      totalGoals = 0;
+      totalPits = 0;
+      recentOutcomes.length = 0;
+      recentReturns.length = 0;
+      chartHistory.length = 0;
+      pitChangeMarkers.length = 0;
+      envState.ghostTrails = [];
+      resetAllEnvs(false);
+      computeAllObs();
+      updateStatsUI();
+      drawRoom();
+      drawChart();
+      playTone(260, 'sawtooth', 0.12, 0.05);
+    }
+
+    // =========================================================================
+    // 5. キャンバス上のドラッグ・クリックによる落とし穴/スタート/ゴール設置
+    // =========================================================================
+    let dragTarget = null; // { type: 'start' | 'goal' | 'pit', index?: number, moved: boolean, startX, startY }
+
+    function getCanvasCoords(e) {
+      const rect = roomCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * ROOM_W,
+        y: ((clientY - rect.top) / rect.height) * ROOM_H
+      };
+    }
+
+    roomCanvas.addEventListener('pointerdown', (e) => {
+      const pt = getCanvasCoords(e);
+      if (Math.hypot(pt.x - envState.startX, pt.y - envState.startY) <= 22) {
+        dragTarget = { type: 'start', moved: false, sx: pt.x, sy: pt.y };
+        return;
+      }
+      if (Math.hypot(pt.x - envState.goalX, pt.y - envState.goalY) <= 28) {
+        dragTarget = { type: 'goal', moved: false, sx: pt.x, sy: pt.y };
+        return;
+      }
+      for (let i = envState.pits.length - 1; i >= 0; i--) {
+        if (Math.hypot(pt.x - envState.pits[i].x, pt.y - envState.pits[i].y) <= PIT_R + 4) {
+          dragTarget = { type: 'pit', index: i, moved: false, sx: pt.x, sy: pt.y };
+          return;
+        }
+      }
+      dragTarget = { type: 'new-pit', moved: false, sx: pt.x, sy: pt.y };
+    });
+
+    roomCanvas.addEventListener('pointermove', (e) => {
+      if (!dragTarget) return;
+      const pt = getCanvasCoords(e);
+      if (Math.hypot(pt.x - dragTarget.sx, pt.y - dragTarget.sy) > 5) dragTarget.moved = true;
+      const cx = Math.max(28, Math.min(ROOM_W - 28, pt.x));
+      const cy = Math.max(28, Math.min(ROOM_H - 28, pt.y));
+
+      if (dragTarget.type === 'start') {
+        envState.startX = cx; envState.startY = cy;
+        if (!config.randomizeStartGoal) {
+          for (const e of envs) { e.startX = cx; e.startY = cy; }
+        }
+        drawRoom();
+      } else if (dragTarget.type === 'goal') {
+        envState.goalX = cx; envState.goalY = cy;
+        if (!config.randomizeStartGoal) {
+          for (const e of envs) { e.goalX = cx; e.goalY = cy; }
+        }
+        computeAllObs();
+        drawRoom();
+      } else if (dragTarget.type === 'pit' && dragTarget.moved) {
+        envState.pits[dragTarget.index].x = cx;
+        envState.pits[dragTarget.index].y = cy;
+        computeAllObs();
+        drawRoom();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragTarget) return;
+      if (dragTarget.type === 'pit' && !dragTarget.moved) {
+        // 既存の穴をクリックで削除
+        envState.pits.splice(dragTarget.index, 1);
+        pitChangeMarkers.push(totalEpisodes);
+        playTone(420, 'sine', 0.08, 0.05);
+      } else if (dragTarget.type === 'new-pit' && !dragTarget.moved) {
+        const cx = Math.max(34, Math.min(ROOM_W - 34, dragTarget.sx));
+        const cy = Math.max(34, Math.min(ROOM_H - 34, dragTarget.sy));
+        if (Math.hypot(cx - envState.startX, cy - envState.startY) > PIT_R + 22 &&
+            Math.hypot(cx - envState.goalX, cy - envState.goalY) > PIT_R + GOAL_R + 10) {
+          envState.pits.push({ x: cx, y: cy });
+          pitChangeMarkers.push(totalEpisodes);
+          agent.bumpExploration(0.6);
+          playTone(210, 'triangle', 0.1, 0.06);
+        }
+      }
+      dragTarget = null;
+      computeAllObs();
+      drawRoom();
+      drawChart();
+    });
+
+    // =========================================================================
+    // 6. UI イベントバインド
+    // =========================================================================
+    document.getElementById('btn-run').addEventListener('click', () => {
+      if (isRunning) stopAll();
+      else startTrain();
+    });
+
+    document.getElementById('btn-test').addEventListener('click', () => {
+      if (isTestMode) stopAll();
+      else startTest();
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speed = parseInt(btn.dataset.speed, 10);
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.parallel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const count = parseInt(btn.dataset.agents, 10);
+        document.querySelectorAll('.parallel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        rebuildEnvs(count);
+        if (isRunning) {
+          document.getElementById('status-badge').textContent = `学習中 (PPO ×${config.numAgents})`;
+        }
+        computeAllObs();
+        updateStatsUI();
+        drawRoom();
+      });
+    });
+
+    document.getElementById('btn-fast-30').addEventListener('click', () => batchTrain(30));
+    document.getElementById('btn-fast-100').addEventListener('click', () => batchTrain(100));
+    document.getElementById('btn-fast-300').addEventListener('click', () => batchTrain(300));
+    document.getElementById('btn-reset').addEventListener('click', resetBrain);
+
+    document.getElementById('btn-place-mid-pit').addEventListener('click', () => {
+      const mx = (envState.startX + envState.goalX) / 2;
+      const my = (envState.startY + envState.goalY) / 2;
+      envState.pits.push({ x: mx, y: my });
+      pitChangeMarkers.push(totalEpisodes);
+      agent.bumpExploration(0.6);
+      playTone(210, 'triangle', 0.1, 0.06);
+      computeAllObs();
+      drawRoom();
+      drawChart();
+    });
+
+    document.getElementById('btn-place-wall-pits').addEventListener('click', () => {
+      const mx = (envState.startX + envState.goalX) / 2;
+      const my = (envState.startY + envState.goalY) / 2;
+      envState.pits.push({ x: mx, y: my - 34 }, { x: mx, y: my + 34 });
+      pitChangeMarkers.push(totalEpisodes);
+      agent.bumpExploration(0.6);
+      playTone(190, 'triangle', 0.12, 0.06);
+      computeAllObs();
+      drawRoom();
+      drawChart();
+    });
+
+    document.getElementById('btn-clear-pits').addEventListener('click', () => {
+      envState.pits = [];
+      pitChangeMarkers.push(totalEpisodes);
+      playTone(460, 'sine', 0.08, 0.05);
+      computeAllObs();
+      drawRoom();
+      drawChart();
+    });
+
+    const btnRandomSG = document.getElementById('btn-toggle-random-sg');
+    btnRandomSG.addEventListener('click', () => {
+      config.randomizeStartGoal = !config.randomizeStartGoal;
+      btnRandomSG.textContent = `🎲 毎回ランダム配置: ${config.randomizeStartGoal ? 'ON' : 'OFF'}`;
+      btnRandomSG.classList.toggle('active', config.randomizeStartGoal);
+    });
+
+    document.getElementById('sel-shaping').addEventListener('change', (e) => {
+      config.shapingMode = e.target.value;
+    });
+
+    const optGoalDistOff = document.getElementById('opt-goal-dist-off');
+    const optGoalDistOn = document.getElementById('opt-goal-dist-on');
+    optGoalDistOff.addEventListener('click', () => {
+      config.goalDistanceKnown = false;
+      optGoalDistOff.className = 'pill-opt selected';
+      optGoalDistOn.className = 'pill-opt';
+      computeAllObs(); drawRoom();
+    });
+    optGoalDistOn.addEventListener('click', () => {
+      config.goalDistanceKnown = true;
+      optGoalDistOff.className = 'pill-opt';
+      optGoalDistOn.className = 'pill-opt selected';
+      computeAllObs(); drawRoom();
+    });
+
+    const optPitDistOn = document.getElementById('opt-pit-dist-on');
+    const optPitDistOff = document.getElementById('opt-pit-dist-off');
+    optPitDistOn.addEventListener('click', () => {
+      config.pitDistanceKnown = true;
+      optPitDistOn.className = 'pill-opt selected';
+      optPitDistOff.className = 'pill-opt';
+      computeAllObs(); drawRoom();
+    });
+    optPitDistOff.addEventListener('click', () => {
+      config.pitDistanceKnown = false;
+      optPitDistOn.className = 'pill-opt';
+      optPitDistOff.className = 'pill-opt selected-warn';
+      computeAllObs(); drawRoom();
+    });
+
+    document.getElementById('sel-time-penalty').addEventListener('change', (e) => {
+      config.timePenalty = parseFloat(e.target.value);
+    });
+
+    document.getElementById('sel-pit-penalty').addEventListener('change', (e) => {
+      config.pitPenalty = parseInt(e.target.value, 10);
+    });
+
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      soundOn = !soundOn;
+      btnSound.textContent = soundOn ? '🔊 音 ON' : '🔇 音 OFF';
+    });
+
+    const modalNotes = document.getElementById('modal-notes');
+    document.getElementById('btn-notes').addEventListener('click', () => modalNotes.classList.remove('hidden'));
+    document.getElementById('btn-close-modal').addEventListener('click', () => modalNotes.classList.add('hidden'));
+    modalNotes.addEventListener('click', (e) => { if (e.target === modalNotes) modalNotes.classList.add('hidden'); });
+
+    // 初期化
+    rebuildEnvs(config.numAgents);
+    computeAllObs();
+    updateStatsUI();
+    drawRoom();
+    drawChart();
+  </script>
+</body>
+</html>

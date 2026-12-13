@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="900" height="235" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="54" y="24" width="340" height="186" rx="16" fill="#d7a562" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="87" y="51" width="128" height="138" rx="4" fill="#d7a562" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="84" y="48" width="128" height="138" rx="3" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="92" y1="62.0" x2="184.16" y2="62.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="92" y1="92.0" x2="163.68" y2="92.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="92" y1="122.0" x2="184.16" y2="122.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="92" y1="152.0" x2="163.68" y2="152.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M148,144 L198,84 L212,96 L162,156 Z" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="432" y1="118" x2="468" y2="118" stroke="#272c33" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="450" y1="100" x2="450" y2="136" stroke="#272c33" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="506" y="24" width="340" height="186" rx="16" fill="#7ba6c9" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="532" y="54" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="590" y="54" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="648" y="54" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="706" y="54" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="764" y="54" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="532" y="110" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="590" y="110" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="648" y="110" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="706" y="110" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="764" y="110" width="50" height="44" rx="6" fill="#ffffff" stroke="#3a6990" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<text x="302" y="124" font-size="22" font-weight="700" fill="#996626" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">PART 1</text>
+<text x="557" y="82" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">1</text>
+<text x="615" y="82" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">2</text>
+<text x="673" y="82" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">3</text>
+<text x="731" y="82" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">4</text>
+<text x="789" y="82" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">5</text>
+<text x="557" y="138" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">6</text>
+<text x="615" y="138" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">7</text>
+<text x="673" y="138" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">8</text>
+<text x="731" y="138" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">9</text>
+<text x="789" y="138" font-size="16" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">10</text>
+<text x="676" y="190" font-size="20" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">PART 2</text>
+  </g>
+</svg>

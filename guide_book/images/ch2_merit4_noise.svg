@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="100%" height="auto" style="background:#ffffff; border-radius:16px; font-family:-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', sans-serif;">
+  <defs>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <radialGradient id="mikan3d" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 背景分割 -->
+  <rect x="16" y="16" width="414" height="408" rx="16" fill="#fff7ed" stroke="#fed7aa" stroke-width="2"/>
+  <rect x="450" y="16" width="414" height="408" rx="16" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2"/>
+
+  <!-- 最小限のラベル -->
+  <text x="223" y="52" font-size="18" font-weight="800" fill="#9a3412" text-anchor="middle">具体物（3D・多感覚）</text>
+  <text x="657" y="52" font-size="18" font-weight="800" fill="#0369a1" text-anchor="middle">アプリ（2D・平面）</text>
+
+  <!-- ==================== 左側：立体のみかん模型と飛び交うノイズ ==================== -->
+  <g transform="translate(96, 92)">
+    <polygon points="0,35 256,35 236,18 20,18" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <rect x="0" y="35" width="256" height="105" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+    <!-- 奥行き・高さ矢印 -->
+    <line x1="-14" y1="35" x2="-14" y2="140" stroke="#ea580c" stroke-width="2" stroke-dasharray="3,3"/>
+    <polygon points="-14,30 -19,40 -9,40" fill="#ea580c"/>
+    <polygon points="-14,145 -19,135 -9,135" fill="#ea580c"/>
+    <text x="-22" y="92" font-size="12" font-weight="700" fill="#c2410c" text-anchor="end">高さ</text>
+
+    <!-- 枠の中で重なる・ぶつかるみかん -->
+    <circle cx="84" cy="88" r="28" fill="url(#mikan3d)" filter="url(#softShadow)"/>
+    <circle cx="132" cy="74" r="27" fill="url(#mikan3d)" filter="url(#softShadow)"/>
+    <path d="M103,60 L110,50 M112,66 L122,61 M98,68 L90,59" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- 転がり落ちるみかん -->
+    <g transform="translate(206, 178)">
+      <ellipse cx="0" cy="30" rx="26" ry="7" fill="rgba(124,45,18,0.18)"/>
+      <circle cx="0" cy="0" r="28" fill="url(#mikan3d)"/>
+      <path d="M-12,-8 Q-4,-15 5,-6" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <circle cx="11" cy="8" r="3" fill="#9a3412" opacity="0.45"/>
+      <path d="M-38,16 Q-55,24 -72,18" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,3"/>
+      <polygon points="-76,16 -66,13 -69,24" fill="#ef4444"/>
+    </g>
+
+    <!-- 触覚波紋 -->
+    <g transform="translate(50, 212)">
+      <circle cx="0" cy="0" r="26" fill="url(#mikan3d)"/>
+      <circle cx="0" cy="0" r="36" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.7"/>
+      <circle cx="0" cy="0" r="46" fill="none" stroke="#f97316" stroke-width="1.2" stroke-dasharray="2,5" opacity="0.5"/>
+    </g>
+  </g>
+
+  <!-- 周囲の短いキーワードタグ -->
+  <g font-size="12.5" font-weight="700" fill="#9a3412">
+    <rect x="34" y="72" width="70" height="26" rx="13" fill="#ffedd5" stroke="#fb923c"/>
+    <text x="69" y="89" text-anchor="middle">重さ</text>
+
+    <rect x="336" y="78" width="76" height="26" rx="13" fill="#ffedd5" stroke="#fb923c"/>
+    <text x="374" y="95" text-anchor="middle">色・傷</text>
+
+    <rect x="36" y="346" width="80" height="26" rx="13" fill="#ffedd5" stroke="#fb923c"/>
+    <text x="76" y="363" text-anchor="middle">手触り</text>
+
+    <rect x="312" y="352" width="96" height="26" rx="13" fill="#fee2e2" stroke="#f87171"/>
+    <text x="360" y="369" text-anchor="middle" fill="#b91c1c">転がり・ズレ</text>
+  </g>
+
+  <!-- ==================== 右側：10インチ平面アプリ ==================== -->
+  <g transform="translate(492, 86)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="330" height="296" rx="22" fill="#0f172a"/>
+    <rect x="16" y="16" width="298" height="264" rx="10" fill="#f8fafc"/>
+
+    <circle cx="115" cy="96" r="34" fill="#ffffff" stroke="#0284c7" stroke-width="3" stroke-dasharray="6,5"/>
+    <circle cx="215" cy="96" r="34" fill="#fff7ed" stroke="#f97316" stroke-width="3"/>
+    <circle cx="215" cy="96" r="26" fill="#f97316"/>
+
+    <circle cx="115" cy="216" r="26" fill="#f97316" opacity="0.25"/>
+    <line x1="115" y1="184" x2="115" y2="140" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="115,132 108,145 122,145" fill="#0284c7"/>
+    <circle cx="115" cy="176" r="26" fill="#f97316"/>
+
+    <circle cx="115" cy="96" r="42" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+  </g>
+
+  <text x="657" y="406" font-size="14" font-weight="700" fill="#0369a1" text-anchor="middle">「数」だけが見える</text>
+  <text x="223" y="406" font-size="14" font-weight="700" fill="#9a3412" text-anchor="middle">「数」以外の刺激がいっぱい</text>
+</svg>

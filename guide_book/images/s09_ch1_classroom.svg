@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 400" width="620" height="400">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="620" height="400" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="144" y="34" width="340" height="186" rx="12" fill="#d7a562" fill-opacity="0.16" filter="url(#washEdge)"/>
+<rect x="136" y="28" width="348" height="188" rx="10" fill="#394048" stroke="#272c33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="148" y="40" width="324" height="164" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="292" y1="216" x2="292" y2="236" stroke="#272c33" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="250" y1="236" x2="370" y2="236" stroke="#272c33" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="236" cy="122" r="46" fill="#d7a562" fill-opacity="0.35" filter="url(#washEdge)"/>
+<circle cx="236" cy="122" r="46" fill="none" stroke="#272c33" stroke-width="2.5"/>
+<path d="M236,122 L236,84 A38,38 0 0,1 268,140 Z" fill="#7ba6c9" stroke="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.42"/>
+<line x1="236" y1="122" x2="236" y2="86" stroke="#272c33" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="236" y1="122" x2="264" y2="138" stroke="#272c33" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="318" y="78" width="128" height="86" rx="8" fill="#7ba6c9" fill-opacity="0.2" filter="url(#washEdge)"/>
+<circle cx="344" cy="122" r="13" fill="#7ba6c9" stroke="#3a6990" stroke-width="2.2"/>
+<circle cx="382" cy="122" r="13" fill="#ffffff" stroke="#272c33" stroke-width="2.2"/>
+<circle cx="420" cy="122" r="13" fill="#ffffff" stroke="#272c33" stroke-width="2.2"/>
+<ellipse cx="310" cy="354" rx="240" ry="28" fill="#cbd5e1" fill-opacity="0.22" filter="url(#washEdge)"/>
+<line x1="80" y1="342" x2="540" y2="342" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<g transform="translate(186,304) rotate(0) scale(0.88)">
+  <path d="M-36,46 C-36,18 -18,13 0,13 C18,13 36,18 36,46 Z" fill="#ffffff" stroke="#272c33" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M-14,15 C-10,20 10,20 14,15" fill="none" stroke="#272c33" stroke-width="1.6"/>
+  <circle cx="0" cy="-16" r="23" fill="#ffffff" stroke="#272c33" stroke-width="2.4"/>
+  <path d="M-23,-14 C-25,-34 -11,-41 2,-40 C15,-39 24,-29 23,-13 C22,-4 17,4 10,5 C3,6 -8,6 -15,3 C-21,0 -23,-6 -23,-14 Z"
+        fill="#7ba6c9" fill-opacity="0.50" stroke="#272c33" stroke-width="2.1"/>
+</g>
+<g transform="translate(310,304) rotate(0) scale(0.88)">
+  <path d="M-36,46 C-36,18 -18,13 0,13 C18,13 36,18 36,46 Z" fill="#ffffff" stroke="#272c33" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M-14,15 C-10,20 10,20 14,15" fill="none" stroke="#272c33" stroke-width="1.6"/>
+  <circle cx="0" cy="-16" r="23" fill="#ffffff" stroke="#272c33" stroke-width="2.4"/>
+  <path d="M-23,-14 C-25,-34 -11,-41 2,-40 C15,-39 24,-29 23,-13 C22,-4 17,4 10,5 C3,6 -8,6 -15,3 C-21,0 -23,-6 -23,-14 Z"
+        fill="#d7a562" fill-opacity="0.50" stroke="#272c33" stroke-width="2.1"/>
+</g>
+<g transform="translate(434,304) rotate(0) scale(0.88)">
+  <path d="M-36,46 C-36,18 -18,13 0,13 C18,13 36,18 36,46 Z" fill="#ffffff" stroke="#272c33" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M-14,15 C-10,20 10,20 14,15" fill="none" stroke="#272c33" stroke-width="1.6"/>
+  <circle cx="0" cy="-16" r="23" fill="#ffffff" stroke="#272c33" stroke-width="2.4"/>
+  <path d="M-23,-14 C-25,-34 -11,-41 2,-40 C15,-39 24,-29 23,-13 C22,-4 17,4 10,5 C3,6 -8,6 -15,3 C-21,0 -23,-6 -23,-14 Z"
+        fill="#7ba6c9" fill-opacity="0.50" stroke="#272c33" stroke-width="2.1"/>
+</g>
+<line x1="190" y1="250" x2="224" y2="212" stroke="#3a6990" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,4" opacity="0.65"/>
+<line x1="310" y1="250" x2="310" y2="212" stroke="#3a6990" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,4" opacity="0.65"/>
+<line x1="430" y1="250" x2="396" y2="212" stroke="#3a6990" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,4" opacity="0.65"/>
+  </g>
+
+  </g>
+</svg>

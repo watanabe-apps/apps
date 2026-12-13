@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="900" height="235" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="34" y="24" width="254" height="186" rx="14" fill="#7ba6c9" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="92" y="52" width="138" height="110" rx="8" fill="#ffffff" stroke="#272c33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="92" y1="107" x2="230" y2="107" stroke="#272c33" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="146" y1="80" x2="176" y2="80" stroke="#3a6990" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="146" y1="134" x2="176" y2="134" stroke="#3a6990" stroke-width="3.0" stroke-linecap="round"/>
+<circle cx="216" cy="166" r="16" fill="#7ba6c9" stroke="#3a6990" stroke-width="2.0"/>
+<rect x="322" y="24" width="254" height="186" rx="14" fill="#d7a562" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="356" y="62" width="186" height="102" rx="18" fill="#d7a562" fill-opacity="0.35" filter="url(#washEdge)"/>
+<rect x="356" y="62" width="186" height="102" rx="18" fill="none" stroke="#996626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(449,114) rotate(-8) scale(0.92)">
+  <path d="M0,0 C-5,3 -6,11 -4,19 L-14,13 C-19,10 -24,14 -20,21 L-7,35 C-1,42 9,45 18,41 C26,38 29,27 25,16 L22,9 C20,6 15,6 14,10 L13,12 L11,7 C9,4 5,5 4,9 L4,12 L3,3 C2,-2 -2,-2 0,0 Z"
+        fill="#ffffff" stroke="#272c33" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-3,24 C5,21 15,24 19,31 C20,36 14,40 7,38 C0,36 -4,30 -3,24 Z"
+        fill="#d7a562" fill-opacity="0.30"/>
+</g>
+<rect x="610" y="24" width="254" height="186" rx="14" fill="#7ba6c9" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="681" y="45" width="118" height="148" rx="4" fill="#7ba6c9" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="678" y="42" width="118" height="148" rx="3" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="686" y1="56.0" x2="770.96" y2="56.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="74.57142857142857" x2="752.08" y2="74.57142857142857" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="93.14285714285714" x2="770.96" y2="93.14285714285714" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="111.71428571428572" x2="752.08" y2="111.71428571428572" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="130.28571428571428" x2="770.96" y2="130.28571428571428" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="148.85714285714286" x2="752.08" y2="148.85714285714286" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="686" y1="167.42857142857144" x2="770.96" y2="167.42857142857144" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="813" cy="159" r="18" fill="#7ba6c9" fill-opacity="0.45" filter="url(#washEdge)"/>
+<circle cx="812" cy="158" r="16" fill="none" stroke="#3a6990" stroke-width="2.1"/>
+<path d="M804.3,158 L810.4,164.4 L820.3,151.9" fill="none" stroke="#3a6990" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<text x="216" y="172" font-size="18" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">✓</text>
+  </g>
+</svg>

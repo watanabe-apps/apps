@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第2章 ビジュアル案（A：図解SVG / B：イラスト比較コンセプト）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0369a1;
+      --red: #e11d48;
+    }
+    [data-mode="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.14);
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    h1 { font-size: 1.45rem; line-height: 1.4; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 0.35rem; }
+    .mode-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .scene-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      margin-bottom: 2rem;
+    }
+    .scene-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.8rem;
+      margin-bottom: 1.25rem;
+    }
+    .scene-title { font-size: 1.2rem; font-weight: 800; }
+    .scene-role { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+    .ab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .plan-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .plan-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .tag-a {
+      background: #0284c7; color: #fff;
+      padding: 2px 9px; border-radius: 6px; font-size: 0.78rem;
+    }
+    .tag-b {
+      background: #d97706; color: #fff;
+      padding: 2px 9px; border-radius: 6px; font-size: 0.78rem;
+    }
+    .img-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .plan-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* スライドに置いたときのイメージ見本（文字との役割分担） */
+    .slide-mock {
+      margin-top: 1.25rem;
+      background: #0a0b10;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 1.4rem 1.8rem;
+      border: 1px solid #334155;
+    }
+    .slide-mock-cap {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      letter-spacing: 0.04em;
+    }
+    .slide-mock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .slide-mock h3 {
+      font-size: 1.45rem;
+      line-height: 1.35;
+      margin-bottom: 0.7rem;
+    }
+    .slide-mock h3 span { color: #ff2a4d; }
+    .slide-mock ul {
+      padding-left: 1.2rem;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+    .slide-mock-media {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .slide-mock-media figure {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px;
+    }
+    .slide-mock-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .slide-mock-media figcaption {
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 4px;
+    }
+    @media (max-width: 860px) {
+      .ab-grid, .slide-mock-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">CONCEPT PREVIEW（未反映・比較用）</span>
+        <h1>第2章 ビジュアル化コンセプト：案A（図解SVG） vs 案B（Geminiイラスト）</h1>
+        <p class="sub">方針：<strong>ビジュアルの役割は「イメージを膨らませること」。全部を説明させない（説明の役割は文字・話し言葉）。</strong></p>
+      </div>
+      <button class="mode-btn" id="toggleBtn" onclick="toggleMode()">🌙 ダーク表示で確認</button>
+    </header>
+
+    <!-- シーン 1 -->
+    <section class="scene-block">
+      <div class="scene-head">
+        <div class="scene-title">テーマ①：みかん模型の多感覚ノイズ vs 平面アプリ（メリット4・2次元操作）</div>
+        <div class="scene-role">狙い：「具体物には数以外の刺激がこれだけ混ざる」と1秒で感じさせる</div>
+      </div>
+      <div class="ab-grid">
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-a">案A</span> くっきり図解SVG（最小キーワード）</div>
+          <div class="img-frame">
+            <img src="images/concept_a1_noise.svg" alt="案A：みかん模型と平面アプリの比較図解SVG">
+          </div>
+          <p class="plan-note">高さ(Z軸)・転がり・接触・重さが一目で対比でき、Zoom画面共有でも線と文字がくっきり読める。</p>
+        </div>
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-b">案B</span> 温かいイラスト（テキスト完全ゼロ・Gemini生成）</div>
+          <div class="img-frame">
+            <img src="images/concept_b1_noise.jpg" alt="案B：みかん模型とタブレット画面のイラスト">
+          </div>
+          <p class="plan-note">言葉ゼロで「積み重なり・転がるおもちゃのみかん」と「静かな2D画面」の温度差・空気感が直感で伝わる。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- シーン 2 -->
+    <section class="scene-block">
+      <div class="scene-head">
+        <div class="scene-title">テーマ②：具体物＝情報混在（抽象的） vs アプリ＝純粋抽出（具体的）（2.2 仮説）</div>
+        <div class="scene-role">狙い：「具体と抽象の逆転」という一番引っかかりやすい仮説の頭の中を見せる</div>
+      </div>
+      <div class="ab-grid">
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-a">案A</span> 属性抽出イメージSVG</div>
+          <div class="img-frame">
+            <img src="images/concept_a2_concept.svg" alt="案A：具体物の属性混在とアプリ純粋提示のSVG">
+          </div>
+          <p class="plan-note">「1つのリンゴに赤・匂い・重さ・大きさ・数が絡む」→「アプリは1つだけ抜き出す」構造がスッと入る。</p>
+        </div>
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-b">案B</span> 比喩イラスト（テキスト完全ゼロ・Gemini生成）</div>
+          <div class="img-frame">
+            <img src="images/concept_b2_concept.jpg" alt="案B：属性が混ざる実物と純粋な画面のイラスト">
+          </div>
+          <p class="plan-note">文字を一切置かず、「色・木目・重さ・水滴などが渦巻く実物」から「大小・数だけが抜ける画面」で想像を広げる。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- シーン 3 -->
+    <section class="scene-block">
+      <div class="scene-head">
+        <div class="scene-title">テーマ③：「アプリ → 半具体物（同配置） → 実物」移行3ステップ（2.3・第2回振り返り用）</div>
+        <div class="scene-role">狙い：「同じ配置のまま現実へ繋ぐ」道筋が一目で頭に残る</div>
+      </div>
+      <div class="ab-grid">
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-a">案A</span> 3ステップ構成図SVG</div>
+          <div class="img-frame">
+            <img src="images/concept_a3_bridge.svg" alt="案A：アプリから具体物への移行図解SVG">
+          </div>
+          <p class="plan-note">「上3枠・下丸カード」の位置関係がiPadとホワイトボードで一致していることが図形的に一発で伝わる。</p>
+        </div>
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-b">案B</span> 3コマストーリーイラスト（テキスト完全ゼロ・Gemini生成）</div>
+          <div class="img-frame">
+            <img src="images/concept_b3_bridge.jpg" alt="案B：タブレット・ホワイトボード・木製ブロックの手渡しイラスト">
+          </div>
+          <p class="plan-note">子どもの手元・教室の質感が入るため、「実際に指導するイメージ」が湧きやすい（※テスト生成のため左画面下の丸の数だけ要微調整）。</p>
+        </div>
+      </div>
+
+      <!-- スライドに組み込んだときの雰囲気見本 -->
+      <div class="slide-mock">
+        <div class="slide-mock-cap">SLIDE MOCKUP // 実際のスライド（第2回冒頭の振り返り等）に置いた場合の「文字×絵」役割分担</div>
+        <div class="slide-mock-grid">
+          <div>
+            <h3>アプリで骨格を作り、<br><span>同じ配置で具体物へ</span></h3>
+            <ul>
+              <li>画面で「1対1」の型を掴む</li>
+              <li>同じ配置の磁石ボードで橋渡し</li>
+              <li>実物ブロック・日常のやり取りへ汎化</li>
+            </ul>
+          </div>
+          <div class="slide-mock-media">
+            <figure>
+              <img src="images/concept_a3_bridge.svg" alt="案Aプレビュー">
+              <figcaption>案Aを置いた場合</figcaption>
+            </figure>
+            <figure>
+              <img src="images/concept_b3_bridge.jpg" alt="案Bプレビュー">
+              <figcaption>案Bを置いた場合</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 補足：メリット1・2 の図解SVG案 -->
+    <section class="scene-block">
+      <div class="scene-head">
+        <div class="scene-title">補足（案A追加コンセプト）：メリット1「10インチ視野」＆ メリット2「即時強化のタイムライン」</div>
+        <div class="scene-role">文字だけで重くなりがちだったメリット1・2用の省文字SVGプロトタイプ</div>
+      </div>
+      <div class="ab-grid">
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-a">案A</span> メリット1：広い机 vs 10インチ視野</div>
+          <div class="img-frame">
+            <img src="images/concept_a0_vision.svg" alt="案A：広い机と10インチ視野の比較SVG">
+          </div>
+          <p class="plan-note">「頸部回旋」「眼球運動」「ベゼル構造化」を難しい漢字なしに視線コーンだけで直感化。</p>
+        </div>
+        <div class="plan-card">
+          <div class="plan-label"><span class="tag-a">案A</span> メリット2：評価遅延の分断 vs 即時強化</div>
+          <div class="img-frame">
+            <img src="images/concept_a0_timing.svg" alt="案A：評価遅延と即時強化のタイムラインSVG">
+          </div>
+          <p class="plan-note">空白の数秒で誤学習へ分岐する流れと、0秒強化＋先生の観察専念を対比。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function toggleMode() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-mode') === 'dark';
+      root.setAttribute('data-mode', isDark ? 'light' : 'dark');
+      document.getElementById('toggleBtn').textContent = isDark ? '🌙 ダーク表示で確認' : '☀️ ライト表示で確認';
+    }
+  </script>
+</body>
+</html>

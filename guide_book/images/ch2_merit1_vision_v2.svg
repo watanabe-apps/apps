@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="100%" height="auto" style="background:#ffffff; border-radius:16px; font-family:-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', sans-serif;">
+  <defs>
+    <filter id="shV2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- ==================== 左：具体物（広い机の上に散在） ==================== -->
+  <rect x="18" y="16" width="412" height="378" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="224" y="48" font-size="16.5" font-weight="800" fill="#475569" text-anchor="middle">具体物（机いっぱいに広がり、視野が散る）</text>
+
+  <!-- 机（両側まったく同じサイズ：w=316, h=174） -->
+  <g transform="translate(66, 72)">
+    <!-- 机の脚・幕板 -->
+    <rect x="18" y="166" width="14" height="30" rx="2" fill="#cfa87e" stroke="#9c7348" stroke-width="1.5"/>
+    <rect x="284" y="166" width="14" height="30" rx="2" fill="#cfa87e" stroke="#9c7348" stroke-width="1.5"/>
+    <rect x="0" y="158" width="316" height="14" rx="3" fill="#e5c7a3" stroke="#b08456" stroke-width="1.8"/>
+    <!-- 天板 -->
+    <rect x="0" y="0" width="316" height="162" rx="8" fill="#f5e6d3" stroke="#b08456" stroke-width="2.2"/>
+
+    <!-- 机の周囲・隅まで散らばる刺激（ノート・ブロック・ペン・カード） -->
+    <rect x="16" y="18" width="44" height="56" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" transform="rotate(-10 38 46)"/>
+    <rect x="248" y="110" width="52" height="34" rx="5" fill="#fde68a" stroke="#d97706" stroke-width="1.5" transform="rotate(8 274 127)"/>
+    <circle cx="272" cy="36" r="15" fill="#fca5a5" stroke="#ef4444" stroke-width="1.5"/>
+    <circle cx="38" cy="122" r="14" fill="#a7f3d0" stroke="#10b981" stroke-width="1.5"/>
+    <line x1="216" y1="22" x2="246" y2="54" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- 離れた位置にある操作対象カード -->
+    <rect x="78" y="46" width="54" height="54" rx="8" fill="#f97316" stroke="#c2410c" stroke-width="1.5" filter="url(#shV2)"/>
+    <rect x="192" y="84" width="54" height="54" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shV2)"/>
+  </g>
+
+  <!-- 子どもの頭と首の動き・散る視線（机の手前に座っている） -->
+  <g transform="translate(224, 306)">
+    <!-- 散る視線 -->
+    <path d="M-8,-22 L-138,-182 M8,-22 L134,-182" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,5"/>
+    <path d="M0,-24 L-58,-132 M0,-24 L62,-102" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
+    <!-- 頭・肩 -->
+    <path d="M-34,26 C-34,6 34,6 34,26 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+    <circle cx="0" cy="-4" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+    <!-- 首の左右回転矢印 -->
+    <path d="M-38,-8 Q-48,-28 -24,-34" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <polygon points="-21,-35 -29,-39 -27,-30" fill="#ef4444"/>
+    <path d="M38,-8 Q48,-28 24,-34" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <polygon points="21,-35 27,-30 29,-39" fill="#ef4444"/>
+  </g>
+  <text x="224" y="372" font-size="13.5" font-weight="800" fill="#64748b" text-anchor="middle">広い机の刺激＋触覚で「見なくても触れる」</text>
+
+  <!-- ==================== 右：アプリ（同じサイズの机にiPadだけ） ==================== -->
+  <rect x="450" y="16" width="412" height="378" rx="16" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2.2"/>
+  <text x="656" y="48" font-size="16.5" font-weight="800" fill="#0369a1" text-anchor="middle">アプリ（同じ机の中央に 10インチiPadだけ）</text>
+
+  <!-- 机（左と完全同一サイズ：x=498, y=72, w=316, h=162） -->
+  <g transform="translate(498, 72)">
+    <!-- 机の脚・幕板 -->
+    <rect x="18" y="166" width="14" height="30" rx="2" fill="#cfa87e" stroke="#9c7348" stroke-width="1.5"/>
+    <rect x="284" y="166" width="14" height="30" rx="2" fill="#cfa87e" stroke="#9c7348" stroke-width="1.5"/>
+    <rect x="0" y="158" width="316" height="14" rx="3" fill="#e5c7a3" stroke="#b08456" stroke-width="1.8"/>
+    <!-- 天板（余計な物ゼロ） -->
+    <rect x="0" y="0" width="316" height="162" rx="8" fill="#f5e6d3" stroke="#b08456" stroke-width="2.2"/>
+
+    <!-- 中央の10インチiPad（机とのサイズ対比が明確） -->
+    <g transform="translate(88, 30)" filter="url(#shV2)">
+      <rect x="-6" y="-6" width="152" height="114" rx="16" fill="#38bdf8" opacity="0.22"/>
+      <rect x="0" y="0" width="140" height="102" rx="12" fill="#0f172a"/>
+      <rect x="9" y="9" width="122" height="84" rx="5" fill="#ffffff"/>
+      <circle cx="48" cy="51" r="16" fill="#0284c7"/>
+      <circle cx="94" cy="51" r="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4,3"/>
+    </g>
+  </g>
+
+  <!-- 子どもの頭と1画面にまっすぐ収まる視線 -->
+  <g transform="translate(656, 306)">
+    <!-- 視野コーン（机の上のiPadベゼル内にぴったり収束） -->
+    <polygon points="-8,-26 -70,-130 70,-130 8,-26" fill="#0284c7" opacity="0.14"/>
+    <line x1="-8" y1="-26" x2="-70" y2="-130" stroke="#0284c7" stroke-width="2.5"/>
+    <line x1="8" y1="-26" x2="70" y2="-130" stroke="#0284c7" stroke-width="2.5"/>
+    <!-- 頭・肩 -->
+    <path d="M-34,26 C-34,6 34,6 34,26 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+    <circle cx="0" cy="-4" r="24" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+  </g>
+  <text x="656" y="372" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">触覚の手掛かりなし ＋ 1画面に視野が収束</text>
+</svg>

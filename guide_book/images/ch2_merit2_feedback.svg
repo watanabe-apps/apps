@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" height="auto" style="background:#ffffff; border-radius:16px; font-family:-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', sans-serif;">
+  <defs>
+    <filter id="shFb2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- 上段：評価が遅れる・バラつくと（分断とブレ） -->
+  <g transform="translate(22, 22)">
+    <rect x="0" y="0" width="836" height="164" rx="16" fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
+    <text x="24" y="34" font-size="16" font-weight="800" fill="#b91c1c">具体物（評価の遅れ ＋ 人によるブレ）</text>
+
+    <line x1="50" y1="96" x2="786" y2="96" stroke="#fca5a5" stroke-width="4" stroke-linecap="round"/>
+
+    <g transform="translate(96, 96)" filter="url(#shFb2)">
+      <circle cx="0" cy="0" r="24" fill="#ffffff" stroke="#ef4444" stroke-width="3"/>
+      <text x="0" y="5" font-size="13" font-weight="800" fill="#991b1b" text-anchor="middle">回答</text>
+    </g>
+
+    <rect x="172" y="64" width="236" height="64" rx="12" fill="#fee2e2" stroke="#f87171" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="290" y="92" font-size="15" font-weight="800" fill="#dc2626" text-anchor="middle">空白の数秒…</text>
+    <text x="290" y="114" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">注意が逸れる / 記憶が薄れる</text>
+
+    <path d="M412,96 C458,96 472,64 514,64" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,4"/>
+    <g transform="translate(592, 64)" filter="url(#shFb2)">
+      <rect x="-78" y="-22" width="156" height="44" rx="22" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+      <text x="0" y="5" font-size="12.5" font-weight="800" fill="#b91c1c" text-anchor="middle">別の行動（離席等）</text>
+    </g>
+
+    <g transform="translate(744, 96)" filter="url(#shFb2)">
+      <circle cx="0" cy="0" r="28" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+      <text x="0" y="5" font-size="12" font-weight="800" fill="#b91c1c" text-anchor="middle">誤学習</text>
+    </g>
+
+    <text x="580" y="146" font-size="12.5" font-weight="700" fill="#991b1b" text-anchor="middle">※ 表情・声のトーン・間による無意識のヒントやブレも生じやすい</text>
+  </g>
+
+  <!-- 下段：アプリの即時・一定フィードバック -->
+  <g transform="translate(22, 204)">
+    <rect x="0" y="0" width="836" height="164" rx="16" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+    <text x="24" y="34" font-size="16" font-weight="800" fill="#0369a1">アプリ（即時 0秒フィードバック × ブレのない一定評価）</text>
+
+    <line x1="50" y1="98" x2="786" y2="98" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+
+    <g transform="translate(106, 98)" filter="url(#shFb2)">
+      <circle cx="0" cy="0" r="26" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+      <text x="0" y="5" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">回答</text>
+    </g>
+
+    <path d="M140,98 L224,98" stroke="#0284c7" stroke-width="5"/>
+    <polygon points="236,98 220,88 220,108" fill="#0284c7"/>
+    <text x="186" y="82" font-size="14" font-weight="900" fill="#0284c7" text-anchor="middle">0秒！</text>
+
+    <g transform="translate(314, 98)" filter="url(#shFb2)">
+      <rect x="-74" y="-28" width="148" height="56" rx="28" fill="#0284c7"/>
+      <text x="0" y="6" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">⭕ 即時強化</text>
+    </g>
+
+    <path d="M396,98 L448,98" stroke="#0284c7" stroke-width="4"/>
+    <polygon points="460,98 444,89 444,107" fill="#0284c7"/>
+
+    <g transform="translate(570, 98)" filter="url(#shFb2)">
+      <rect x="-104" y="-30" width="208" height="60" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+      <text x="0" y="-3" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">同じ基準・感情なし</text>
+      <text x="0" y="17" font-size="12" font-weight="700" fill="#0284c7" text-anchor="middle">（ブレのない判定）</text>
+    </g>
+
+    <path d="M680,98 L708,98" stroke="#0284c7" stroke-width="4"/>
+    <polygon points="718,98 704,90 704,106" fill="#0284c7"/>
+
+    <g transform="translate(766, 98)" filter="url(#shFb2)">
+      <rect x="-46" y="-26" width="92" height="52" rx="14" fill="#0369a1"/>
+      <text x="0" y="-2" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">正誤明確</text>
+      <text x="0" y="15" font-size="11.5" font-weight="700" fill="#bae6fd" text-anchor="middle">効率よく定着</text>
+    </g>
+  </g>
+</svg>

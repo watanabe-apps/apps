@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" height="auto" style="background:#ffffff; border-radius:16px; font-family:-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', sans-serif;">
+  <defs>
+    <filter id="shD3v2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- 左：具体物（絵柄 × 分割数ごとに個別に制作・準備） -->
+  <rect x="18" y="18" width="412" height="354" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="224" y="50" font-size="16.5" font-weight="800" fill="#475569" text-anchor="middle">具体物（3絵柄 × 3分割 ＝ 9通り）</text>
+
+  <g font-size="12" font-weight="800" fill="#64748b" text-anchor="end">
+    <text x="68" y="114">2分割</text>
+    <text x="68" y="188">4分割</text>
+    <text x="68" y="262">9分割</text>
+  </g>
+
+  <g font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">
+    <text x="128" y="76">絵柄 A</text>
+    <text x="242" y="76">絵柄 B</text>
+    <text x="356" y="76">絵柄 C</text>
+  </g>
+
+  <!-- Row 1: 2分割 -->
+  <g transform="translate(86, 86)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ffedd5" stroke="#fb923c" stroke-width="1.8"/>
+    <circle cx="42" cy="25" r="13" fill="#f97316" opacity="0.75"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#9a3412" stroke-width="1.8" stroke-dasharray="3,2"/>
+  </g>
+  <g transform="translate(200, 86)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
+    <polygon points="42,10 58,38 26,38" fill="#16a34a" opacity="0.7"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#166534" stroke-width="1.8" stroke-dasharray="3,2"/>
+  </g>
+  <g transform="translate(314, 86)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.8"/>
+    <rect x="28" y="12" width="28" height="26" rx="4" fill="#7c3aed" opacity="0.7"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#5b21b6" stroke-width="1.8" stroke-dasharray="3,2"/>
+  </g>
+
+  <!-- Row 2: 4分割 -->
+  <g transform="translate(86, 160)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ffedd5" stroke="#fb923c" stroke-width="1.8"/>
+    <circle cx="42" cy="25" r="13" fill="#f97316" opacity="0.75"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#9a3412" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <line x1="0" y1="25" x2="84" y2="25" stroke="#9a3412" stroke-width="1.6" stroke-dasharray="3,2"/>
+  </g>
+  <g transform="translate(200, 160)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
+    <polygon points="42,10 58,38 26,38" fill="#16a34a" opacity="0.7"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#166534" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <line x1="0" y1="25" x2="84" y2="25" stroke="#166534" stroke-width="1.6" stroke-dasharray="3,2"/>
+  </g>
+  <g transform="translate(314, 160)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.8"/>
+    <rect x="28" y="12" width="28" height="26" rx="4" fill="#7c3aed" opacity="0.7"/>
+    <line x1="42" y1="0" x2="42" y2="50" stroke="#5b21b6" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <line x1="0" y1="25" x2="84" y2="25" stroke="#5b21b6" stroke-width="1.6" stroke-dasharray="3,2"/>
+  </g>
+
+  <!-- Row 3: 9分割 -->
+  <g transform="translate(86, 234)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ffedd5" stroke="#fb923c" stroke-width="1.8"/>
+    <circle cx="42" cy="25" r="13" fill="#f97316" opacity="0.75"/>
+    <line x1="28" y1="0" x2="28" y2="50" stroke="#9a3412" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="56" y1="0" x2="56" y2="50" stroke="#9a3412" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="17" x2="84" y2="17" stroke="#9a3412" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="33" x2="84" y2="33" stroke="#9a3412" stroke-width="1.4" stroke-dasharray="2,2"/>
+  </g>
+  <g transform="translate(200, 234)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
+    <polygon points="42,10 58,38 26,38" fill="#16a34a" opacity="0.7"/>
+    <line x1="28" y1="0" x2="28" y2="50" stroke="#166534" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="56" y1="0" x2="56" y2="50" stroke="#166534" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="17" x2="84" y2="17" stroke="#166534" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="33" x2="84" y2="33" stroke="#166534" stroke-width="1.4" stroke-dasharray="2,2"/>
+  </g>
+  <g transform="translate(314, 234)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="84" height="50" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.8"/>
+    <rect x="28" y="12" width="28" height="26" rx="4" fill="#7c3aed" opacity="0.7"/>
+    <line x1="28" y1="0" x2="28" y2="50" stroke="#5b21b6" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="56" y1="0" x2="56" y2="50" stroke="#5b21b6" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="17" x2="84" y2="17" stroke="#5b21b6" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line x1="0" y1="33" x2="84" y2="33" stroke="#5b21b6" stroke-width="1.4" stroke-dasharray="2,2"/>
+  </g>
+
+  <rect x="52" y="302" width="344" height="32" rx="16" fill="#e2e8f0" stroke="#cbd5e1"/>
+  <text x="224" y="323" font-size="13" font-weight="800" fill="#334155" text-anchor="middle">段階・人数に合わせて物理教材を制作・準備</text>
+  <text x="224" y="356" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle">ステップ変更ごとに適した教材へ切り替え</text>
+
+  <!-- 右：アプリ（1つの画面＋設定操作だけで瞬時に変化） -->
+  <rect x="450" y="18" width="412" height="354" rx="16" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2"/>
+  <text x="656" y="50" font-size="16.5" font-weight="800" fill="#0369a1" text-anchor="middle">アプリ（設定操作だけでその場で瞬時変更）</text>
+
+  <g transform="translate(476, 74)" filter="url(#shD3v2)">
+    <rect x="0" y="0" width="360" height="252" rx="18" fill="#0f172a"/>
+    <rect x="12" y="12" width="336" height="228" rx="8" fill="#ffffff"/>
+
+    <rect x="24" y="22" width="312" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+    <text x="36" y="44" font-size="12" font-weight="800" fill="#334155">分割数</text>
+    <rect x="86" y="29" width="36" height="22" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="104" y="44" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">2</text>
+    <rect x="128" y="29" width="36" height="22" rx="6" fill="#0284c7"/>
+    <text x="146" y="44" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+    <rect x="170" y="29" width="36" height="22" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="188" y="44" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">9</text>
+
+    <text x="36" y="75" font-size="12" font-weight="800" fill="#334155">ヒント枠</text>
+    <rect x="94" y="60" width="52" height="20" rx="10" fill="#0284c7"/>
+    <circle cx="135" cy="70" r="7" fill="#ffffff"/>
+    <text x="114" y="74" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">ON</text>
+
+    <text x="166" y="75" font-size="12" font-weight="800" fill="#334155">絵柄</text>
+    <rect x="200" y="59" width="124" height="22" rx="6" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="262" y="74" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">みかん / りんご ▾</text>
+
+    <rect x="220" y="29" width="104" height="22" rx="11" fill="#dcfce7" stroke="#4ade80"/>
+    <text x="272" y="44" font-size="11" font-weight="800" fill="#15803d" text-anchor="middle">⚡ 0秒で切替</text>
+
+    <g transform="translate(86, 108)">
+      <rect x="0" y="0" width="124" height="114" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
+      <circle cx="62" cy="57" r="34" fill="#f97316" opacity="0.22" stroke="#0284c7" stroke-width="2" stroke-dasharray="5,4"/>
+      <line x1="62" y1="0" x2="62" y2="114" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="0" y1="57" x2="124" y2="57" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+      <rect x="4" y="4" width="55" height="50" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <path d="M59,54 L28,54 A31,31 0 0,1 59,23 Z" fill="#f97316"/>
+
+      <rect x="148" y="28" width="54" height="48" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2" transform="rotate(-5 175 52)"/>
+      <path d="M138,52 L116,44" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4,3"/>
+      <polygon points="112,42 122,40 119,50" fill="#0284c7"/>
+    </g>
+  </g>
+
+  <text x="656" y="356" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">1つのアプリでスモールステップ調整 ＆ 手軽な実態把握</text>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="900" height="235" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="42" y="34" width="248" height="168" rx="14" fill="#7ba6c9" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="68" y="58" width="146" height="128" rx="10" fill="#cbd5e1" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="64" y="52" width="146" height="128" rx="10" fill="#394048" stroke="#272c33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="75" y="63" width="124" height="106" rx="4" fill="#ffffff" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M222,82 Q266,56 266,114" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262.1,108.2 L266.0,114.0 L269.9,108.2" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M266,132 Q266,174 222,152" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M228.9,151.1 L222.0,152.0 L225.4,158.1" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="312" y1="118" x2="366" y2="118" stroke="#272c33" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M358.5,123.0 L366.0,118.0 L358.5,113.0" fill="none" stroke="#272c33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="390" y="26" width="220" height="182" rx="12" fill="#d7a562" fill-opacity="0.15" filter="url(#washEdge)"/>
+<circle cx="428" cy="60" r="16" fill="#d7a562" stroke="#996626" stroke-width="2.0"/>
+<rect x="462" y="38" width="126" height="156" rx="4" fill="#ffffff" stroke="#272c33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="480" y="56" width="38" height="38" rx="4" fill="none" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="532" y="56" width="38" height="38" rx="4" fill="none" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="480" y="114" width="38" height="38" rx="4" fill="none" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="532" y="114" width="38" height="38" rx="4" fill="none" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="640" y="26" width="220" height="182" rx="12" fill="#7ba6c9" fill-opacity="0.15" filter="url(#washEdge)"/>
+<circle cx="678" cy="60" r="16" fill="#7ba6c9" stroke="#3a6990" stroke-width="2.0"/>
+<rect x="712" y="38" width="126" height="156" rx="4" fill="#ffffff" stroke="#272c33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="726" y="52" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760" y="52" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="794" y="52" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="726" y="84" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760" y="84" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="794" y="84" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="726" y="116" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760" y="116" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="794" y="116" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="726" y="148" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760" y="148" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="794" y="148" width="24" height="22" rx="2" fill="none" stroke="#272c33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+<text x="137" y="102" font-size="20" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">3 + 2 =</text>
+<text x="137" y="134" font-size="20" font-weight="700" fill="#5b6470" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">1 + 4 =</text>
+<text x="428" y="66" font-size="18" font-weight="700" fill="#996626" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">A</text>
+<text x="678" y="66" font-size="18" font-weight="700" fill="#3a6990" text-anchor="middle" font-family="'Klee One', 'YuKyokasho', 'Hiragino Mincho ProN', serif">B</text>
+  </g>
+</svg>

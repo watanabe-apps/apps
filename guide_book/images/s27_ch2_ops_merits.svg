@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="900" height="235" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="34" y="24" width="254" height="186" rx="14" fill="#7ba6c9" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="64" y="86" width="56" height="48" rx="4" fill="none" stroke="#9aa0a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3"/>
+<line x1="60" y1="82" x2="124" y2="138" stroke="#9c4736" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="132" y1="110" x2="160" y2="110" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M155.0,113.4 L160.0,110.0 L155.0,106.6" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="176" y="60" width="92" height="124" rx="10" fill="#cbd5e1" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="172" y="54" width="92" height="124" rx="10" fill="#394048" stroke="#272c33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="183" y="65" width="70" height="102" rx="4" fill="#ffffff" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="187" y="69" width="62" height="94" rx="3" fill="#7ba6c9" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="192" y="86" width="52" height="40" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="94" width="52" height="40" rx="5" fill="#7ba6c9" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+<rect x="322" y="24" width="254" height="186" rx="14" fill="#d7a562" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="351" y="81" width="48" height="64" rx="4" fill="#d7a562" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="348" y="78" width="48" height="64" rx="3" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="356" y1="92.0" x2="390.56" y2="92.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="356" y1="107.33333333333333" x2="382.88" y2="107.33333333333333" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="356" y1="122.66666666666667" x2="390.56" y2="122.66666666666667" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="404" y1="102" x2="456" y2="72" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M453.4,77.4 L456.0,72.0 L450.0,71.6" fill="none" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="404" y1="110" x2="456" y2="110" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M451.0,113.4 L456.0,110.0 L451.0,106.6" fill="none" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="404" y1="118" x2="456" y2="148" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M450.0,148.4 L456.0,148.0 L453.4,142.6" fill="none" stroke="#3a6990" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="466" y="52" width="74" height="34" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="466" y="94" width="74" height="34" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="466" y="136" width="74" height="34" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="610" y="24" width="254" height="186" rx="14" fill="#7ba6c9" fill-opacity="0.13" filter="url(#washEdge)"/>
+<rect x="667" y="51" width="148" height="138" rx="4" fill="#7ba6c9" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="664" y="48" width="148" height="138" rx="3" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="690" y1="154" x2="784" y2="154" stroke="#272c33" stroke-width="2.0" stroke-linecap="round"/>
+<rect x="698" y="124" width="16" height="30" rx="2" fill="#7ba6c9" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+<rect x="726" y="106" width="16" height="48" rx="2" fill="#7ba6c9" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+<rect x="754" y="84" width="16" height="70" rx="2" fill="#d7a562" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+<path d="M696,110 Q730,88 766,68" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M763.3,73.3 L766.0,68.0 L760.0,67.5" fill="none" stroke="#3a6990" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  </g>
+</svg>

@@ -1401,6 +1401,670 @@
       .slide.slide-full-app .demo-main-iframe-box { height: 100%; min-height: 0; }
     }
 
+
+    /* 第2章まとめ インタラクティブ全体構造ボード */
+    .slide.slide-ch2-summary {
+      padding: clamp(10px, 1.5vh, 18px) clamp(16px, 1.8vw, 32px) 58px;
+    }
+
+    .slide.slide-ch2-summary .slide-header {
+      max-width: 100%;
+      margin-bottom: clamp(6px, 1vh, 12px);
+    }
+
+    .slide.slide-ch2-summary .slide-body {
+      max-width: 100%;
+      justify-content: stretch;
+      overflow: hidden;
+    }
+
+    .ch2-canvas-board {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(100px, 9.2vw, 148px) minmax(0, 1.02fr) clamp(100px, 9.2vw, 148px) minmax(0, 1fr);
+      align-items: stretch;
+      gap: clamp(4px, 0.65vw, 10px);
+    }
+
+    .ch2-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      gap: clamp(8px, 1.1vh, 14px);
+    }
+
+    .ch2-col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: var(--accent-red-bg);
+      border: 1px solid var(--accent-red-border);
+      color: var(--accent-red);
+      font-size: clamp(15px, 1.38vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ch2-merit-stack {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: clamp(6px, 0.95vh, 12px);
+    }
+
+    .ch2-node {
+      appearance: none;
+      -webkit-appearance: none;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: clamp(6px, 0.9vh, 12px) clamp(12px, 1.25vw, 18px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1vw, 14px);
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ch2-node:hover,
+    .ch2-node:focus-visible {
+      outline: none;
+      background: var(--bg-surface-elevated);
+      border-color: var(--accent-red-border);
+      box-shadow: 0 6px 22px var(--accent-red-glow);
+      transform: translateY(-2px);
+    }
+
+    .ch2-node.is-open {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 2px var(--accent-red-border), 0 8px 24px var(--accent-red-glow);
+    }
+
+    .ch2-node-num {
+      width: clamp(34px, 2.7vw, 46px);
+      height: clamp(34px, 2.7vw, 46px);
+      border-radius: 50%;
+      background: var(--accent-red-bg);
+      border: 1px solid var(--accent-red-border);
+      color: var(--accent-red);
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(18px, 1.55vw, 25px);
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ch2-node-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .ch2-node-title {
+      font-size: clamp(20px, 1.84vw, 31px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.18;
+      text-wrap: balance;
+    }
+
+    .ch2-node-sub {
+      font-size: clamp(14.5px, 1.26vw, 21px);
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .ch2-node-expand {
+      font-size: clamp(16px, 1.25vw, 20px);
+      font-weight: 800;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      transition: color 0.16s ease, transform 0.16s ease;
+    }
+
+    .ch2-node:hover .ch2-node-expand {
+      color: var(--accent-red);
+      transform: scale(1.12);
+    }
+
+    /* 中央・右カラムの大きなノードカード */
+    .ch2-node-block {
+      flex: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: clamp(12px, 1.6vh, 20px) clamp(14px, 1.4vw, 24px);
+      gap: clamp(8px, 1vh, 14px);
+    }
+
+    .ch2-block-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ch2-block-title {
+      font-size: clamp(22px, 2.02vw, 33px);
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--text-main);
+      letter-spacing: -0.015em;
+    }
+
+    .ch2-flow-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(5px, 0.85vh, 10px);
+    }
+
+    .ch2-mini-card {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-dark);
+      border-radius: 12px;
+      padding: clamp(9px, 1.2vh, 16px) clamp(12px, 1.25vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ch2-mini-card.dashed {
+      border-style: dashed;
+      border-color: var(--border-hover);
+      background: var(--bg-surface-elevated);
+    }
+
+    .ch2-mini-card.highlight {
+      border-color: var(--accent-red-border);
+      background: linear-gradient(135deg, var(--accent-red-bg) 0%, var(--bg-surface) 100%);
+    }
+
+    .ch2-mini-label {
+      font-size: clamp(14px, 1.22vw, 21px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .ch2-mini-card.highlight .ch2-mini-label {
+      color: var(--accent-red);
+    }
+
+    .ch2-mini-desc {
+      font-size: clamp(15px, 1.32vw, 21px);
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .ch2-mini-arrow {
+      text-align: center;
+      font-size: clamp(15.5px, 1.35vw, 21px);
+      font-weight: 900;
+      color: var(--accent-red);
+      line-height: 1.2;
+      padding: 2px 0;
+    }
+
+    .ch2-points-box {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.55vh, 8px);
+      padding: clamp(8px, 1vh, 13px) clamp(11px, 1.15vw, 16px);
+      border-radius: 12px;
+      background: var(--ctrl-bg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ch2-points-head {
+      font-size: clamp(13.5px, 1.15vw, 18px);
+      font-weight: 900;
+      color: var(--accent-red);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .ch2-points-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, 0.45vh, 6px);
+    }
+
+    .ch2-point-item {
+      font-size: clamp(15px, 1.3vw, 21px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.26;
+    }
+
+    /* 列間コネクタ矢印 */
+    .ch2-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+      padding-top: 32px;
+      pointer-events: none;
+    }
+
+    .ch2-connector-pill {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: clamp(16px, 1.42vw, 24px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.24;
+      width: 100%;
+    }
+
+    .ch2-connector-pill.caution {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red-border);
+      color: var(--accent-red);
+    }
+
+    .ch2-connector-sub {
+      font-size: clamp(14.5px, 1.25vw, 20px);
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: left;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .ch2-connector-svg {
+      width: 100%;
+      max-width: 126px;
+      height: clamp(54px, 6.8vh, 84px);
+      display: block;
+      filter: drop-shadow(0 4px 14px var(--accent-red-glow));
+    }
+
+    /* クリック展開フォーカスモーダル（案A） */
+    #ch2-zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 56px;
+      cursor: pointer;
+    }
+
+    [data-theme="light"] #ch2-zoom-overlay {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    #ch2-zoom-overlay.open {
+      display: flex;
+      animation: slideFadeIn 0.16s ease-out;
+    }
+
+    @keyframes ch2ZoomPop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    #ch2-zoom-card {
+      width: 90vw;
+      height: 90vh;
+      max-width: 90vw;
+      max-height: 100%;
+      background: var(--nav-bg);
+      border: 2px solid var(--accent-red-border);
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 36px var(--accent-red-glow);
+      padding: clamp(14px, 2vh, 26px) clamp(20px, 2.5vw, 38px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.4vh, 18px);
+      overflow-y: auto;
+      cursor: pointer;
+      animation: ch2ZoomPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ch2-zoom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      padding-right: clamp(92px, 8vw, 124px);
+      flex-shrink: 0;
+    }
+
+    .ch2-zoom-head-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ch2-zoom-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: var(--accent-red-bg);
+      border: 1px solid var(--accent-red-border);
+      color: var(--accent-red);
+      font-size: clamp(14px, 1.2vw, 19px);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .ch2-zoom-title {
+      font-size: clamp(23px, 2.15vw, 36px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.24;
+    }
+
+    .ch2-zoom-close-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ctrl-bg);
+      border: 1px solid var(--ctrl-border);
+      color: var(--text-muted);
+      font-size: clamp(13px, 1.05vw, 16px);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ch2-zoom-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(18px, 2.4vw, 36px);
+      align-items: center;
+      min-height: 0;
+    }
+
+    .ch2-zoom-visual {
+      width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: clamp(10px, 1.3vh, 16px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ch2-zoom-split-labels {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ch2-zoom-split-tag {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: clamp(13px, 1.15vw, 18px);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ch2-zoom-split-tag.left {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .ch2-zoom-split-tag.right {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .ch2-visual-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ch2-visual-stage.is-annotated {
+      max-width: calc(56vh * 1376 / 768);
+      aspect-ratio: 1376 / 768;
+      margin: 0 auto;
+    }
+
+    .ch2-zoom-visual img {
+      width: 100%;
+      height: auto;
+      max-height: 60vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .ch2-visual-stage.is-annotated img {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    .ch2-anno-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ch2-anno-pill {
+      position: absolute;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: clamp(11px, 1.05vw, 15px);
+      font-weight: 900;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .ch2-anno-pill.teacher {
+      background: #f8fafc;
+      color: #334155;
+      border: 1.5px solid #94a3b8;
+    }
+
+    .ch2-anno-pill.child {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1.5px solid #94a3b8;
+    }
+
+    .ch2-anno-pill.app {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #38bdf8;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .ch2-zoom-caption {
+      font-size: clamp(14.5px, 1.2vw, 19px);
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+    }
+
+    .ch2-zoom-details {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.6vh, 22px);
+      min-width: 0;
+    }
+
+    .ch2-zoom-lead {
+      font-size: clamp(21px, 1.88vw, 31px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.34;
+      border-left: 5px solid var(--accent-red);
+      padding-left: 16px;
+    }
+
+    .ch2-zoom-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.4vh, 18px);
+    }
+
+    .ch2-zoom-list li {
+      font-size: clamp(18.5px, 1.56vw, 26px);
+      line-height: 1.4;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .ch2-zoom-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.52em;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--accent-red);
+    }
+
+    .ch2-zoom-note {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: clamp(16px, 1.32vw, 21px);
+      color: var(--text-muted);
+      line-height: 1.36;
+    }
+
+    .ch2-zoom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ch2-zoom-actions .app-link-pill {
+      margin-top: 0;
+    }
+
+    @media (max-height: 750px) {
+      .slide.slide-ch2-summary { padding: 8px clamp(14px, 1.6vw, 28px) 54px; }
+      .slide.slide-ch2-summary .slide-header { margin-bottom: 6px; }
+      .ch2-col { gap: 6px; }
+      .ch2-node { padding: 5px 12px; }
+      .ch2-node-block { padding: 10px 14px; gap: 6px; }
+      .ch2-mini-card { padding: 6px 12px; gap: 2px; }
+      .ch2-mini-label { font-size: clamp(16px, 1.45vw, 23px); }
+      .ch2-mini-desc { font-size: clamp(13.5px, 1.18vw, 18px); }
+    }
+
+    @media (max-width: 960px) {
+      .slide.slide-ch2-summary .slide-body {
+        overflow-y: auto;
+        justify-content: flex-start;
+      }
+      .ch2-canvas-board {
+        grid-template-columns: 1fr;
+        flex: none;
+        gap: 12px;
+      }
+      .ch2-merit-stack {
+        grid-template-rows: auto;
+      }
+      .ch2-connector {
+        padding-top: 0;
+        flex-direction: row;
+        justify-content: center;
+      }
+      .ch2-connector-svg {
+        width: 36px;
+        height: 24px;
+        transform: rotate(90deg);
+      }
+      .ch2-connector-pill {
+        width: auto;
+      }
+      #ch2-zoom-card {
+        width: 94vw;
+        height: auto;
+        max-width: 94vw;
+        max-height: 90vh;
+      }
+      .ch2-zoom-head {
+        padding-right: 0;
+      }
+      .ch2-zoom-body {
+        grid-template-columns: 1fr;
+        flex: none;
+      }
+      .ch2-zoom-visual {
+        height: auto;
+      }
+      .ch2-zoom-visual img {
+        max-height: 36vh;
+        flex: none;
+      }
+    }
+
     /* 日本語文節<wbr>注入時のみkeep-allを有効化し、単語途中の不自然な改行を防止 */
     html.ja-wbr-ready .slide-section-title,
     html.ja-wbr-ready .headline-main,
@@ -1415,7 +2079,12 @@
     html.ja-wbr-ready .feature-row-title,
     html.ja-wbr-ready .feature-row-desc,
     html.ja-wbr-ready .prompt-box-text,
-    html.ja-wbr-ready .prompt-box-note {
+    html.ja-wbr-ready .prompt-box-note,
+    html.ja-wbr-ready .ch2-node-title,
+    html.ja-wbr-ready .ch2-node-sub,
+    html.ja-wbr-ready .ch2-block-title,
+    html.ja-wbr-ready .ch2-mini-label,
+    html.ja-wbr-ready .ch2-mini-desc {
       word-break: keep-all;
       overflow-wrap: break-word;
     }
@@ -1632,10 +2301,10 @@
     </div>
 
     <!-- Slide 07: 学習用アプリの題材例（アプリリンク付き） -->
-    <div class="slide" data-chapter="Ch.01" data-title="学習用アプリの題材例">
+    <div class="slide" data-chapter="Ch.01" data-title="領域1：学習用アプリ">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 01</span>
-        <span class="slide-section-title">学習用アプリの題材例</span>
+        <span class="slide-section-title">領域 1：学習用アプリ</span>
       </div>
       <div class="slide-body">
         <div class="grid-cards cols-3">
@@ -1702,10 +2371,10 @@
     </div>
 
     <!-- Slide 09: 授業支援アプリの位置付け -->
-    <div class="slide" data-chapter="Ch.01" data-title="授業支援アプリの位置付け">
+    <div class="slide" data-chapter="Ch.01" data-title="領域2：授業支援アプリ">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 01</span>
-        <span class="slide-section-title">授業支援アプリの位置付け</span>
+        <span class="slide-section-title">領域 2：授業支援アプリ</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">児童生徒の直接操作なし<br><span class="text-red">補助的ツール</span></h2>
@@ -1738,10 +2407,10 @@
     </div>
 
     <!-- Slide 11: プリント課題作成アプリの特徴 -->
-    <div class="slide" data-chapter="Ch.01" data-title="プリント課題作成アプリの特徴">
+    <div class="slide" data-chapter="Ch.01" data-title="領域3：プリント課題作成アプリ">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 01</span>
-        <span class="slide-section-title">プリント課題作成アプリの特徴</span>
+        <span class="slide-section-title">領域 3：プリント課題作成アプリ</span>
       </div>
       <div class="slide-body">
         <div class="grid-cards cols-2">
@@ -1784,7 +2453,7 @@
     </div>
 
     <!-- Slide 13: 第1章の注意点 -->
-    <div class="slide" data-chapter="Ch.01" data-title="第1章の重要な留意点">
+    <div class="slide" data-chapter="Ch.01" data-title="開発にあたっての重要な視点">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 01</span>
         <span class="slide-section-title">開発にあたっての重要な視点</span>
@@ -1867,7 +2536,6 @@
         <span class="slide-section-title">メリット 1. 視覚活用の促進</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">触覚の手掛かり無し<br><span class="text-red">見る必然性</span></h2>
         <div class="compare-wrap">
           <div class="compare-box">
             <div class="card-item-tag">具体物</div>
@@ -1884,10 +2552,10 @@
     </div>
 
     <!-- Slide 18: メリット1 見やすい環境（10インチの視野） -->
-    <div class="slide" data-chapter="Ch.02" data-title="10インチ画面の視覚的利点">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット1：視覚活用の促進">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">メリット 1. 見やすい環境</span>
+        <span class="slide-section-title">メリット 1. 視覚活用の促進</span>
       </div>
       <div class="slide-body">
         <div class="grid-cards cols-3">
@@ -1914,7 +2582,6 @@
         <span class="slide-section-title">メリット 2. 即時・一定フィードバック</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">即時評価による<br><span class="text-red">効率的な強化</span></h2>
         <div class="big-list accent-border-box">
           <div class="big-list-item">注意の逸脱の防止</div>
           <div class="big-list-item">即時強化</div>
@@ -1924,10 +2591,10 @@
     </div>
 
     <!-- Slide 20: メリット2 評価遅延の弊害と即時強化 -->
-    <div class="slide" data-chapter="Ch.02" data-title="メリット2：評価遅延の弊害と即時強化">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット2：即時・一定フィードバック">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">メリット 2. 評価の遅れと即時強化</span>
+        <span class="slide-section-title">メリット 2. 即時・一定フィードバック</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">評価が遅れるリスクと<br><span class="text-red">行動分析学「即時強化」</span></h2>
@@ -1952,10 +2619,10 @@
     </div>
 
     <!-- Slide 21: メリット2 ブレのない機械的判定 -->
-    <div class="slide" data-chapter="Ch.02" data-title="ブレのない判定の意義">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット2：即時・一定フィードバック">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">メリット 2. ブレのない評価の意義</span>
+        <span class="slide-section-title">メリット 2. 即時・一定フィードバック</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">機械的正誤判定と<br><span class="text-red">教員の役割分担</span></h2>
@@ -1981,7 +2648,6 @@
         <span class="slide-section-title">メリット 3. 難易度調整</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">その場で瞬時に<br><span class="text-red">スモールステップ化</span></h2>
         <div class="compare-wrap">
           <div class="compare-box">
             <div class="card-item-tag">具体物</div>
@@ -1999,10 +2665,10 @@
     </div>
 
     <!-- Slide 23: メリット3 実態把握 -->
-    <div class="slide" data-chapter="Ch.02" data-title="メリット3：手軽な実態把握">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット3：難易度調整">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">メリット 3. 手軽な実態把握</span>
+        <span class="slide-section-title">メリット 3. 難易度調整</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">最低限の準備で試せる<br><span class="text-red">手軽な実態把握</span></h2>
@@ -2015,13 +2681,12 @@
     </div>
 
     <!-- Slide 24: メリット4 ノイズ除去（みかんの模型の例） -->
-    <div class="slide" data-chapter="Ch.02" data-title="メリット4：ノイズ除去">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット4：認知的ノイズの除去">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
         <span class="slide-section-title">メリット 4. 認知的ノイズの除去</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">刺激を削ぎ落とし<br><span class="text-red">「学習の本質」に焦点化</span></h2>
         <div class="compare-wrap">
           <div class="compare-box">
             <div class="card-item-tag">具体物（みかん模型）</div>
@@ -2038,10 +2703,10 @@
     </div>
 
     <!-- Slide 25: メリット4 2次元（平面）操作の利点 -->
-    <div class="slide" data-chapter="Ch.02" data-title="2次元操作とノイズ低減">
+    <div class="slide" data-chapter="Ch.02" data-title="メリット4：認知的ノイズの除去">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">メリット 4. 2次元（平面）操作の利点</span>
+        <span class="slide-section-title">メリット 4. 認知的ノイズの除去</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">3次元空間の運動負荷を排除<br><span class="text-red">初期学習のノイズ低減</span></h2>
@@ -2060,7 +2725,6 @@
         <span class="slide-section-title">メリット 5. 反復学習の高密度化</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">物理的タイムロスの排除<br><span class="text-red">試行回数2〜3倍</span></h2>
         <div class="compare-wrap">
           <div class="compare-box">
             <div class="card-item-tag">具体物</div>
@@ -2077,7 +2741,7 @@
     </div>
 
     <!-- Slide 27: その他のメリット -->
-    <div class="slide" data-chapter="Ch.02" data-title="その他のメリット">
+    <div class="slide" data-chapter="Ch.02" data-title="その他の運用メリット">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
         <span class="slide-section-title">その他の運用メリット</span>
@@ -2101,13 +2765,12 @@
     </div>
 
     <!-- Slide 28: 概念の基礎学習における仮説 -->
-    <div class="slide" data-chapter="Ch.02" data-title="仮説：概念の基礎学習">
+    <div class="slide" data-chapter="Ch.02" data-title="2.2 仮説：概念の基礎学習におけるアプリの優位性">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
         <span class="slide-section-title">2.2 仮説：概念の基礎学習におけるアプリの優位性</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">具体と抽象の再考<br><span class="text-red">初期学習における逆転</span></h2>
         <div class="compare-wrap">
           <div class="compare-box">
             <div class="card-item-tag">具体物</div>
@@ -2124,10 +2787,10 @@
     </div>
 
     <!-- Slide 29: 2.2 仮説：新規獲得と経験の体系化 -->
-    <div class="slide" data-chapter="Ch.02" data-title="仮説：新規獲得と経験の体系化">
+    <div class="slide" data-chapter="Ch.02" data-title="2.2 仮説：概念の基礎学習におけるアプリの優位性">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.2 仮説：概念形成と体系化</span>
+        <span class="slide-section-title">2.2 仮説：概念の基礎学習におけるアプリの優位性</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">アプリを通した概念形成<br><span class="text-red">新規概念の獲得＆既知経験の体系化</span></h2>
@@ -2147,10 +2810,10 @@
     </div>
 
     <!-- Slide 30: 2.2 仮説：後押しする3つの理由 -->
-    <div class="slide" data-chapter="Ch.02" data-title="仮説：後押しする3つの理由">
+    <div class="slide" data-chapter="Ch.02" data-title="2.2 仮説：概念の基礎学習におけるアプリの優位性">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.2 仮説：概念形成を後押しする3つの理由</span>
+        <span class="slide-section-title">2.2 仮説：概念の基礎学習におけるアプリの優位性</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">なぜアプリが概念の整理を<br><span class="text-red">強力に後押しするのか</span></h2>
@@ -2167,7 +2830,7 @@
           </div>
           <div class="card-item highlight">
             <div class="card-item-tag">理由 ③</div>
-            <div class="card-item-h text-red">強化学習の成立</div>
+            <div class="card-item-h text-red">「強化学習」的な学習の成立</div>
             <div class="card-item-p">即時FB×難易度調整で未学習から成功体験を積む</div>
           </div>
         </div>
@@ -2175,10 +2838,10 @@
     </div>
 
     <!-- Slide 31: 2.2 仮説：適用範囲と留意点 -->
-    <div class="slide" data-chapter="Ch.02" data-title="仮説：身体感覚と可能性の余地">
+    <div class="slide" data-chapter="Ch.02" data-title="2.2 仮説：概念の基礎学習におけるアプリの優位性">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.2 仮説：適用範囲と留意点</span>
+        <span class="slide-section-title">2.2 仮説：概念の基礎学習におけるアプリの優位性</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">すべての概念に万能ではない<br><span class="text-red">身体感覚と可能性の視点</span></h2>
@@ -2198,10 +2861,10 @@
     </div>
 
     <!-- Slide 32: 具体物の不可欠性 -->
-    <div class="slide" data-chapter="Ch.02" data-title="具体物の不可欠性">
+    <div class="slide" data-chapter="Ch.02" data-title="2.3 具体物の不可欠性と「アプリから具体物へ」">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.3 具体物の不可欠性</span>
+        <span class="slide-section-title">2.3 具体物の不可欠性と「アプリから具体物へ」</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">アプリ完結ではない<br><span class="text-red">具体物の役割：現実世界への汎化</span></h2>
@@ -2214,10 +2877,10 @@
     </div>
 
     <!-- Slide 33: 役割分担：「アプリから具体物へ」 -->
-    <div class="slide" data-chapter="Ch.02" data-title="「アプリから具体物へ」の順序性">
+    <div class="slide" data-chapter="Ch.02" data-title="2.3 具体物の不可欠性と「アプリから具体物へ」">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.3 「アプリから具体物へ」という役割分担</span>
+        <span class="slide-section-title">2.3 具体物の不可欠性と「アプリから具体物へ」</span>
       </div>
       <div class="slide-body">
         <div class="compare-wrap">
@@ -2236,10 +2899,10 @@
     </div>
 
     <!-- Slide 34: 2.3 移行プロセスの詳細 -->
-    <div class="slide" data-chapter="Ch.02" data-title="2.3 移行プロセスの詳細">
+    <div class="slide" data-chapter="Ch.02" data-title="2.3 具体物の不可欠性と「アプリから具体物へ」">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">2.3 「アプリから具体物へ」移行のポイント</span>
+        <span class="slide-section-title">2.3 具体物の不可欠性と「アプリから具体物へ」</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">人工的に「できる状態」から<br><span class="text-red">環境に依存しない概念へ</span></h2>
@@ -2259,10 +2922,10 @@
     </div>
 
     <!-- Slide 35: 実践例：数えよう（基礎）の移行プロセス（リンク付き） -->
-    <div class="slide" data-chapter="Ch.02" data-title="実践例：数えようの移行">
+    <div class="slide" data-chapter="Ch.02" data-title="2.3 具体物の不可欠性と「アプリから具体物へ」">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 02</span>
-        <span class="slide-section-title">具体物への移行実践例</span>
+        <span class="slide-section-title">2.3 具体物の不可欠性と「アプリから具体物へ」</span>
       </div>
       <div class="slide-body">
         <div class="grid-cards cols-3">
@@ -2282,6 +2945,145 @@
             <div class="card-item-h text-red">実物ブロック</div>
             <div class="card-item-p">「３ちょうだい」手渡し応用</div>
           </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Slide 36: 第2章まとめ（全体構造インタラクティブマップ） -->
+    <div class="slide slide-ch2-summary" data-chapter="Ch.02" data-title="第2章のまとめ">
+      <div class="slide-header">
+        <span class="badge-chapter">CHAPTER 02</span>
+        <span class="slide-section-title">第2章のまとめ</span>
+      </div>
+      <div class="slide-body">
+        <div class="ch2-canvas-board" id="ch2-summary-board">
+
+          <!-- 2.1 左列：5大メリット -->
+          <div class="ch2-col ch2-col-merits">
+            <div class="ch2-col-pill">2.1 学習アプリの「5大メリット」</div>
+            <div class="ch2-merit-stack">
+              <button type="button" class="ch2-node" data-ch2-node="merit1">
+                <span class="ch2-node-num">1</span>
+                <span class="ch2-node-main">
+                  <span class="ch2-node-title">視覚活用の促進</span>
+                  <span class="ch2-node-sub">「見る必然性」・見やすい環境</span>
+                </span>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </button>
+
+              <button type="button" class="ch2-node" data-ch2-node="merit2">
+                <span class="ch2-node-num">2</span>
+                <span class="ch2-node-main">
+                  <span class="ch2-node-title">即時・一定フィードバック</span>
+                  <span class="ch2-node-sub">0秒判定・ブレのない評価</span>
+                </span>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </button>
+
+              <button type="button" class="ch2-node" data-ch2-node="merit3">
+                <span class="ch2-node-num">3</span>
+                <span class="ch2-node-main">
+                  <span class="ch2-node-title">難易度調整</span>
+                  <span class="ch2-node-sub">瞬時にスモールステップ化</span>
+                </span>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </button>
+
+              <button type="button" class="ch2-node" data-ch2-node="merit4">
+                <span class="ch2-node-num">4</span>
+                <span class="ch2-node-main">
+                  <span class="ch2-node-title">ノイズ除去</span>
+                  <span class="ch2-node-sub">多感覚・3D操作負荷を遮断</span>
+                </span>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </button>
+
+              <button type="button" class="ch2-node" data-ch2-node="merit5">
+                <span class="ch2-node-num">5</span>
+                <span class="ch2-node-main">
+                  <span class="ch2-node-title">反復学習の高密度化</span>
+                  <span class="ch2-node-sub">手間ゼロ・試行回数 2〜3倍</span>
+                </span>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 接続 2.1 → 2.2 -->
+          <div class="ch2-connector" aria-hidden="true">
+            <div class="ch2-connector-pill">メリットを<br>生かすと</div>
+            <svg class="ch2-connector-svg" viewBox="0 0 110 72">
+              <path d="M2,22 L60,22 L60,4 L108,36 L60,68 L60,50 L2,50 Z" fill="var(--accent-red)"/>
+            </svg>
+          </div>
+
+          <!-- 2.2 中央列：仮説 -->
+          <div class="ch2-col ch2-col-hypo">
+            <div class="ch2-col-pill">2.2 仮説</div>
+            <button type="button" class="ch2-node ch2-node-block" data-ch2-node="hypo">
+              <div class="ch2-block-head">
+                <div class="ch2-block-title">概念の基礎学習は具体物よりアプリの方が効率的？</div>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </div>
+              <div class="ch2-flow-stack">
+                <div class="ch2-mini-card">
+                  <div class="ch2-mini-label">具体物 ＝ ノイズ・変数が多い</div>
+                  <div class="ch2-mini-desc">注目する概念が曖昧</div>
+                </div>
+                <div class="ch2-mini-arrow">▼ 初期学習向けに整理 ▼</div>
+                <div class="ch2-mini-card highlight">
+                  <div class="ch2-mini-label">アプリ ＝ ノイズ・変数が少ない</div>
+                  <div class="ch2-mini-desc">特定の概念に注目</div>
+                </div>
+              </div>
+              <div class="ch2-points-box">
+                <div class="ch2-points-head">ポイント</div>
+                <div class="ch2-points-list">
+                  <div class="ch2-point-item">① ノイズ除去</div>
+                  <div class="ch2-point-item">② 構造化</div>
+                  <div class="ch2-point-item">③ 強化学習的な学習（→ 第3章で解説）</div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 接続 2.2 → 2.3 -->
+          <div class="ch2-connector" aria-hidden="true">
+            <div class="ch2-connector-pill caution">アプリで<br>完結しない</div>
+            <svg class="ch2-connector-svg" viewBox="0 0 110 72">
+              <path d="M2,22 L60,22 L60,4 L108,36 L60,68 L60,50 L2,50 Z" fill="var(--accent-red)"/>
+            </svg>
+            <div class="ch2-connector-sub">・汎化の課題<br>・学べない概念</div>
+          </div>
+
+          <!-- 2.3 右列：具体物との使い分け -->
+          <div class="ch2-col ch2-col-bridge">
+            <div class="ch2-col-pill">2.3 具体物の不可欠性</div>
+            <button type="button" class="ch2-node ch2-node-block" data-ch2-node="bridge">
+              <div class="ch2-block-head">
+                <div class="ch2-block-title">具体物の不可欠性と「アプリから具体物へ」の使い分け</div>
+                <span class="ch2-node-expand" aria-hidden="true">⤢</span>
+              </div>
+              <div class="ch2-flow-stack">
+                <div class="ch2-mini-card">
+                  <div class="ch2-mini-label">① アプリ：初期概念・枠組み</div>
+                  <div class="ch2-mini-desc">ノイズなしで「できる状態」を作る</div>
+                </div>
+                <div class="ch2-mini-arrow">▼ 半具体物でつなぐ ▼</div>
+                <div class="ch2-mini-card dashed">
+                  <div class="ch2-mini-label">② 半具体物：橋渡し</div>
+                  <div class="ch2-mini-desc">ホワイトボード・磁石でアプリのレイアウトを再現</div>
+                </div>
+                <div class="ch2-mini-arrow">▼ 現実世界へ汎化 ▼</div>
+                <div class="ch2-mini-card highlight">
+                  <div class="ch2-mini-label">③ 具体物：深化・汎化（必須）</div>
+                  <div class="ch2-mini-desc">汎化・実生活へ応用する</div>
+                </div>
+              </div>
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
@@ -2320,10 +3122,10 @@
     </div>
 
     <!-- Slide 38: 迷路の広さと学習 -->
-    <div class="slide" data-chapter="Ch.03" data-title="迷路の広さと学習成立">
+    <div class="slide" data-chapter="Ch.03" data-title="3.1 強化学習とは何か 〜迷路を進むAIの仕組み〜">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 03</span>
-        <span class="slide-section-title">迷路シミュレータからの示唆</span>
+        <span class="slide-section-title">3.1 強化学習とは何か 〜迷路を進むAIの仕組み〜</span>
       </div>
       <div class="slide-body">
         <div class="grid-cards cols-2">
@@ -2501,13 +3303,12 @@
     </div>
 
     <!-- Slide 46: 4.1 目的の明確化 -->
-    <div class="slide" data-chapter="Ch.04" data-title="目的の明確化">
+    <div class="slide" data-chapter="Ch.04" data-title="4.1 目的の明確化">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
         <span class="slide-section-title">4.1 目的の明確化</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">No goal,<br><span class="text-red">no app.</span></h2>
         <div class="big-list accent-border-box">
           <div class="big-list-item">対象とする子供、目的の明確化</div>
           <div class="big-list-item">曖昧な目的は思考を阻害する</div>
@@ -2517,7 +3318,7 @@
     </div>
 
     <!-- Slide 47: 4.1 汎用性をどう考える？ -->
-    <div class="slide" data-chapter="Ch.04" data-title="目的の明確化">
+    <div class="slide" data-chapter="Ch.04" data-title="4.1 目的の明確化">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
         <span class="slide-section-title">4.1 目的の明確化</span>
@@ -2533,7 +3334,7 @@
     </div>
 
     <!-- Slide 48: 4.2 操作性の最適化（ドラッグとタップの使い分け） -->
-    <div class="slide" data-chapter="Ch.04" data-title="操作の使い分け">
+    <div class="slide" data-chapter="Ch.04" data-title="4.2 操作性の最適化">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
         <span class="slide-section-title">4.2 操作性の最適化</span>
@@ -3057,13 +3858,12 @@
     </div>
 
     <!-- Slide 64: 4.5 ノイズの徹底的な除去 -->
-    <div class="slide" data-chapter="Ch.04" data-title="ノイズの徹底除去">
+    <div class="slide" data-chapter="Ch.04" data-title="4.5 ノイズの徹底的な除去">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
         <span class="slide-section-title">4.5 ノイズの徹底的な除去</span>
       </div>
       <div class="slide-body">
-        <h2 class="headline-main">認知ノイズの徹底除去<br><span class="text-red">学習妨害の要因を排除</span></h2>
         <div class="grid-cards cols-2">
           <div class="card-item">
             <div class="card-item-h">文字による説明の削減</div>
@@ -3243,10 +4043,10 @@
     </div>
 
     <!-- Slide 69: 4.6 AIのUI傾向 実例図解 -->
-    <div class="slide" data-chapter="Ch.04" data-title="AIのUI傾向 実例図解">
+    <div class="slide" data-chapter="Ch.04" data-title="4.6 AIの傾向">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
-        <span class="slide-section-title">4.6 AIの傾向（実例図解）</span>
+        <span class="slide-section-title">4.6 AIの傾向</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">AI特有のUI傾向 実例図解<br><span class="text-red">要調整と使い分けのポイント</span></h2>
@@ -3257,10 +4057,10 @@
     </div>
 
     <!-- Slide 70: 4.6 AIの傾向（動作・実装バグ ⑤〜⑥） -->
-    <div class="slide" data-chapter="Ch.04" data-title="AIの動作バグ傾向（⑤〜⑥）">
+    <div class="slide" data-chapter="Ch.04" data-title="4.6 AIの傾向">
       <div class="slide-header">
         <span class="badge-chapter">CHAPTER 04</span>
-        <span class="slide-section-title">4.6 AIの傾向（動作・実装バグ）</span>
+        <span class="slide-section-title">4.6 AIの傾向</span>
       </div>
       <div class="slide-body">
         <h2 class="headline-main">見た目以外にも頻発する<br><span class="text-red">動作・状態管理の2大トラブル</span></h2>
@@ -3833,7 +4633,7 @@
     </div>
 
     <div class="nav-right">
-      <span id="nav-page-num">01 / 88</span>
+      <span id="nav-page-num">01 / 89</span>
       <button class="nav-btn" onclick="toggleFullScreen()" title="全画面表示（F / ダブルクリック）">⛶</button>
     </div>
   </nav>
@@ -3845,6 +4645,38 @@
       <button class="nav-btn" onclick="toggleOverview()">✕</button>
     </div>
     <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <!-- 第2章まとめ 詳細拡大オーバーレイ -->
+  <div id="ch2-zoom-overlay" role="dialog" aria-modal="true" aria-labelledby="ch2-zoom-title">
+    <div id="ch2-zoom-card">
+      <div class="ch2-zoom-head">
+        <div class="ch2-zoom-head-left">
+          <span class="ch2-zoom-badge" id="ch2-zoom-badge"></span>
+          <h3 class="ch2-zoom-title" id="ch2-zoom-title"></h3>
+        </div>
+        <span class="ch2-zoom-close-hint">もう一度クリックで閉じる ✕</span>
+      </div>
+      <div class="ch2-zoom-body">
+        <div class="ch2-zoom-visual">
+          <div class="ch2-zoom-split-labels" id="ch2-zoom-split-labels" style="display:none;">
+            <div class="ch2-zoom-split-tag left" id="ch2-zoom-split-left"></div>
+            <div class="ch2-zoom-split-tag right" id="ch2-zoom-split-right"></div>
+          </div>
+          <div class="ch2-visual-stage" id="ch2-visual-stage">
+            <img id="ch2-zoom-img" src="" alt="">
+            <div class="ch2-anno-layer" id="ch2-anno-layer"></div>
+          </div>
+          <div class="ch2-zoom-caption" id="ch2-zoom-caption"></div>
+        </div>
+        <div class="ch2-zoom-details">
+          <div class="ch2-zoom-lead" id="ch2-zoom-lead"></div>
+          <ul class="ch2-zoom-list" id="ch2-zoom-list"></ul>
+          <div class="ch2-zoom-note" id="ch2-zoom-note" style="display:none;"></div>
+          <div class="ch2-zoom-actions" id="ch2-zoom-actions" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -3874,6 +4706,7 @@
     }
 
     function updateSlide() {
+      if (typeof closeCh2Node === 'function') closeCh2Node();
       slides.forEach((s, idx) => {
         s.classList.toggle('active', idx === currentSlide);
       });
@@ -4224,7 +5057,9 @@
       }
 
       if (e.key === 'Escape') {
-        if (document.getElementById('theme-menu').classList.contains('open')) {
+        if (document.getElementById('ch2-zoom-overlay')?.classList.contains('open')) {
+          closeCh2Node();
+        } else if (document.getElementById('theme-menu').classList.contains('open')) {
           closeThemeMenu();
         } else if (toolMode !== 'none') {
           setToolMode('none');
@@ -4251,7 +5086,7 @@
 
     // 画面ダブルクリックで全画面切り替え（文字選択時は誤発動しない）
     document.getElementById('deck').addEventListener('dblclick', (e) => {
-      if (e.target.closest('iframe') || e.target.closest('#nav-bar') || e.target.closest('#overview-modal') || e.target.closest('a') || e.target.closest('button')) {
+      if (e.target.closest('iframe') || e.target.closest('#nav-bar') || e.target.closest('#overview-modal') || e.target.closest('#ch2-zoom-overlay') || e.target.closest('.ch2-node') || e.target.closest('a') || e.target.closest('button')) {
         return;
       }
       const sel = window.getSelection ? window.getSelection().toString().trim() : '';
@@ -4328,7 +5163,7 @@
       try {
         const seg = new Intl.Segmenter('ja', { granularity: 'word' });
         const targets = document.querySelectorAll(
-          '.slide-section-title, .headline-main, .big-list-item, .cover-h1, .cover-lead, .door-chapter-title, .card-item-h, .card-item-p, .agenda-title, .agenda-sub, .feature-row-title, .feature-row-desc, .prompt-box-text, .prompt-box-note'
+          '.slide-section-title, .headline-main, .big-list-item, .cover-h1, .cover-lead, .door-chapter-title, .card-item-h, .card-item-p, .agenda-title, .agenda-sub, .feature-row-title, .feature-row-desc, .prompt-box-text, .prompt-box-note, .ch2-node-title, .ch2-node-sub, .ch2-block-title, .ch2-mini-label, .ch2-mini-desc'
         );
         targets.forEach((el) => {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -4361,6 +5196,244 @@
         document.documentElement.classList.add('ja-wbr-ready');
       } catch (e) {}
     }
+
+
+    // 第2章まとめインタラクティブボード
+    const CH2_SUMMARY_DATA = {
+      merit1: {
+        badge: '2.1 メリット 1',
+        title: '1. 視覚活用の促進',
+        img: 'images/ch2_merit1_vision_v5.jpg',
+        alt: '具体物で手触りを頼りに見ずに操作する様子と、机上の10インチiPadを下向き視線で見つめて操作する様子の比較イラスト',
+        caption: '',
+        lead: '「見る必然性」と「見やすい環境」',
+        points: [
+          '具体物は手触りや枠の感覚があるため、目で見続けなくても手先だけで動かせる場面がある',
+          'アプリは触覚の手掛かりがない分、画面を目で確認しないと操作が成立しない',
+          '10インチ・ベゼル（縁）・発光・下向き視線により、無理なく全体を見渡しやすい'
+        ],
+        note: '',
+        links: [
+          { href: '../category_bunrui/index.html', label: '例：カテゴリー分類を開く ↗' }
+        ]
+      },
+      merit2: {
+        badge: '2.1 メリット 2',
+        title: '2. 即時・一定フィードバック',
+        img: 'images/ch2_merit2_feedback_v3.jpg',
+        alt: '教師が1人ずつ対応しもう1人が待ち教師の表情を窺う場面と、アプリで2人同時に即時・一定の視覚フィードバックを受け教師が観察に回る場面の比較イラスト',
+        splitLeft: '具体物（対面で1人ずつ判定）',
+        splitRight: 'アプリ（同時・自動で判定）',
+        annotations: [
+          { text: '⏱ 評価待ち・ブレのある評価', cls: 'child', style: 'left: 1%; top: 15%; font-size: clamp(11px, 0.98vw, 15px); padding: 3px 9px;' },
+          { text: '表情・間が揺れる（一定性の不足）', cls: 'teacher', style: 'left: 25%; top: 1.5%; font-size: clamp(11px, 0.98vw, 15px); padding: 3px 9px;' },
+          { text: '⚡ 即時評価・一定基準', cls: 'app', style: 'left: 50.5%; top: 15%; font-size: clamp(11px, 0.98vw, 15px); padding: 3px 9px;' }
+        ],
+        caption: '',
+        lead: '即時・一定フィードバックによる効果的な強化',
+        points: [
+          '行動直後の即時フィードバックは強化効率が高い',
+          '教師の経験や表情・声のトーン・間に左右されない一定基準で、正誤が明確に伝わる',
+          '教師は観察、支援に注力できる'
+        ],
+        note: ''
+      },
+      merit3: {
+        badge: '2.1 メリット 3',
+        title: '3. 難易度調整',
+        img: 'images/ch2_merit3_difficulty_v2.svg',
+        alt: '具体物の個別準備とアプリ設定画面での即時切替の比較図',
+        caption: '3絵柄×3分割の個別準備 vs 設定画面での0秒切替',
+        lead: '手軽な難易度調整によるスモールステップ、実態把握',
+        points: [
+          '設定の変更により、問題の内容・選択肢・ヒント有無を瞬時に変えられる',
+          'スモールステップの学習や、難易度の高い課題への挑戦が容易になる',
+          'その場で難易度を変えられるため、子どもの実態把握にも活用しやすい'
+        ],
+        note: '※アプリでできたからといって具体物でもできるとは限らない（逆もあり得る）点に留意。',
+        links: [
+          { href: '../bunkatsu_puzzle/index.html', label: '例：分割パズルを開く ↗' }
+        ]
+      },
+      merit4: {
+        badge: '2.1 メリット 4',
+        title: '4. ノイズ除去',
+        img: 'images/ch2_merit4_noise_v7.jpg',
+        alt: '同じ5個のみかんと1つの大きな枠の課題における、個体差や箱への衝突・転がりがある具体物模型と、2D平面で整列するアプリ画面の比較イラスト',
+        caption: '',
+        lead: '様々な刺激や操作負荷の低減による本質への焦点化',
+        points: [
+          '具体物教材では質量、手触り、個体差、向きの違い、転がり等のノイズがあり、多くの点に注意が向きやすい',
+          'アプリではノイズを除去し、注目すべき属性に集中させやすい',
+          '具体物の3次元、アプリの2次元の違いも、ノイズを除去して本質に注目させる点で有効に働く可能性がある'
+        ],
+        note: ''
+      },
+      merit5: {
+        badge: '2.1 メリット 5',
+        title: '5. 反復学習の高密度化',
+        img: 'images/ch2_merit5_repetition_v2.jpg',
+        alt: '具体物の出題・回答・評価・入れ替えのサイクルと瞬時に次の問題へ進むアプリ画面の比較イラスト',
+        splitLeft: '具体物（4ステップ）',
+        splitRight: 'アプリ画面（瞬時に連続）',
+        annotations: [
+          { text: '① 出題', cls: 'teacher', style: 'left: 2%; top: 1%; font-size: clamp(13px, 1.22vw, 18px); padding: 4px 12px;' },
+          { text: '② 回答', cls: 'child', style: 'right: 52%; top: 1%; font-size: clamp(13px, 1.22vw, 18px); padding: 4px 12px;' },
+          { text: '③ 評価', cls: 'teacher', style: 'right: 52%; bottom: 1%; font-size: clamp(13px, 1.22vw, 18px); padding: 4px 12px;' },
+          { text: '④ 入れ替え', cls: 'teacher', style: 'left: 2%; bottom: 1%; font-size: clamp(13px, 1.22vw, 18px); padding: 4px 12px;' },
+          { text: '⚡ 出題〜入れ替えが\n画面内で「瞬時」に完結！', cls: 'app', style: 'left: 53%; top: 1%; font-size: clamp(12px, 1.1vw, 16px); padding: 5px 12px;' },
+          { text: '⚡ 即判定 → 自動で次問へ', cls: 'app', style: 'right: 1%; bottom: 2%; font-size: clamp(12px, 1.08vw, 16px); padding: 4px 10px;' }
+        ],
+        caption: '4ステップの物理サイクル vs 画面上で瞬時に連続するアプリ',
+        lead: '自動問題生成、即時フィードバック等による高密度な反復学習',
+        points: [
+          '具体物・カードは「①出題 → ②回答 → ③評価 → ④入れ替え」を行うため1回ごとに時間がかかる',
+          'アプリは操作して回答すれば即判定＆自動出題されるため、待ち時間ゼロで高密度に反復できる',
+          '反復回数が増えることで、概念の定着や応用力の向上が期待できる'
+        ],
+        note: ''
+      },
+      hypo: {
+        badge: '2.2 仮説',
+        title: '仮説：概念の基礎学習は具体物よりアプリの方が効率的？',
+        img: 'images/ch2_hypo_concept.svg',
+        alt: '具体物の属性混在とアプリによる属性の純粋提示の対比図',
+        caption: '多属性から抜き出す負担 vs 注目属性の純粋提示',
+        lead: '発達初期の概念形成では、豊かな情報を含む「具体物」よりも、属性を絞った「アプリ」のほうが入口としてわかりやすいのでは？',
+        points: [
+          '具体物は情報量が多く「今どの概念に注目すべきか」の点では抽象的',
+          'アプリは注目すべき属性だけを提示しやすく、子供の注意の対象を絞りやすい',
+          '構造化により、言語理解が困難でも学習を成立させやすい',
+          '「強化学習」的な学習方法が成立し得る'
+        ],
+        note: 'ただし「熱さ・硬さ」など身体感覚を伴う概念は具体物が必要であり、すべての概念に万能ではありません。'
+      },
+      bridge: {
+        badge: '2.3 使い分けと移行',
+        title: '具体物の不可欠性と「アプリから具体物へ」の使い分け',
+        img: 'images/ch2_bridge_steps.svg',
+        alt: 'アプリから同じ配置の磁石ボードを経て実物ブロックへ移行する3ステップ図',
+        caption: '①アプリ → ②半具体物（同配置の磁石等）→ ③具体物・日常応用',
+        lead: 'アプリ → （半具体物）→ 具体物の段階的なステップの有効性',
+        points: [
+          '【① アプリ】低負荷・純粋提示で基礎概念と枠組み（「できる状態」）を作る',
+          '【② 半具体物】ホワイトボード・磁石等でアプリと全く同じ配置を再現する（アプリと具体物の橋渡し）',
+          '【③ 具体物】具体物、実際の生活場面での応用（汎化）'
+        ],
+        note: '実践から、「アプリ先行型学習」の優位性が示唆される。再現性の検証が必要。'
+      }
+    };
+
+    let activeCh2NodeId = null;
+
+    function openCh2Node(nodeId) {
+      const data = CH2_SUMMARY_DATA[nodeId];
+      if (!data) return;
+      if (activeCh2NodeId === nodeId && document.getElementById('ch2-zoom-overlay').classList.contains('open')) {
+        closeCh2Node();
+        return;
+      }
+      activeCh2NodeId = nodeId;
+
+      document.getElementById('ch2-zoom-badge').textContent = data.badge;
+      document.getElementById('ch2-zoom-title').textContent = data.title;
+      const splitWrap = document.getElementById('ch2-zoom-split-labels');
+      if (data.splitLeft && data.splitRight) {
+        document.getElementById('ch2-zoom-split-left').textContent = data.splitLeft;
+        document.getElementById('ch2-zoom-split-right').textContent = data.splitRight;
+        splitWrap.style.display = 'grid';
+      } else {
+        splitWrap.style.display = 'none';
+      }
+      const stage = document.getElementById('ch2-visual-stage');
+      const annoLayer = document.getElementById('ch2-anno-layer');
+      annoLayer.innerHTML = '';
+      if (data.annotations && data.annotations.length > 0) {
+        stage.classList.add('is-annotated');
+        data.annotations.forEach((a) => {
+          const tag = document.createElement('div');
+          tag.className = `ch2-anno-pill ${a.cls || ''}`;
+          tag.setAttribute('style', a.style);
+          tag.textContent = a.text;
+          tag.style.whiteSpace = 'pre-line';
+          annoLayer.appendChild(tag);
+        });
+      } else {
+        stage.classList.remove('is-annotated');
+      }
+      const img = document.getElementById('ch2-zoom-img');
+      img.src = data.img;
+      img.alt = data.alt;
+      const capEl = document.getElementById('ch2-zoom-caption');
+      if (data.caption) {
+        capEl.textContent = data.caption;
+        capEl.style.display = 'block';
+      } else {
+        capEl.textContent = '';
+        capEl.style.display = 'none';
+      }
+      document.getElementById('ch2-zoom-lead').textContent = data.lead;
+
+      const ul = document.getElementById('ch2-zoom-list');
+      ul.innerHTML = '';
+      data.points.forEach((p) => {
+        const li = document.createElement('li');
+        li.textContent = p;
+        ul.appendChild(li);
+      });
+
+      const noteEl = document.getElementById('ch2-zoom-note');
+      if (data.note) {
+        noteEl.textContent = data.note;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      const actionsEl = document.getElementById('ch2-zoom-actions');
+      actionsEl.innerHTML = '';
+      if (data.links && data.links.length > 0) {
+        data.links.forEach((lk) => {
+          const a = document.createElement('a');
+          a.href = lk.href;
+          a.target = '_blank';
+          a.className = 'app-link-pill';
+          a.textContent = lk.label;
+          actionsEl.appendChild(a);
+        });
+        actionsEl.style.display = 'flex';
+      } else {
+        actionsEl.style.display = 'none';
+      }
+
+      document.querySelectorAll('.ch2-node').forEach((btn) => {
+        btn.classList.toggle('is-open', btn.dataset.ch2Node === nodeId);
+      });
+
+      document.getElementById('ch2-zoom-overlay').classList.add('open');
+    }
+
+    function closeCh2Node() {
+      activeCh2NodeId = null;
+      const ov = document.getElementById('ch2-zoom-overlay');
+      if (ov) ov.classList.remove('open');
+      document.querySelectorAll('.ch2-node.is-open').forEach((btn) => {
+        btn.classList.remove('is-open');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const nodeBtn = e.target.closest('.ch2-node[data-ch2-node]');
+      if (nodeBtn) {
+        openCh2Node(nodeBtn.dataset.ch2Node);
+        return;
+      }
+      const zoomOv = document.getElementById('ch2-zoom-overlay');
+      if (zoomOv && zoomOv.classList.contains('open') && e.target.closest('#ch2-zoom-overlay')) {
+        if (e.target.closest('a')) return;
+        closeCh2Node();
+      }
+    });
 
     applyJapanesePhraseBreaks();
     resizeDrawCanvas();

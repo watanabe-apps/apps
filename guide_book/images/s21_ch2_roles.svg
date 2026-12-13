@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 235" width="900" height="235">
+  <defs>
+    <filter id="inkWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="washEdge" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="13" result="wn"/>
+      <feDisplacementMap in="SourceGraphic" in2="wn" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="900" height="235" fill="#ffffff"/>
+  <g>
+  <g filter="url(#inkWobble)">
+<rect x="54" y="24" width="340" height="186" rx="14" fill="#cbd5e1" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="108" y="50" width="238" height="148" rx="12" fill="#cbd5e1" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="104" y="44" width="238" height="148" rx="12" fill="#394048" stroke="#272c33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="55" width="216" height="126" rx="5" fill="#ffffff" stroke="#272c33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="119" y="59" width="208" height="118" rx="3" fill="#7ba6c9" fill-opacity="0.14" filter="url(#washEdge)"/>
+<rect x="136" y="76" width="80" height="82" rx="8" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="176" cy="117" r="20" fill="#7ba6c9" stroke="#3a6990" stroke-width="2.1"/>
+<circle cx="285" cy="118" r="26" fill="#7ba6c9" fill-opacity="0.45" filter="url(#washEdge)"/>
+<circle cx="284" cy="117" r="24" fill="none" stroke="#3a6990" stroke-width="2.1"/>
+<path d="M272.5,117 L281.6,126.6 L296.5,107.9" fill="none" stroke="#3a6990" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="450" y1="42" x2="450" y2="194" stroke="#9aa0a8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,5"/>
+<rect x="506" y="24" width="340" height="186" rx="14" fill="#d7a562" fill-opacity="0.15" filter="url(#washEdge)"/>
+<circle cx="588" cy="74" r="23" fill="#ffffff" stroke="#272c33" stroke-width="2.3"/>
+<path d="M550,156 C552,116 624,116 626,156 Z" fill="#d7a562" stroke="#272c33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+<rect x="647" y="99" width="56" height="72" rx="4" fill="#d7a562" fill-opacity="0.22" filter="url(#washEdge)"/>
+<rect x="644" y="96" width="56" height="72" rx="3" fill="#ffffff" stroke="#272c33" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="652" y1="110.0" x2="692.32" y2="110.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="652" y1="128.0" x2="683.36" y2="128.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="652" y1="146.0" x2="692.32" y2="146.0" stroke="#5b6470" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M662,92 L682,92" fill="none" stroke="#272c33" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(766,146) rotate(0) scale(0.84)">
+  <path d="M-36,46 C-36,18 -18,13 0,13 C18,13 36,18 36,46 Z" fill="#ffffff" stroke="#272c33" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M-14,15 C-10,20 10,20 14,15" fill="none" stroke="#272c33" stroke-width="1.6"/>
+  <circle cx="0" cy="-16" r="23" fill="#ffffff" stroke="#272c33" stroke-width="2.4"/>
+  <path d="M-23,-14 C-25,-34 -11,-41 2,-40 C15,-39 24,-29 23,-13 C22,-4 17,4 10,5 C3,6 -8,6 -15,3 C-21,0 -23,-6 -23,-14 Z"
+        fill="#7ba6c9" fill-opacity="0.50" stroke="#272c33" stroke-width="2.1"/>
+</g>
+<path d="M716.0,45.0 L719.8,54.7 L730.3,55.4 L722.2,62.0 L724.8,72.1 L716.0,66.5 L707.2,72.1 L709.8,62.0 L701.7,55.4 L712.2,54.7 Z" fill="#d7a562" fill-opacity="0.48" filter="url(#washEdge)"/>
+<path d="M716.0,45.0 L719.8,54.7 L730.3,55.4 L722.2,62.0 L724.8,72.1 L716.0,66.5 L707.2,72.1 L709.8,62.0 L701.7,55.4 L712.2,54.7 Z" fill="none" stroke="#996626" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M766.0,39.0 L768.8,46.1 L776.5,46.6 L770.6,51.5 L772.5,58.9 L766.0,54.8 L759.5,58.9 L761.4,51.5 L755.5,46.6 L763.2,46.1 Z" fill="#d7a562" fill-opacity="0.48" filter="url(#washEdge)"/>
+<path d="M766.0,39.0 L768.8,46.1 L776.5,46.6 L770.6,51.5 L772.5,58.9 L766.0,54.8 L759.5,58.9 L761.4,51.5 L755.5,46.6 L763.2,46.1 Z" fill="none" stroke="#996626" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  </g>
+</svg>

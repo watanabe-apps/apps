@@ -11,12 +11,15 @@
   </url>
 
   <!-- 国語 -->
+  <url><loc>https://watanabe-apps.github.io/apps/gotou_gobi/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/hiragana_sagashi/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/hiragana_nazori_utsushi/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/keyboard/index.html</loc></url>
+  <url><loc>https://watanabe-apps.github.io/apps/keyboard_illust/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/keyboard_quiz/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/karuta/index.html</loc></url>
   <url><loc>https://watanabe-apps.github.io/apps/hiragana_zukan/index.html</loc></url>
+  <url><loc>https://watanabe-apps.github.io/apps/kotoba_zukan/index.html</loc></url>
 
   <!-- 算数 -->
   <url><loc>https://watanabe-apps.github.io/apps/1tai1/index.html</loc></url>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" height="auto" style="background:#ffffff; border-radius:16px; font-family:-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', sans-serif;">
+  <defs>
+    <filter id="shV" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- 左：具体物・広い机（視線が散る） -->
+  <rect x="18" y="18" width="412" height="354" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="224" y="52" font-size="17" font-weight="800" fill="#475569" text-anchor="middle">広い机の空間（視野が散る）</text>
+
+  <!-- 机の上の散らばる刺激 -->
+  <g opacity="0.45">
+    <rect x="46" y="88" width="42" height="54" rx="4" fill="#cbd5e1" transform="rotate(-12 67 115)"/>
+    <circle cx="378" cy="112" r="20" fill="#fca5a5"/>
+    <rect x="338" y="255" width="60" height="36" rx="6" fill="#fde68a" transform="rotate(8 368 273)"/>
+    <circle cx="68" cy="275" r="16" fill="#a7f3d0"/>
+  </g>
+  <!-- ターゲット教具 -->
+  <rect x="120" y="138" width="54" height="54" rx="8" fill="#f97316" filter="url(#shV)"/>
+  <rect x="282" y="188" width="54" height="54" rx="8" fill="#3b82f6" filter="url(#shV)"/>
+
+  <!-- 子どもの頭と左右に揺れる視線・首の動き -->
+  <g transform="translate(224, 304)">
+    <circle cx="0" cy="0" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+    <!-- 首の左右回転矢印 -->
+    <path d="M-38,-6 Q-46,-28 -22,-34" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <path d="M38,-6 Q46,-28 22,-34" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <!-- 視線コーン（広い・周囲の雑音も含む） -->
+    <path d="M-8,-22 L-160,-195 M8,-22 L155,-195" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,5"/>
+    <path d="M0,-24 L-76,-126 M0,-24 L84,-95" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4"/>
+  </g>
+  <text x="224" y="356" font-size="13.5" font-weight="700" fill="#64748b" text-anchor="middle">周囲の景色＋触覚で「見なくても触れる」</text>
+
+  <!-- 右：10インチタブレット（黒枠と発光で1視野に収まる） -->
+  <rect x="450" y="18" width="412" height="354" rx="16" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="2"/>
+  <text x="656" y="52" font-size="17" font-weight="800" fill="#0369a1" text-anchor="middle">10インチの画面（1視野に集中）</text>
+
+  <!-- 黒いベゼル枠と発光画面 -->
+  <g transform="translate(534, 88)" filter="url(#shV)">
+    <!-- 発光ハロー -->
+    <rect x="-8" y="-8" width="260" height="170" rx="22" fill="#38bdf8" opacity="0.18"/>
+    <!-- ベゼル -->
+    <rect x="0" y="0" width="244" height="154" rx="16" fill="#0f172a"/>
+    <rect x="14" y="14" width="216" height="126" rx="6" fill="#ffffff"/>
+    <!-- 中身（シンプル） -->
+    <circle cx="82" cy="77" r="24" fill="#0284c7"/>
+    <circle cx="162" cy="77" r="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" stroke-dasharray="5,4"/>
+  </g>
+
+  <!-- 子どもの頭と真っ直ぐ収束する視線（下向き） -->
+  <g transform="translate(656, 304)">
+    <circle cx="0" cy="0" r="24" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+    <!-- 視野コーン（ベゼル内にぴったり収まる） -->
+    <polygon points="-8,-24 -106,-90 106,-90 8,-24" fill="#0284c7" opacity="0.12"/>
+    <line x1="-8" y1="-24" x2="-106" y2="-90" stroke="#0284c7" stroke-width="2.5"/>
+    <line x1="8" y1="-24" x2="106" y2="-90" stroke="#0284c7" stroke-width="2.5"/>
+  </g>
+  <text x="656" y="356" font-size="13.5" font-weight="700" fill="#0369a1" text-anchor="middle">見ないと進めない ＋ 1画面にすっぽり</text>
+</svg>
